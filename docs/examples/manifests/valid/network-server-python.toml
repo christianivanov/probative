@@ -1,4 +1,4 @@
-# INVALID: Network PoCs are compiled C or C++ for now; Python comes later.
+# A malicious server PoC in Python (standard library only), as most curl reports ship them.
 schema_version = "0.1"
 
 [target]

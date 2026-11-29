@@ -215,7 +215,7 @@ $ probative check verdict.json --rerun --manifest probative.toml
 | --- | --- |
 | C and C++ projects that build with clang | Other languages (designed for it; Rust is the first candidate) |
 | AddressSanitizer and UndefinedBehaviorSanitizer findings | Logic bugs, web applications |
-| Fuzzer inputs, CLI invocations, C/C++ harnesses and loopback network PoCs | PoCs that need the internet or external services |
+| Fuzzer inputs, CLI invocations, C/C++ harnesses and loopback network PoCs in C, C++ or Python | PoCs that need the internet or external services |
 | Linux x86_64 containers (Docker, Docker rootless, Colima) | arm64 hosts |
 | A single binary for Linux and macOS, with signed releases | |
 

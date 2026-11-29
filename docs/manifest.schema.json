@@ -116,8 +116,8 @@
           "default": false
         },
         "lang": {
-          "description": "Language of a harness or network PoC, which is compiled without network access. Required with type = \"harness\" or \"network\".",
-          "enum": ["c", "cpp"]
+          "description": "Language of a harness or network PoC. C and C++ are compiled without network access; python (network PoCs only) runs on a pinned CPython image with only the standard library. Required with type = \"harness\" or \"network\".",
+          "enum": ["c", "cpp", "python"]
         },
         "role": {
           "description": "For network PoCs. server: the PoC listens and the project's binary connects to it. client: the project's binary listens and the PoC connects.",
@@ -154,7 +154,14 @@
           "if": { "required": ["type"], "properties": { "type": { "const": "harness" } } },
           "then": {
             "required": ["lang"],
-            "properties": { "fuzz_target": false, "binary": false, "argv": false, "stdin": false, "role": false }
+            "properties": {
+              "fuzz_target": false,
+              "binary": false,
+              "argv": false,
+              "stdin": false,
+              "role": false,
+              "lang": { "description": "Harness PoCs are compiled: C or C++ only.", "enum": ["c", "cpp"] }
+            }
           }
         },
         {

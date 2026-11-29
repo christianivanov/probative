@@ -1,5 +1,5 @@
 //! Domain enums shared across Probative: sanitizers, bug kinds, access types
-//! and harness languages.
+//! and PoC languages.
 //!
 //! Serialization follows the published schemas: `BugKind` uses the kebab-case
 //! names AddressSanitizer prints (`heap-buffer-overflow`); every other enum
@@ -41,6 +41,22 @@ pub enum Lang {
     C,
     /// C++.
     Cpp,
+}
+
+/// Language of a network PoC, which runs as a peer of the project's binary.
+///
+/// C and C++ peers are compiled like a harness; Python peers run on a pinned
+/// CPython image with only the standard library. Harness PoCs use [`Lang`],
+/// so a Python harness cannot be represented.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PeerLang {
+    /// C, compiled without network access.
+    C,
+    /// C++, compiled without network access.
+    Cpp,
+    /// Python 3, standard library only.
+    Python,
 }
 
 /// The role a network PoC plays.
@@ -213,6 +229,8 @@ mod tests {
         assert_eq!(json(&Sanitizer::Undefined).unwrap(), "\"undefined\"");
         assert_eq!(json(&Access::Write).unwrap(), "\"write\"");
         assert_eq!(json(&Lang::Cpp).unwrap(), "\"cpp\"");
+        assert_eq!(json(&PeerLang::Cpp).unwrap(), "\"cpp\"");
+        assert_eq!(json(&PeerLang::Python).unwrap(), "\"python\"");
         assert_eq!(json(&FoundWith::LlmAgent).unwrap(), "\"llm_agent\"");
         assert_eq!(json(&NetRole::Client).unwrap(), "\"client\"");
         assert_eq!(Sanitizer::default(), Sanitizer::Address);

@@ -2,7 +2,7 @@
 //!
 //! - [`values`]: validated value types (commit hashes, SHA-256 digests,
 //!   repository URLs, relative paths).
-//! - [`domain`]: sanitizers, bug kinds, access types and harness languages.
+//! - [`domain`]: sanitizers, bug kinds, access types and PoC languages.
 //! - [`manifest`]: the `probative.toml` model and its validation rules.
 //! - [`load_manifest`]: loading a manifest from disk against the allowlist and
 //!   size limits, reading the PoC exactly once.
@@ -13,7 +13,7 @@ mod load;
 pub mod manifest;
 pub mod values;
 
-pub use domain::{Access, BugKind, FoundWith, Lang, NetRole, Sanitizer};
+pub use domain::{Access, BugKind, FoundWith, Lang, NetRole, PeerLang, Sanitizer};
 pub use error::{ManifestError, ValueError};
 pub use load::{
     DEFAULT_MAX_POC_BYTES, LoadPolicy, LoadedManifest, MAX_MANIFEST_BYTES, PocBundle, load_manifest,

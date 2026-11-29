@@ -7,7 +7,7 @@
 
 use serde::Deserialize;
 
-use crate::domain::{Access, BugKind, FoundWith, Lang, NetRole, Sanitizer};
+use crate::domain::{Access, BugKind, FoundWith, Lang, NetRole, PeerLang, Sanitizer};
 use crate::error::ManifestError;
 use crate::values::{GitSha, RelPath, RepoUrl, Sha256};
 
@@ -118,8 +118,8 @@ pub enum PocSpec {
         /// The harness language.
         lang: Lang,
     },
-    /// A C or C++ program that acts as a server or client for the project's
-    /// binary, over a loopback interface shared only by the two.
+    /// A C, C++ or Python program that acts as a server or client for the
+    /// project's binary, over a loopback interface shared only by the two.
     Network {
         /// The PoC source file, relative to the manifest.
         file: RelPath,
@@ -127,8 +127,9 @@ pub enum PocSpec {
         sha256: Option<Sha256>,
         /// Whether the PoC is the server or the client.
         role: NetRole,
-        /// The PoC language; it is compiled without network access.
-        lang: Lang,
+        /// The PoC language: C and C++ are compiled without network access;
+        /// Python runs with only the standard library.
+        lang: PeerLang,
         /// The project's binary, as declared by the recipe.
         binary: String,
         /// Arguments for the binary; must contain [`PORT_PLACEHOLDER`].
@@ -350,9 +351,22 @@ fn check_argv(argv: &[String]) -> Result<(), ManifestError> {
     Ok(())
 }
 
-/// Languages of PoCs that Probative compiles: C and C++ for now.
+/// Languages of harness PoCs, which Probative compiles: C and C++.
 fn compiled_lang(value: &str) -> Result<Lang, ManifestError> {
     enum_value("poc.lang", value, &[("c", Lang::C), ("cpp", Lang::Cpp)])
+}
+
+/// Languages of network PoCs: C and C++, compiled, or Python.
+fn peer_lang(value: &str) -> Result<PeerLang, ManifestError> {
+    enum_value(
+        "poc.lang",
+        value,
+        &[
+            ("c", PeerLang::C),
+            ("cpp", PeerLang::Cpp),
+            ("python", PeerLang::Python),
+        ],
+    )
 }
 
 fn git_sha(field: &'static str, value: String) -> Result<GitSha, ManifestError> {
@@ -553,7 +567,7 @@ impl Manifest {
                         &role,
                         &[("server", NetRole::Server), ("client", NetRole::Client)],
                     )?,
-                    lang: compiled_lang(&lang)?,
+                    lang: peer_lang(&lang)?,
                     binary: binary_name("poc.binary", binary)?,
                     argv,
                 })
@@ -1213,7 +1227,7 @@ argv = ["--fetch", "http://127.0.0.1:{port}/"]
                 ..
             } => {
                 assert_eq!(role, NetRole::Server);
-                assert_eq!(lang, Lang::C);
+                assert_eq!(lang, PeerLang::C);
                 assert_eq!(binary, "httpclient");
                 assert_eq!(argv[1], "http://127.0.0.1:{port}/");
             }
@@ -1267,13 +1281,36 @@ argv = ["--fetch", "http://127.0.0.1:{port}/"]
     }
 
     #[test]
-    fn network_rejects_unknown_roles_python_and_foreign_fields() {
+    fn network_accepts_c_cpp_and_python_peers() {
+        for (value, lang) in [
+            ("c", PeerLang::C),
+            ("cpp", PeerLang::Cpp),
+            ("python", PeerLang::Python),
+        ] {
+            let text = with(NETWORK, "lang = \"c\"", &format!("lang = \"{value}\""));
+            assert!(matches!(
+                parse(&text).unwrap().poc,
+                PocSpec::Network { lang: parsed, .. } if parsed == lang
+            ));
+        }
+    }
+
+    #[test]
+    fn harness_rejects_python() {
+        assert_eq!(
+            invalid_field(&with(HARNESS, "lang = \"c\"", "lang = \"python\"")),
+            "poc.lang"
+        );
+    }
+
+    #[test]
+    fn network_rejects_unknown_roles_languages_and_foreign_fields() {
         assert_eq!(
             invalid_field(&with(NETWORK, "role = \"server\"", "role = \"proxy\"")),
             "poc.role"
         );
         assert_eq!(
-            invalid_field(&with(NETWORK, "lang = \"c\"", "lang = \"python\"")),
+            invalid_field(&with(NETWORK, "lang = \"c\"", "lang = \"perl\"")),
             "poc.lang"
         );
         assert_eq!(

@@ -216,10 +216,11 @@ Design for PoCs of type `network` (approved; implemented in the Verdict phase):
 
 - The target container (the project's binary) is created with no network, which gives it its own network namespace with only a loopback interface and no external routes. The PoC runs in a second container that joins that namespace, so the two share `127.0.0.1` and nothing else.
 - Both containers have every setting of [C2](#c2-least-privilege-containers) to [C5](#c5-clean-execution-environment), and separate process and filesystem namespaces: the PoC cannot see, signal or modify the target process.
-- The PoC is compiled like a harness, in a build container without network and separate from the project build, because it is untrusted code. Harness PoCs are compiled the same way. For now only C and C++ PoCs are accepted; Python PoCs will come later with a peer image pinned by digest.
+- A C or C++ PoC is compiled like a harness, in a build container without network and separate from the project build, because it is untrusted code. Harness PoCs are compiled the same way.
+- A Python PoC runs on a CPython 3 image pinned by digest in the configuration, with only the standard library. Nothing is installed, since the run has no network. The script is added through a derived image ([ADR-007](adr/007-poc-injection-derived-image.md)) and run with `python3 -I`, and the peer container keeps every setting above. An interpreter gives the PoC no capability that a compiled PoC lacks. Harness PoCs cannot be Python.
 - Probative sets the loopback port, and a server PoC signals that it is ready by printing `PROBATIVE-READY`.
 - Only the target container's output is analyzed. The PoC's output is counted and discarded, so it cannot fake a sanitizer report.
-- **Enforced in:** `probative-sandbox`. **Tested by:** containment tests in which a network PoC tries to reach `1.1.1.1:443` and resolve a name, tries to see or signal the target process, and prints a fake sanitizer report. All three must fail or be ignored.
+- **Enforced in:** `probative-sandbox`. **Tested by:** containment tests in which a network PoC tries to reach `1.1.1.1:443` and resolve a name, tries to see or signal the target process, and prints a fake sanitizer report. All three must fail or be ignored, each with a C peer and with a Python peer.
 
 ### C20: Signed releases
 

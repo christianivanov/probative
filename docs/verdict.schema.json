@@ -107,7 +107,7 @@
         "fuzz_target": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.+-]{0,127}$" },
         "binary": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.+-]{0,127}$" },
         "argv": { "type": "array", "maxItems": 64, "items": { "type": "string", "maxLength": 4096 } },
-        "lang": { "enum": ["c", "cpp"] },
+        "lang": { "enum": ["c", "cpp", "python"] },
         "role": { "enum": ["server", "client"] }
       },
       "allOf": [
@@ -121,7 +121,7 @@
         },
         {
           "if": { "required": ["type"], "properties": { "type": { "const": "harness" } } },
-          "then": { "required": ["lang"], "properties": { "fuzz_target": false, "binary": false, "argv": false, "role": false } }
+          "then": { "required": ["lang"], "properties": { "fuzz_target": false, "binary": false, "argv": false, "role": false, "lang": { "enum": ["c", "cpp"] } } }
         },
         {
           "if": { "required": ["type"], "properties": { "type": { "const": "network" } } },

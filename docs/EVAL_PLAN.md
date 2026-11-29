@@ -150,7 +150,7 @@ PoC types of the 56 reports that are in or doubtful:
 | Other (`LD_PRELOAD`) | 0 | 1 | none |
 
 - The Reproduce phase covers 24 of the 34 reports that are in (71 %).
-- **Every network PoC that is in uses a Python peer** (4 curl reports). The doubtful ones use Python, Perl or PHP peers, or servers that are only described or not published. The first iteration of network PoCs, which only accepts compiled C and C++ peers, would cover none of them.
+- **Every network PoC that is in uses a Python peer** (4 curl reports). The doubtful ones use Python, Perl or PHP peers, or servers that are only described or not published. A first iteration of network PoCs limited to compiled C and C++ peers would have covered none of them, which led to decision 1 below.
 - Exiv2 adds network PoCs from the other side: its remote-file support makes `exiv2 http://…` talk to a malicious HTTP server (3 doubtful reports, servers not published).
 
 ### Biases
@@ -165,15 +165,15 @@ PoC types of the 56 reports that are in or doubtful:
 
 ## Proposal to widen the scope
 
-The main cause of exclusion, the missing public PoC, cannot be fixed by widening Probative: it measures what advisories publish, not what maintainers receive. These are the changes that would move the figure, ordered by how much they add for what they cost. **They are proposals for the maintainer to decide, not decisions.**
+The main cause of exclusion, the missing public PoC, cannot be fixed by widening Probative: it measures what advisories publish, not what maintainers receive. These are the changes that would move the figure, ordered by how much they add for what they cost. Item 1 was decided on 2026-11-29; the others are still proposals.
 
-1. **Python peers in the first iteration of network PoCs.** Every public network PoC in the sample is a Python script, and the Verdict phase needs at least five real network cases. Bringing the pinned Python peer image forward to the first iteration turns 4 reports into covered ones and makes several doubtful ones reachable. It does not change the isolation design: the peer still runs in its own container, sharing only loopback.
+1. **Python peers in the first iteration of network PoCs. Decided:** `lang = "python"` is accepted for network PoCs from the start, on a pinned CPython 3 image with only the standard library; Perl, PHP and third-party packages are not, and harness PoCs stay C or C++. Every public network PoC in the sample is a Python script, and the Verdict phase needs at least five real network cases. This covers the 4 reports that are in and makes several doubtful ones reachable, with the same isolation: the peer still runs in its own container, sharing only loopback ([threat model, C19](THREAT_MODEL.md#c19-network-pocs-share-only-loopback)). Report scripts still need small edits to use `PROBATIVE_PORT` and print `PROBATIVE-READY`.
 2. **More than one peer, or more than one port.** Three doubtful curl reports need two or three listeners (an FTP and an HTTP server, HTTPS and HTTP together). Allowing several ports in one peer container would cover them without new isolation design.
 3. **MemorySanitizer, only with the ARVO and OSS-Fuzz recipes.** Uninitialized reads are 4 reports here, and 1,293 of ARVO's 6,138 cases (21 %) were found with MSan. MSan needs every dependency instrumented, which OSS-Fuzz already does and manual recipes do not. Worth considering after the Verdict phase.
 4. **32-bit builds.** Seven reports only trigger with a 32-bit `size_t`. OSS-Fuzz can build for i386, but it doubles the build matrix. After the Verdict phase, if at all.
 5. **Not recommended now:** leak detection (5 reports, rarely security issues, and it would add a bug kind to the oracle), Windows and macOS targets, PoCs that need fault injection, `LD_PRELOAD` or edits to the source.
 
-**Recommendation:** start the Reproduce phase as planned, since its PoC types cover 71 % of what is in, and decide items 1 and 2 before network PoCs are built in the Verdict phase. Items 3 and 4 can wait for the benchmark.
+**Recommendation:** start the Reproduce phase as planned, since its PoC types cover 71 % of what is in, and decide item 2 before network PoCs are built in the Verdict phase. Items 3 and 4 can wait for the benchmark.
 
 ### Real curl reports for the Verdict phase
 

@@ -84,6 +84,10 @@ pub enum ConfigError {
 pub struct Config {
     /// Repositories Probative may build (`[allowlist] repos`).
     pub allowlist: Vec<RepoUrl>,
+    /// Commits the operator has reviewed and allows even though they are not
+    /// reachable from a branch or tag of their repository (`[allowlist]
+    /// commits`), such as an embargoed fix. Never taken from a manifest.
+    pub allowed_commits: Vec<GitSha>,
     /// The OSS-Fuzz checkout used by the `oss_fuzz` recipe.
     pub oss_fuzz: OssFuzzConfig,
     /// Resource limits.
@@ -222,6 +226,7 @@ impl Config {
     pub fn defaults(config_dir: &Path) -> Self {
         Self {
             allowlist: Vec::new(),
+            allowed_commits: Vec::new(),
             oss_fuzz: OssFuzzConfig {
                 repo: default_oss_fuzz_repo(),
                 commit: None,
@@ -323,6 +328,7 @@ impl Config {
 
         Ok(Self {
             allowlist: raw.allowlist.repos.unwrap_or_default(),
+            allowed_commits: raw.allowlist.commits.unwrap_or_default(),
             oss_fuzz: OssFuzzConfig {
                 repo: raw.oss_fuzz.repo.unwrap_or(defaults.oss_fuzz.repo),
                 commit: raw.oss_fuzz.commit,
@@ -498,6 +504,7 @@ struct RawConfig {
 #[serde(default, deny_unknown_fields)]
 struct RawAllowlist {
     repos: Option<Vec<RepoUrl>>,
+    commits: Option<Vec<GitSha>>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -631,6 +638,7 @@ mod tests {
             r#"
 [allowlist]
 repos = ["https://github.com/curl/curl"]
+commits = ["89abcdef0123456789abcdef0123456789abcdef"]
 
 [oss_fuzz]
 commit = "0123456789abcdef0123456789abcdef01234567"
@@ -662,6 +670,10 @@ model = "local"
         ))
         .unwrap();
         assert_eq!(config.allowlist.len(), 1);
+        assert_eq!(
+            config.allowed_commits,
+            [GitSha::new("89abcdef0123456789abcdef0123456789abcdef").unwrap()]
+        );
         assert!(config.oss_fuzz.commit.is_some());
         assert_eq!(config.limits.run.memory_mb, 1024);
         assert_eq!(config.limits.run.pids, 256);
@@ -699,6 +711,7 @@ model = "local"
         for text in [
             "[allowlist]\nrepos = [\"http://github.com/curl/curl\"]",
             "[oss_fuzz]\ncommit = \"main\"",
+            "[allowlist]\ncommits = [\"0123456\"]",
             "[network]\npython_image = \"python:3.13-slim\"",
         ] {
             assert!(

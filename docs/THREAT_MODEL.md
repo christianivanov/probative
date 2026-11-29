@@ -2,7 +2,7 @@
 
 Probative exists to run code that strangers send in. This document lists what we protect, who we protect it from, how each threat is mitigated, and which risks remain open.
 
-**Status:** design phase. The controls below describe the intended design; none is implemented yet. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
+**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: C6 (in `probative-core`, except the reachability check of C21) and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
 
 **Contents:** [System overview](#system-overview) · [Assets](#assets) · [Adversaries](#adversaries) · [Threats](#threats) · [Controls](#controls) · [Open questions](#open-questions) · [Out of scope](#out-of-scope)
 
@@ -68,7 +68,7 @@ Each threat links to the [controls](#controls) that mitigate it. Threats with a 
 | ID | Threat | Vector | Assets | Mitigated by |
 | --- | --- | --- | --- | --- |
 | T1 | **Sandbox escape** | A PoC that exploits the kernel or the container runtime | A1, A2, A4 | [C1](#c1-no-network-in-the-run-zone), [C2](#c2-least-privilege-containers), [C3](#c3-read-only-run-filesystem), [C4](#c4-resource-limits-for-runs), [C17](#c17-hardened-deployment) |
-| T2 | **Malicious build scripts** | A repository, commit or dependency controlled by the reporter | A1, A4 | [C6](#c6-repository-allowlist-and-pinned-commits), [C7](#c7-isolated-build-zone), [C8](#c8-recipes-are-trusted-configuration); see [Q2](#q2-commits-that-only-exist-in-a-fork) and [Q3](#q3-network-access-during-builds) |
+| T2 | **Malicious build scripts** | A repository, commit or dependency controlled by the reporter | A1, A4 | [C6](#c6-repository-allowlist-and-pinned-commits), [C7](#c7-isolated-build-zone), [C8](#c8-recipes-are-trusted-configuration), [C21](#c21-commits-must-be-reachable-from-upstream-branches-or-tags); see [Q3](#q3-network-access-during-builds) |
 | T3 | **Exfiltration from the PoC** | The PoC opens network connections or writes data somewhere it can be collected | A4, A1 | [C1](#c1-no-network-in-the-run-zone), [C3](#c3-read-only-run-filesystem), [C5](#c5-clean-execution-environment), [C7](#c7-isolated-build-zone) |
 | T4 | **Prompt injection** | Instructions hidden in the report text | A3, A4 | [C15](#c15-llm-outside-the-verdict-path), [C11](#c11-deterministic-oracle-and-unforgeable-decisions) |
 | T5 | **Verdict forgery** | Editing a verdict JSON, or presenting it as signed by someone else | A3 | [C12](#c12-signed-canonical-verdicts), [C13](#c13-signing-key-protection) |
@@ -79,7 +79,7 @@ Each threat links to the [controls](#controls) that mitigate it. Threats with a 
 | T10 | **Signing key theft** | Local access to the host, or a container that can read the key | A2 | [C13](#c13-signing-key-protection), [C2](#c2-least-privilege-containers) |
 | T11 | **Docker daemon takeover** | The Docker socket reachable from a container, or a privileged container | A1 | [C2](#c2-least-privilege-containers), [C7](#c7-isolated-build-zone), [C17](#c17-hardened-deployment) |
 | T12 | **Oracle spoofing** | The PoC makes the target print text that looks like a sanitizer report (for example, an input echoed in an error message), a harness prints a fake report, or a tampered image fakes one | A3 | [C11](#c11-deterministic-oracle-and-unforgeable-decisions), [C8](#c8-recipes-are-trusted-configuration); see [Q1](#q1-fake-sanitizer-reports) |
-| T13 | **Unreviewed code in an allowlisted repository** | A commit pushed to a fork, which hosts like GitHub serve from the upstream repository URL | A1, A3 | [C6](#c6-repository-allowlist-and-pinned-commits), [C7](#c7-isolated-build-zone); see [Q2](#q2-commits-that-only-exist-in-a-fork) |
+| T13 | **Unreviewed code in an allowlisted repository** | A commit pushed to a fork, which hosts like GitHub serve from the upstream repository URL | A1, A3 | [C21](#c21-commits-must-be-reachable-from-upstream-branches-or-tags), [C6](#c6-repository-allowlist-and-pinned-commits), [C7](#c7-isolated-build-zone) |
 | T14 | **Network abuse from the build zone** | Build scripts that scan the local network or query cloud metadata endpoints | A1, A5 | [C7](#c7-isolated-build-zone), [C17](#c17-hardened-deployment); see [Q3](#q3-network-access-during-builds) |
 | T15 | **Supply chain of Probative itself** | A compromised dependency or CI action | A1, A2, A3 | [C18](#c18-supply-chain-of-probative) |
 | T16 | **Abuse from a network PoC** | A PoC that acts as a server or client tries to reach the internet, attack the target process, or fake its sanitizer output | A1, A3, A4 | [C19](#c19-network-pocs-share-only-loopback), [C1](#c1-no-network-in-the-run-zone), [C2](#c2-least-privilege-containers); see [Q1](#q1-fake-sanitizer-reports) |
@@ -231,6 +231,17 @@ Design for PoCs of type `network` (approved; implemented in the Verdict phase):
 - The GitHub Action publishes only the verdict and its Markdown summary by default, never PoC output or sandbox logs. Its documentation warns not to use it with embargoed reports in public repositories, whose logs and artifacts are public.
 - **Enforced in:** the release workflow. **Tested by:** verifying a release with the published instructions in CI.
 
+### C21: Commits must be reachable from upstream branches or tags
+
+Hosts such as GitHub and GitLab share storage between a repository and its forks, so a commit pushed only to a fork can often be fetched by its SHA through the upstream URL. Being on the allowlist therefore says nothing about whether a commit was accepted upstream.
+
+- `commit` and `fix_commit` must be reachable from a branch (`refs/heads/*`) or a tag (`refs/tags/*`) of the allowlisted repository. No other reference counts: in particular `refs/pull/*`, which GitHub publishes and which holds code from forks.
+- The only exception is a commit the operator lists in `[allowlist] commits` in the local configuration, for a commit they have reviewed that is not on a branch yet, such as an embargoed fix in a private security-advisory fork. A manifest or a report can never add to that list.
+- The check runs in the build container before any project script, with git commands that Probative issues itself: it lists the branches and tags, fetches their history without file contents, and checks ancestry. No project code has run at that point, so the result can be trusted.
+- A commit that fails the check is a policy error (exit code 3), never a build.
+- It does not apply to the `arvo` recipe, whose images are pinned by digest and whose commits come from OSS-Fuzz, not from the report.
+- **Enforced in:** `probative-build`, for the `oss_fuzz` and `manual` recipes. **Tested by:** a test repository with a commit on a branch, one on a tag, one only reachable through `refs/pull/*` and one unreachable; only the first two, and the last one once listed in `[allowlist] commits`, may build.
+
 ## Open questions
 
 These gaps need a design decision before the related phase is implemented. Until then, the mitigations listed are only partial.
@@ -250,9 +261,9 @@ This threatens the central guarantee of zero false `reproduced` verdicts. Candid
 3. Re-symbolize the program counters in the report against the trusted build image and require them to match the frames reported.
 4. Treat `harness` PoCs as lower assurance, for example by requiring the faulting frame to be in project code and recording the PoC type prominently in the verdict.
 
-### Q2: Commits that only exist in a fork
+### Q2: Commits that only exist in a fork (decided)
 
-On GitHub, a commit pushed to any fork can be fetched by its SHA through the upstream repository URL. The allowlist therefore does not guarantee that the code built was reviewed upstream. Option: require the commit to be reachable from a branch or tag of the upstream repository, at the cost of rejecting reports against unmerged pull requests.
+Decided on 2026-11-29: commits must be reachable from a branch or tag of the upstream repository, unless the operator lists them in `[allowlist] commits`. See [C21](#c21-commits-must-be-reachable-from-upstream-branches-or-tags).
 
 ### Q3: Network access during builds
 

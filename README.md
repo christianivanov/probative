@@ -105,7 +105,7 @@ Verdicts are canonical JSON ([RFC 8785](https://www.rfc-editor.org/rfc/rfc8785))
 | ![not_reproduced](https://img.shields.io/badge/not__reproduced-6e7781?style=flat-square) | Three clean runs | `10` |
 | ![inconclusive](https://img.shields.io/badge/inconclusive-d29922?style=flat-square) | Anything else, with a reason: `build_failed`, `crash_in_dependency`, `unsymbolized`, `flaky`, `timeout`, `resource_limit` or `no_sanitizer_report` | `20` |
 
-Exit code `3` means the case was refused by policy (for example, a repository that is not on the allow list, or a PoC that is too large).
+Exit code `3` means the case was refused by policy (for example, a repository that is not on the allow list, a commit that is not on any branch or tag of that repository, or a PoC that is too large).
 
 ## A case in one file
 

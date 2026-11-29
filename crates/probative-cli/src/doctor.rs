@@ -161,12 +161,16 @@ pub fn evaluate(observed: &Observed) -> Vec<Check> {
                         .to_owned(),
                 );
             } else {
-                let n = loaded.config.allowlist.len();
-                push(
-                    "allowlist",
-                    Status::Ok,
-                    format!("{n} {}", plural(n as u64, "repository", "repositories")),
-                );
+                let n = loaded.config.allowlist.len() as u64;
+                let commits = loaded.config.allowed_commits.len() as u64;
+                let mut detail = format!("{n} {}", plural(n, "repository", "repositories"));
+                if commits > 0 {
+                    detail.push_str(&format!(
+                        " and {commits} reviewed {}",
+                        plural(commits, "commit", "commits")
+                    ));
+                }
+                push("allowlist", Status::Ok, detail);
             }
             &loaded.config
         }

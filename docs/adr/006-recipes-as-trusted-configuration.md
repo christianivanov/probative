@@ -30,5 +30,6 @@ In every case, the build container has network access but no secrets, no Docker 
 
 - Adding a project outside OSS-Fuzz requires a recipe: a reviewed one in this repository, or a local one written by the operator. A useful local recipe can be proposed here.
 - Every change to a recipe or to the build container updates the [threat model](../THREAT_MODEL.md) ([T2](../THREAT_MODEL.md#threats), [C7](../THREAT_MODEL.md#c7-isolated-build-zone), [C8](../THREAT_MODEL.md#c8-recipes-are-trusted-configuration)).
-- Build scripts still run with network access, and the allowlist alone does not guarantee that a commit was reviewed upstream. Both gaps are recorded as [Q2](../THREAT_MODEL.md#q2-commits-that-only-exist-in-a-fork) and [Q3](../THREAT_MODEL.md#q3-network-access-during-builds).
+- The allowlist alone does not guarantee that a commit was accepted upstream, so `oss_fuzz` and `manual` builds first check that the commit is reachable from a branch or tag of the repository, or listed by the operator in `[allowlist] commits` ([C21](../THREAT_MODEL.md#c21-commits-must-be-reachable-from-upstream-branches-or-tags)).
+- Build scripts still run with network access, recorded as [Q3](../THREAT_MODEL.md#q3-network-access-during-builds).
 - ARVO images are third-party content, pinned by digest. ARVO's code and metadata are under the BSD 2-Clause license, but no license is stated for the testcases inside the images, so ARVO PoCs are never committed to this repository: `eval/fetch.sh` copies them out of the pinned images.

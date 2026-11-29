@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Commits must be reachable from a branch or tag of their repository, so a commit pushed only to a fork cannot be built through the upstream URL; `[allowlist] commits` in the operator configuration lists reviewed exceptions, such as an embargoed fix. Recorded as threat model control C21 (Q2 decided) and in ADR-006; the configuration already reads the exceptions, and the check itself comes with the OSS-Fuzz and manual recipes.
 - `probative doctor`: checks the configuration, the host architecture, the Docker daemon (Linux x86_64 containers, seccomp enabled and confined, rootless mode on Linux, CPUs and memory against the build limits) and the configured base images, without pulling images or starting containers. Exits with 1 if any check fails.
 - The operator configuration (`config.toml`) in `probative-core`: every setting of the spec with its default, unknown keys refused, zero limits refused (Docker reads 0 as unlimited), images pinned by digest (`PinnedImage`), `PROBATIVE_CONFIG` to override the path, and a commented example in `docs/examples/config.toml` checked against the defaults.
 - Docker connection in `probative-sandbox` through a local Unix socket only; a `DOCKER_HOST` that is not `unix://` is refused (threat model C17).

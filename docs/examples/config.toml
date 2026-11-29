@@ -11,6 +11,11 @@
 # Building a commit runs that repository's build scripts, so `verify` refuses
 # any repository that is not listed here.
 repos = ["https://github.com/GNOME/libxml2", "https://github.com/curl/curl"]
+# Commits must also be reachable from a branch or tag of their repository: a
+# commit that only exists in a fork is refused. List here, as full hashes, the
+# commits you have reviewed that are not on a branch yet, such as an embargoed
+# fix in a private security-advisory fork.
+commits = []
 
 [oss_fuzz]
 repo = "https://github.com/google/oss-fuzz"

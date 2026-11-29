@@ -223,7 +223,7 @@ $ probative check verdict.json --rerun --manifest probative.toml
 
 | | Phase | What it delivers |
 | :-: | --- | --- |
-| 🚧 | **Design** | [Threat model](docs/THREAT_MODEL.md), [architecture decision records](docs/adr/), [manifest](docs/manifest.schema.json) and [verdict](docs/verdict.schema.json) schemas, core types, evaluation plan |
+| 🚧 | **Design** | [Threat model](docs/THREAT_MODEL.md), [architecture decision records](docs/adr/), [manifest](docs/manifest.schema.json) and [verdict](docs/verdict.schema.json) schemas, core types, [evaluation plan](docs/EVAL_PLAN.md) |
 | ⬜ | **Reproduce** | Hardened Docker sandbox; a first end-to-end reproduction with ARVO images; sanitizer builds from OSS-Fuzz, manual and operator-local recipes |
 | ⬜ | **Verdict** | Sanitizer parser, deterministic oracle, deduplication, Ed25519 signing and `check`; harness and network PoCs; a guide to verifying verdicts without trusting their producer; a public benchmark; Markdown summaries; `probative init`; signed releases (static Linux binary, macOS, Homebrew) and a GitHub Action |
 | ⬜ | **Assist** | Optional LLM-assisted manifest drafting and an [MCP](https://modelcontextprotocol.io) server |
@@ -232,7 +232,7 @@ $ probative check verdict.json --rerun --manifest probative.toml
 
 ### Benchmark
 
-The evaluation set is built from real, publicly reproducible vulnerabilities: hundreds of historical cases from [ARVO](https://github.com/n132/arvo) and real reports against curl. The results will be published with confidence intervals, the number of false `reproduced` verdicts and the coverage by PoC type, and anyone will be able to reproduce them with one command. **The success criterion is zero false `reproduced` verdicts.** See [docs/BENCHMARK.md](docs/BENCHMARK.md) for the method.
+The evaluation set is built from real, publicly reproducible vulnerabilities: hundreds of historical cases from [ARVO](https://github.com/n132/arvo) and real reports against curl. The results will be published with confidence intervals, the number of false `reproduced` verdicts and the coverage by PoC type, and anyone will be able to reproduce them with one command. **The success criterion is zero false `reproduced` verdicts.** See [docs/BENCHMARK.md](docs/BENCHMARK.md) for the method and [docs/EVAL_PLAN.md](docs/EVAL_PLAN.md) for the cases and the scope estimate.
 
 ## FAQ
 

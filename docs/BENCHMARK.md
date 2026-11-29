@@ -18,7 +18,7 @@ Every report records the Probative version and the digests of every image used.
 ## Cases
 
 - **At least 300 historical cases** from [ARVO](https://github.com/n132/arvo), stratified by project, bug kind and language (C and C++), each with its vulnerable and fixed versions.
-- **Real curl vulnerabilities** with public PoCs, from the scope study in the evaluation plan.
+- **Real curl vulnerabilities** with public PoCs, from the scope study in the [evaluation plan](EVAL_PLAN.md).
 - **Adversarial cases** that test the sandbox: fork bombs, endless output, memory bombs, attempts to reach the network, and network PoCs that try to escape or fake a sanitizer report.
 
 Where licenses do not allow redistributing PoCs, `eval/fetch.sh` downloads them from their source.

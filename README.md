@@ -223,8 +223,8 @@ $ probative check verdict.json --rerun --manifest probative.toml
 
 | | Phase | What it delivers |
 | :-: | --- | --- |
-| 🚧 | **Design** | [Threat model](docs/THREAT_MODEL.md), [architecture decision records](docs/adr/), [manifest](docs/manifest.schema.json) and [verdict](docs/verdict.schema.json) schemas, core types, [evaluation plan](docs/EVAL_PLAN.md) |
-| ⬜ | **Reproduce** | Hardened Docker sandbox; a first end-to-end reproduction with ARVO images; sanitizer builds from OSS-Fuzz, manual and operator-local recipes |
+| ✅ | **Design** | [Threat model](docs/THREAT_MODEL.md), [architecture decision records](docs/adr/), [manifest](docs/manifest.schema.json) and [verdict](docs/verdict.schema.json) schemas, core types, [evaluation plan](docs/EVAL_PLAN.md) |
+| 🚧 | **Reproduce** | Hardened Docker sandbox; a first end-to-end reproduction with ARVO images; sanitizer builds from OSS-Fuzz, manual and operator-local recipes |
 | ⬜ | **Verdict** | Sanitizer parser, deterministic oracle, deduplication, Ed25519 signing and `check`; harness and network PoCs; a guide to verifying verdicts without trusting their producer; a public benchmark; Markdown summaries; `probative init`; signed releases (static Linux binary, macOS, Homebrew) and a GitHub Action |
 | ⬜ | **Assist** | Optional LLM-assisted manifest drafting and an [MCP](https://modelcontextprotocol.io) server |
 | ⬜ | **Harden** | A Firecracker microVM backend, required before running untrusted third-party PoCs anywhere other than the operator's own machine; GitHub Security Advisories integration |
@@ -278,6 +278,22 @@ A `reproduced` verdict proves that the PoC triggers a specific sanitizer finding
 <br>
 
 One crash can be noise. Requiring the same deduplication signature in at least two of three runs separates real, deterministic memory errors from flaky behaviour, and anything in between is reported as `inconclusive` with the reason `flaky`.
+
+</details>
+
+<details>
+<summary><b>Can I try it yet?</b></summary>
+
+<br>
+
+Only the setup check so far. `probative doctor` reads your configuration and checks the host, the Docker daemon (Linux x86_64 containers, seccomp, rootless mode, CPUs and memory) and the configured base images. It never pulls an image or starts a container.
+
+```sh
+cargo install --locked --git https://github.com/christianivanov/probative probative-cli
+probative doctor
+```
+
+Probative only talks to Docker through a local Unix socket: `/var/run/docker.sock`, or the `unix://` path in `DOCKER_HOST`. With Colima, run `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` first. On Linux, [rootless Docker](https://docs.docker.com/engine/security/rootless/) is recommended. The configuration file is optional; [docs/examples/config.toml](docs/examples/config.toml) lists every setting with its default.
 
 </details>
 

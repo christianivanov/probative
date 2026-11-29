@@ -12,6 +12,7 @@ Example manifests and verdicts, checked in CI against the published schemas:
 | `verdicts/valid/` | Verdicts for each kind of outcome |
 | `verdicts/invalid/` | Verdicts that each break exactly one rule, named after it |
 | [`expected-errors.toml`](expected-errors.toml) | Where each invalid example must be rejected, as a JSON pointer |
+| [`config.toml`](config.toml) | A commented operator configuration with every setting at its default; a test in `probative-core` checks it against the parser |
 
 The test in `crates/probative-core/tests/doc_schemas.rs` checks that every valid example is accepted and that every invalid example is rejected **at the expected location**, so an example cannot pass by failing for an unrelated reason.
 

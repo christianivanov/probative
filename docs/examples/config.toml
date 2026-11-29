@@ -1,0 +1,61 @@
+# Probative configuration: config.toml
+#
+# Location: ~/.config/probative/config.toml on Linux,
+# ~/Library/Application Support/probative/config.toml on macOS, or the path in
+# PROBATIVE_CONFIG. The file is optional; every value below is the default
+# except the allowlist, which is empty by default. Unknown keys are errors.
+# `probative doctor` shows which file was read.
+
+[allowlist]
+# Repositories Probative may build, usually the projects you maintain.
+# Building a commit runs that repository's build scripts, so `verify` refuses
+# any repository that is not listed here.
+repos = ["https://github.com/GNOME/libxml2", "https://github.com/curl/curl"]
+
+[oss_fuzz]
+repo = "https://github.com/google/oss-fuzz"
+# The pinned OSS-Fuzz commit, used by the oss_fuzz recipe unless a manifest
+# sets oss_fuzz_commit. A full 40-character commit hash.
+# commit = "0123456789abcdef0123456789abcdef01234567"
+
+[limits.run]                # each of the three PoC runs; 0 is refused
+cpu_seconds = 60
+wall_seconds = 120
+memory_mb = 2048            # with no swap
+pids = 256
+output_bytes = 1048576      # stderr kept from the end of the output
+
+[limits.build]              # each build
+wall_minutes = 45
+memory_mb = 8192
+cpus = 4
+pids = 4096
+
+[limits.poc]
+max_bytes = 10485760        # 10 MiB
+
+[network]
+# Image for network PoCs written in Python: CPython 3 with only the standard
+# library, always pinned by digest. Python peers are refused until it is set.
+# python_image = "python:3.13-slim@sha256:<64 hex characters>"
+
+[recipes]
+# The operator's local recipe directory: an absolute path, or one relative to
+# the directory of this file. Defaults to "recipes" next to this file.
+# local_dir = "recipes"
+
+[oracle]
+# Frames under these directories are classified as dependencies.
+dependency_dirs = ["third_party", "vendor", "deps", "external"]
+
+[trust]
+# Public keys whose verdicts `probative check` trusts: "<key_id>=<base64>".
+keys = []
+
+[llm]                       # `probative extract` only; never used by `verify`
+enabled = false
+endpoint = "http://127.0.0.1:8787"
+model = ""
+
+[mcp]
+workspace = "~/probative-cases"

@@ -3,6 +3,11 @@
 //! This crate will define the `SandboxBackend` trait and its Docker
 //! implementation. Proofs of concept only ever run inside a container with no
 //! network, no secrets, a read-only root filesystem and strict resource limits.
+//!
+//! - [`docker`]: the connection to the local Docker daemon and the facts that
+//!   `probative doctor` checks.
+
+pub mod docker;
 
 use serde::{Deserialize, Serialize};
 

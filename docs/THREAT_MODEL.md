@@ -200,9 +200,11 @@ Each control names where it will be enforced and how it will be tested.
 
 - Linux hosts should run Docker in rootless mode, so a container escape lands in an unprivileged account. On macOS, Docker Desktop and Colima already run containers inside a virtual machine.
 - Probative refuses to run on non-x86_64 hosts instead of emulating them.
+- Probative only talks to a local Docker daemon over a Unix socket: the default `/var/run/docker.sock` or a `unix://` path in `DOCKER_HOST`. Any other `DOCKER_HOST` (TCP, HTTP, SSH) is refused, never replaced by the default socket, so Probative cannot end up talking to a different daemon than the operator expects.
+- `probative doctor` fails when the daemon does not run Linux x86_64 containers or has seccomp disabled or unconfined, warns when a Linux daemon is not rootless, when Docker has fewer CPUs or less memory than the build limits, and when the configuration file is writable by other users (who could add repositories or trusted keys).
 - Membership in the `docker` group is equivalent to root. Hosts running Probative should be dedicated to it, or at least keep that group restricted.
 - A microVM backend (Firecracker) gives each run its own kernel. It is required before any use at scale with untrusted third-party PoCs, meaning any use outside the operator's own machine: a service, or an installation for another organization. Until then, Probative is meant for operators verifying reports on their own machine.
-- **Enforced in:** documentation and `probative doctor`. **Tested by:** `probative doctor` checks.
+- **Enforced in:** documentation, `probative-sandbox` (the socket rule) and `probative doctor`. **Tested by:** unit tests of the socket rule and of every `doctor` check against recorded daemon facts, and an ignored test against a real daemon.
 
 ### C18: Supply chain of Probative
 

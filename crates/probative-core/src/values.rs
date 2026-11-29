@@ -1,5 +1,5 @@
-//! Validated value types: commit hashes, SHA-256 digests, repository URLs and
-//! relative paths.
+//! Validated value types: commit hashes, SHA-256 digests, repository URLs,
+//! relative paths and container images pinned by digest.
 //!
 //! Each type can only be built through a constructor that checks its format,
 //! so holding one means the value is valid.
@@ -172,6 +172,12 @@ impl RepoUrl {
     pub fn as_str(&self) -> &str {
         &self.0
     }
+
+    /// A URL written in the source code. It skips validation, so every use
+    /// must be covered by a test that validates the same constant.
+    pub(crate) fn from_constant(value: &'static str) -> Self {
+        Self(value.to_owned())
+    }
 }
 
 /// A relative path that cannot leave its base directory lexically: no absolute
@@ -220,6 +226,61 @@ impl RelPath {
     }
 }
 
+/// A container image pinned by digest: `name@sha256:<64 lowercase hex>`,
+/// optionally with a tag before the digest.
+///
+/// A tag alone can be moved to different content, so configured images are
+/// always identified by their digest.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub struct PinnedImage(String);
+
+impl PinnedImage {
+    /// Maximum length of an image reference, in bytes.
+    pub const MAX_LEN: usize = 512;
+
+    /// Validates an image reference pinned by digest.
+    pub fn new(value: impl Into<String>) -> Result<Self, ValueError> {
+        let value = value.into();
+        let name_byte =
+            |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit() || b"._-/:".contains(&b);
+        let reason = if value.len() > Self::MAX_LEN {
+            Some("is too long")
+        } else {
+            match value.split_once("@sha256:") {
+                None => Some("must be pinned by digest: name@sha256:<64 hex characters>"),
+                Some(("", _)) => Some("needs an image name before the digest"),
+                Some((name, _)) if !name.bytes().all(name_byte) => {
+                    Some("has characters that are not allowed in an image name")
+                }
+                Some((_, digest)) if !is_lower_hex(digest, 64) => {
+                    Some("must end in a SHA-256 digest of 64 lowercase hex characters")
+                }
+                Some(_) => None,
+            }
+        };
+        match reason {
+            None => Ok(Self(value)),
+            Some(reason) => Err(ValueError::PinnedImage {
+                value: excerpt(&value),
+                reason,
+            }),
+        }
+    }
+
+    /// The full reference, as given.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// The digest part, `sha256:<hex>`.
+    pub fn digest(&self) -> &str {
+        self.0
+            .rsplit_once('@')
+            .map_or(self.0.as_str(), |(_, digest)| digest)
+    }
+}
+
 macro_rules! string_newtype_impls {
     ($($ty:ident),*) => {$(
         impl TryFrom<String> for $ty {
@@ -240,7 +301,7 @@ macro_rules! string_newtype_impls {
         }
     )*};
 }
-string_newtype_impls!(GitSha, Sha256, RepoUrl);
+string_newtype_impls!(GitSha, Sha256, RepoUrl, PinnedImage);
 
 #[cfg(test)]
 mod tests {
@@ -309,6 +370,24 @@ mod tests {
             "poc/\0crash",
         ] {
             assert!(RelPath::new(bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn pinned_image_requires_a_digest() {
+        let digest = "a".repeat(64);
+        let image = PinnedImage::new(format!("python:3.13-slim@sha256:{digest}")).unwrap();
+        assert_eq!(image.digest(), format!("sha256:{digest}"));
+        assert!(PinnedImage::new(format!("ghcr.io/org/peer@sha256:{digest}")).is_ok());
+        for bad in [
+            "python:3.13-slim".to_owned(),
+            format!("@sha256:{digest}"),
+            format!("Python@sha256:{digest}"),
+            format!("python@sha256:{}", "A".repeat(64)),
+            "python@sha256:abc".to_owned(),
+            format!("py thon@sha256:{digest}"),
+        ] {
+            assert!(PinnedImage::new(bad.clone()).is_err(), "{bad:?}");
         }
     }
 

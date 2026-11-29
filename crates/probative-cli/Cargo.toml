@@ -8,6 +8,15 @@ repository.workspace = true
 readme.workspace = true
 publish.workspace = true
 
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+probative-core.workspace = true
+probative-sandbox.workspace = true
+tokio = { workspace = true, features = ["rt", "macros"] }
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["fmt", "env-filter", "std"] }
+
 [[bin]]
 name = "probative"
 path = "src/main.rs"

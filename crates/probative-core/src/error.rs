@@ -29,6 +29,14 @@ pub enum ValueError {
         /// Why it was rejected.
         reason: &'static str,
     },
+    /// Not a container image pinned by digest.
+    #[error("image {value:?} {reason}")]
+    PinnedImage {
+        /// The offending value, shortened.
+        value: String,
+        /// Why it was rejected.
+        reason: &'static str,
+    },
     /// Not a known bug kind.
     #[error("{0:?} is not a known bug kind")]
     BugKind(String),

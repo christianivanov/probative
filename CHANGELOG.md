@@ -26,5 +26,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Scope decisions recorded in `docs/EVAL_PLAN.md`: several ports per network peer deferred to the network PoC task, MemorySanitizer deferred until the benchmark is published, 32-bit builds not planned. ADR-006 states that ARVO PoCs are fetched from the pinned images and never committed, because their license is not stated.
 - Network PoCs accept Python peers (`lang = "python"`, standard library only, on a pinned CPython image) from their first iteration, because every public network PoC in the evaluation sample is a Python script. Harness PoCs stay C or C++: the manifest and verdict schemas, the parser, the examples and threat model C19 enforce and describe both rules.
 - README redesigned as the project's front page: an illustrative `verify` terminal capture, a trust-zone diagram for light and dark themes (both SVG in `docs/assets/`), a by-hand versus Probative comparison, the three outcomes with their exit codes, the four PoC types, a sample issue summary, a roadmap table and an FAQ.

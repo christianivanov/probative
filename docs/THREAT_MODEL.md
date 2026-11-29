@@ -2,7 +2,7 @@
 
 Probative exists to run code that strangers send in. This document lists what we protect, who we protect it from, how each threat is mitigated, and which risks remain open.
 
-**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: the run container settings of C1 to C5 (in `probative-sandbox`; their containment tests come next), C6 (in `probative-core`, except the reachability check of C21) and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
+**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: the run container settings of C1 to C5 (in `probative-sandbox`, with their containment tests), C6 (in `probative-core`, except the reachability check of C21) and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
 
 **Contents:** [System overview](#system-overview) · [Assets](#assets) · [Adversaries](#adversaries) · [Threats](#threats) · [Controls](#controls) · [Open questions](#open-questions) · [Out of scope](#out-of-scope)
 
@@ -94,7 +94,7 @@ Each control names where it will be enforced and how it will be tested.
 - The run container uses `network_mode = none` and `network_disabled`. The derived image that adds the PoC is made from a container that has no network and is never started.
 - The build container never runs the PoC, so the PoC never shares a container with network access.
 - Network PoCs keep this guarantee: the target and the PoC share only a loopback interface, with no route out ([C19](#c19-network-pocs-share-only-loopback)).
-- **Enforced in:** `probative-sandbox`. **Tested by:** a containment test in which a PoC tries to connect to `1.1.1.1:443` and must fail without any traffic leaving the host.
+- **Enforced in:** `probative-sandbox`. **Tested by:** a containment test in which a program tries to connect to `1.1.1.1:443` and to resolve a name: both fail, and the container has only the loopback interface and no routes, so no packet can leave it.
 
 ### C2: Least-privilege containers
 
@@ -107,7 +107,7 @@ Each control names where it will be enforced and how it will be tested.
 
 - The root filesystem is read-only. The only writable path is a `tmpfs` at `/tmp` mounted `rw,nosuid,nodev,size=64m`.
 - The PoC is baked into a derived image at `/poc` with mode `0444`, owned by root: it is copied into a container that is never started, which is then committed as the run image ([ADR-007](adr/007-poc-injection-derived-image.md)). Nothing is copied into a running container.
-- **Enforced in:** `probative-sandbox`. **Tested by:** a containment test that writes to `/` and must fail.
+- **Enforced in:** `probative-sandbox`. **Tested by:** a containment test that writes to `/`, `/etc` and the PoC, all of which fail, and checks that `/tmp` is a 64 MiB tmpfs that cannot grow beyond it.
 
 ### C4: Resource limits for runs
 
@@ -115,7 +115,7 @@ Each control names where it will be enforced and how it will be tested.
 - Every run has a wall-clock timeout. When it expires the container is killed with `SIGKILL` and the run is marked `timed_out`.
 - Only the last `output_bytes` of stderr are kept (the sanitizer report is at the end) and stdout is only counted. Container logging is disabled, so output never accumulates on the host disk.
 - Limit violations lead to `inconclusive` (`timeout` or `resource_limit`), never to a tool crash.
-- **Enforced in:** `probative-sandbox`. **Tested by:** Docker tests of the wall-clock kill and of the stderr tail, and containment tests with a fork bomb, an infinite loop, 10 GB of stderr and a 16 GB allocation.
+- **Enforced in:** `probative-sandbox`. **Tested by:** containment tests with a fork loop (stopped at the time limit), 400 processes (capped at 256), an infinite loop (killed at the wall-clock limit), a busy loop under a 2-second CPU limit (killed by the CPU limit), 10 GB written to stderr (truncated to `output_bytes`, with Probative staying at about 6 MiB of memory) and 16 reads of 1 GiB under a 256 MiB limit (killed with `OOMKilled`). After each case the Docker daemon must still answer and no container may be left. They run in CI with a pinned busybox image.
 
 ### C5: Clean execution environment
 

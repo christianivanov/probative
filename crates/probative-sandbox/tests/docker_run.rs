@@ -10,81 +10,12 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use std::collections::HashMap;
+mod common;
 
-use bollard::Docker;
-use bollard::query_parameters::{
-    CreateImageOptionsBuilder, ListContainersOptionsBuilder, RemoveImageOptionsBuilder,
-};
-use futures_util::StreamExt;
+use common::{backend, busybox, containers_of, poc, remove_image, sh};
+use probative_core::Sha256;
 use probative_core::config::RunLimits;
-use probative_core::{PocBundle, Sha256};
-use probative_sandbox::docker::DockerHost;
-use probative_sandbox::{
-    BuiltImage, DockerBackend, ExecSpec, ImageDigest, RunImage, SandboxBackend,
-};
-
-/// busybox 1.37.0, linux/amd64.
-const BUSYBOX: &str =
-    "busybox@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec";
-
-fn docker() -> Docker {
-    let socket = std::env::var("DOCKER_HOST")
-        .ok()
-        .and_then(|h| h.strip_prefix("unix://").map(str::to_owned))
-        .unwrap_or_else(|| "/var/run/docker.sock".to_owned());
-    Docker::connect_with_unix(&socket, 120, bollard::API_DEFAULT_VERSION).unwrap()
-}
-
-async fn busybox() -> BuiltImage {
-    let docker = docker();
-    if docker.inspect_image(BUSYBOX).await.is_err() {
-        let options = CreateImageOptionsBuilder::new()
-            .from_image(BUSYBOX)
-            .platform("linux/amd64")
-            .build();
-        let mut pull = docker.create_image(Some(options), None, None);
-        while let Some(progress) = pull.next().await {
-            progress.unwrap();
-        }
-    }
-    let id = docker.inspect_image(BUSYBOX).await.unwrap().id.unwrap();
-    BuiltImage {
-        digest: ImageDigest::new(id).unwrap(),
-    }
-}
-
-fn backend() -> DockerBackend {
-    DockerBackend::new(&DockerHost::connect().unwrap())
-}
-
-fn poc(bytes: &[u8]) -> PocBundle {
-    PocBundle {
-        file_name: "crash".into(),
-        bytes: bytes.to_vec(),
-        sha256: Sha256::of(bytes),
-    }
-}
-
-fn sh(script: &str) -> ExecSpec {
-    ExecSpec::new(vec!["/bin/sh".into(), "-c".into(), script.into()], None).unwrap()
-}
-
-async fn remove_image(image: &RunImage) {
-    let options = RemoveImageOptionsBuilder::new().force(true).build();
-    let _ = docker()
-        .remove_image(image.digest.as_str(), Some(options), None)
-        .await;
-}
-
-async fn containers_of(image: &RunImage) -> usize {
-    let filters = HashMap::from([("ancestor", vec![image.digest.as_str()])]);
-    let options = ListContainersOptionsBuilder::new()
-        .all(true)
-        .filters(&filters)
-        .build();
-    docker().list_containers(Some(options)).await.unwrap().len()
-}
+use probative_sandbox::{ImageDigest, RunImage, SandboxBackend};
 
 #[tokio::test]
 #[ignore = "needs Docker"]

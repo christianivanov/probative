@@ -9,9 +9,15 @@ readme.workspace = true
 publish.workspace = true
 
 [dependencies]
+async-trait.workspace = true
 bollard = { workspace = true, features = ["pipe"] }
+futures-util.workspace = true
+probative-core.workspace = true
 serde.workspace = true
+tar.workspace = true
 thiserror.workspace = true
+tokio = { workspace = true, features = ["time", "macros"] }
+tracing.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true

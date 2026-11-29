@@ -2,7 +2,7 @@
 
 Probative exists to run code that strangers send in. This document lists what we protect, who we protect it from, how each threat is mitigated, and which risks remain open.
 
-**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: C6 (in `probative-core`, except the reachability check of C21) and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
+**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: the run container settings of C1 to C5 (in `probative-sandbox`; their containment tests come next), C6 (in `probative-core`, except the reachability check of C21) and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
 
 **Contents:** [System overview](#system-overview) · [Assets](#assets) · [Adversaries](#adversaries) · [Threats](#threats) · [Controls](#controls) · [Open questions](#open-questions) · [Out of scope](#out-of-scope)
 
@@ -91,7 +91,7 @@ Each control names where it will be enforced and how it will be tested.
 
 ### C1: No network in the run zone
 
-- The run container uses `network_mode = none`. The derived image that adds the PoC is also built with networking disabled.
+- The run container uses `network_mode = none` and `network_disabled`. The derived image that adds the PoC is made from a container that has no network and is never started.
 - The build container never runs the PoC, so the PoC never shares a container with network access.
 - Network PoCs keep this guarantee: the target and the PoC share only a loopback interface, with no route out ([C19](#c19-network-pocs-share-only-loopback)).
 - **Enforced in:** `probative-sandbox`. **Tested by:** a containment test in which a PoC tries to connect to `1.1.1.1:443` and must fail without any traffic leaving the host.
@@ -100,28 +100,29 @@ Each control names where it will be enforced and how it will be tested.
 
 - Run containers drop all capabilities (`cap_drop = ALL`), set `no-new-privileges`, keep Docker's default seccomp profile (never `unconfined`) and run as `65534:65534` (nobody).
 - No container, build or run, is ever `privileged`, gets devices, bind mounts, published ports or the Docker socket.
-- **Enforced in:** `probative-sandbox`. These settings are constants, not configuration. **Tested by:** unit tests on the generated container configuration and containment tests.
+- Containers are created for `linux/amd64` only, so an image for another architecture is refused instead of emulated.
+- **Enforced in:** `probative-sandbox` (`DockerBackend`). These settings are constants, not configuration. **Tested by:** a unit test on the generated container configuration, Docker tests that check the user, the read-only PoC, the read-only root filesystem and a loopback-only network, and the containment tests.
 
 ### C3: Read-only run filesystem
 
 - The root filesystem is read-only. The only writable path is a `tmpfs` at `/tmp` mounted `rw,nosuid,nodev,size=64m`.
-- The PoC is baked into a derived image at `/poc` with mode `0444`. Nothing is copied into a running container.
+- The PoC is baked into a derived image at `/poc` with mode `0444`, owned by root: it is copied into a container that is never started, which is then committed as the run image ([ADR-007](adr/007-poc-injection-derived-image.md)). Nothing is copied into a running container.
 - **Enforced in:** `probative-sandbox`. **Tested by:** a containment test that writes to `/` and must fail.
 
 ### C4: Resource limits for runs
 
-- Memory is capped with swap disabled (`memory = memory_swap`), CPU is limited to one core, processes to 256, and `ulimits` set `core = 0` and `nofile = 1024`.
+- Memory is capped with swap disabled (`memory = memory_swap`), CPU is limited to one core, processes to 256, and `ulimits` set `core = 0`, `nofile = 1024` and `cpu` to the configured CPU seconds.
 - Every run has a wall-clock timeout. When it expires the container is killed with `SIGKILL` and the run is marked `timed_out`.
 - Only the last `output_bytes` of stderr are kept (the sanitizer report is at the end) and stdout is only counted. Container logging is disabled, so output never accumulates on the host disk.
 - Limit violations lead to `inconclusive` (`timeout` or `resource_limit`), never to a tool crash.
-- **Enforced in:** `probative-sandbox`. **Tested by:** containment tests with a fork bomb, an infinite loop, 10 GB of stderr and a 16 GB allocation.
+- **Enforced in:** `probative-sandbox`. **Tested by:** Docker tests of the wall-clock kill and of the stderr tail, and containment tests with a fork bomb, an infinite loop, 10 GB of stderr and a 16 GB allocation.
 
 ### C5: Clean execution environment
 
-- The command is an argv in exec form, never a shell.
+- The command is an argv in exec form that replaces the image's entrypoint, never a shell.
 - The environment contains only `ASAN_OPTIONS`, `UBSAN_OPTIONS` and `ASAN_SYMBOLIZER_PATH`. Nothing is inherited from the host.
-- Containers are removed after each run.
-- **Enforced in:** `probative-sandbox`. **Tested by:** unit tests on the generated container configuration.
+- Containers are removed after each run, whether it succeeded, failed or timed out.
+- **Enforced in:** `probative-sandbox`. **Tested by:** unit tests on the generated container configuration, and Docker tests that check the environment and that no container is left behind.
 
 ### C6: Repository allowlist and pinned commits
 

@@ -1,0 +1,356 @@
+//! The backend-neutral sandbox interface.
+//!
+//! Nothing here mentions Docker: images are identified by their OCI digest,
+//! and executions and limits are described in Probative's own types, so a
+//! microVM backend can implement the same trait (ADR-001).
+
+use probative_core::config::RunLimits;
+use probative_core::{PocBundle, Sha256};
+
+use crate::RunRecord;
+
+/// Directory of the PoC inside every run image.
+pub const POC_DIR: &str = "/poc";
+/// Maximum number of arguments of an execution.
+pub const MAX_ARGS: usize = 64;
+/// Maximum length of one argument, in bytes.
+pub const MAX_ARG_BYTES: usize = 4096;
+
+/// `ASAN_OPTIONS` for every run (section 8.1 of the design).
+pub const ASAN_OPTIONS: &str = "abort_on_error=1:symbolize=1:detect_leaks=0:handle_abort=1";
+/// `UBSAN_OPTIONS` for every run.
+pub const UBSAN_OPTIONS: &str = "print_stacktrace=1:halt_on_error=1";
+
+/// Why a sandbox operation failed. Never turned into a verdict: a tool error
+/// is reported as such.
+#[derive(Debug, thiserror::Error)]
+pub enum SandboxError {
+    /// The execution or image description is invalid.
+    #[error("invalid execution: {0}")]
+    Invalid(String),
+    /// The image does not exist in the backend.
+    #[error("image {0} not found")]
+    ImageNotFound(String),
+    /// The backend failed.
+    #[error("{context}: {source}")]
+    Backend {
+        /// What Probative was doing.
+        context: &'static str,
+        /// The backend's error.
+        #[source]
+        source: Box<dyn std::error::Error + Send + Sync>,
+    },
+}
+
+/// An OCI image digest: `sha256:` followed by 64 lowercase hex characters.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct ImageDigest(String);
+
+impl ImageDigest {
+    /// Validates a digest.
+    pub fn new(value: impl Into<String>) -> Result<Self, SandboxError> {
+        let value = value.into();
+        let valid = value.strip_prefix("sha256:").is_some_and(|hex| {
+            hex.len() == 64
+                && hex
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        });
+        if valid {
+            Ok(Self(value))
+        } else {
+            Err(SandboxError::Invalid(format!(
+                "{:?} is not an image digest (sha256:<64 hex characters>)",
+                value.chars().take(80).collect::<String>()
+            )))
+        }
+    }
+
+    /// The digest as a string.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::fmt::Display for ImageDigest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+/// A build image: the instrumented project, before the PoC is added.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BuiltImage {
+    /// The image digest.
+    pub digest: ImageDigest,
+}
+
+/// A run image: a build image plus the PoC under [`POC_DIR`], read-only.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunImage {
+    /// The run image digest, recorded in the verdict as `run_image_digest`.
+    pub digest: ImageDigest,
+    /// The build image it derives from.
+    pub build: ImageDigest,
+    /// SHA-256 of the PoC it contains.
+    pub poc_sha256: Sha256,
+    /// Absolute path of the PoC inside the image.
+    pub poc_path: String,
+}
+
+/// One execution inside a run image. There is no shell and no environment
+/// from the host: the backend sets only the sanitizer variables.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExecSpec {
+    /// The program and its arguments, run directly (exec form).
+    argv: Vec<String>,
+    /// Absolute path of `llvm-symbolizer` in the image, if known.
+    symbolizer: Option<String>,
+}
+
+impl ExecSpec {
+    /// Validates an execution: 1 to [`MAX_ARGS`] arguments of at most
+    /// [`MAX_ARG_BYTES`] bytes, without NUL bytes, and an absolute
+    /// symbolizer path.
+    pub fn new(argv: Vec<String>, symbolizer: Option<String>) -> Result<Self, SandboxError> {
+        let invalid = |reason: &str| Err(SandboxError::Invalid(reason.to_owned()));
+        if argv.is_empty() {
+            return invalid("argv must not be empty");
+        }
+        if argv.len() > MAX_ARGS {
+            return invalid("argv has too many elements");
+        }
+        if argv
+            .iter()
+            .any(|arg| arg.len() > MAX_ARG_BYTES || arg.contains('\0'))
+        {
+            return invalid("argv elements must be short and must not contain NUL bytes");
+        }
+        if argv[0].is_empty() {
+            return invalid("the program must not be empty");
+        }
+        if let Some(path) = &symbolizer
+            && (!path.starts_with('/') || path.contains('\0') || path.len() > MAX_ARG_BYTES)
+        {
+            return invalid("the symbolizer path must be absolute");
+        }
+        Ok(Self { argv, symbolizer })
+    }
+
+    /// The program and its arguments.
+    pub fn argv(&self) -> &[String] {
+        &self.argv
+    }
+
+    /// The symbolizer path, if any.
+    pub fn symbolizer(&self) -> Option<&str> {
+        self.symbolizer.as_deref()
+    }
+
+    /// The complete environment of the run: the sanitizer options and,
+    /// if known, the symbolizer. Nothing else, and nothing from the host.
+    pub fn environment(&self) -> Vec<String> {
+        let mut env = vec![
+            format!("ASAN_OPTIONS={ASAN_OPTIONS}"),
+            format!("UBSAN_OPTIONS={UBSAN_OPTIONS}"),
+        ];
+        if let Some(path) = &self.symbolizer {
+            env.push(format!("ASAN_SYMBOLIZER_PATH={path}"));
+        }
+        env
+    }
+}
+
+/// Where PoCs run. Implemented by the Docker backend and, later, a microVM
+/// backend.
+///
+/// Building project images and running network PoCs are added to this trait
+/// with the recipe tasks and the network PoC task.
+#[async_trait::async_trait]
+pub trait SandboxBackend: Send + Sync {
+    /// Derives a run image that contains `poc` under [`POC_DIR`], read-only.
+    /// Nothing runs while the image is made.
+    async fn make_run_image(
+        &self,
+        build: &BuiltImage,
+        poc: &PocBundle,
+    ) -> Result<RunImage, SandboxError>;
+
+    /// Runs `exec` once in a fresh, hardened sandbox and removes it.
+    async fn run(
+        &self,
+        image: &RunImage,
+        exec: &ExecSpec,
+        limits: &RunLimits,
+    ) -> Result<RunRecord, SandboxError>;
+}
+
+/// Keeps the last `limit` bytes of a stream, and counts what it drops.
+#[derive(Debug)]
+pub(crate) struct TailBuffer {
+    limit: usize,
+    bytes: std::collections::VecDeque<u8>,
+    dropped: bool,
+}
+
+impl TailBuffer {
+    pub(crate) fn new(limit: usize) -> Self {
+        Self {
+            limit,
+            bytes: std::collections::VecDeque::new(),
+            dropped: false,
+        }
+    }
+
+    pub(crate) fn push(&mut self, chunk: &[u8]) {
+        let chunk = if chunk.len() > self.limit {
+            self.dropped = true;
+            &chunk[chunk.len() - self.limit..]
+        } else {
+            chunk
+        };
+        let overflow = (self.bytes.len() + chunk.len()).saturating_sub(self.limit);
+        if overflow > 0 {
+            self.dropped = true;
+            self.bytes.drain(..overflow);
+        }
+        self.bytes.extend(chunk);
+    }
+
+    /// The kept bytes, and whether anything was dropped.
+    pub(crate) fn finish(self) -> (Vec<u8>, bool) {
+        (self.bytes.into(), self.dropped)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn image_digests_are_validated() {
+        let hex = "a".repeat(64);
+        assert!(ImageDigest::new(format!("sha256:{hex}")).is_ok());
+        for bad in [
+            hex.clone(),
+            format!("sha512:{hex}"),
+            format!("sha256:{}", "A".repeat(64)),
+            "sha256:abc".to_owned(),
+            format!("busybox@sha256:{hex}"),
+        ] {
+            assert!(ImageDigest::new(bad.clone()).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn executions_are_validated() {
+        let ok = |argv: &[&str]| ExecSpec::new(argv.iter().map(|&a| a.to_owned()).collect(), None);
+        assert!(ok(&["/out/fuzzer", "/poc/crash"]).is_ok());
+        assert!(ok(&[]).is_err());
+        assert!(ok(&[""]).is_err());
+        assert!(ok(&["/bin/x", "a\0b"]).is_err());
+        let long = "x".repeat(MAX_ARG_BYTES + 1);
+        assert!(ok(&["/bin/x", &long]).is_err());
+        let many = vec!["a"; MAX_ARGS + 1];
+        assert!(ok(&many).is_err());
+        assert!(ExecSpec::new(vec!["/bin/x".into()], Some("llvm-symbolizer".into())).is_err());
+    }
+
+    #[test]
+    fn the_environment_holds_only_sanitizer_settings() {
+        let exec = ExecSpec::new(
+            vec!["/out/fuzzer".into()],
+            Some("/usr/local/bin/llvm-symbolizer".into()),
+        )
+        .unwrap();
+        assert_eq!(
+            exec.environment(),
+            [
+                "ASAN_OPTIONS=abort_on_error=1:symbolize=1:detect_leaks=0:handle_abort=1",
+                "UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1",
+                "ASAN_SYMBOLIZER_PATH=/usr/local/bin/llvm-symbolizer",
+            ]
+        );
+        let plain = ExecSpec::new(vec!["/out/fuzzer".into()], None).unwrap();
+        assert_eq!(plain.environment().len(), 2);
+    }
+
+    #[test]
+    fn the_tail_buffer_keeps_the_end() {
+        let mut tail = TailBuffer::new(5);
+        tail.push(b"abc");
+        tail.push(b"de");
+        assert_eq!(tail.finish(), (b"abcde".to_vec(), false));
+
+        let mut tail = TailBuffer::new(5);
+        tail.push(b"abc");
+        tail.push(b"defg");
+        assert_eq!(tail.finish(), (b"cdefg".to_vec(), true));
+
+        let mut tail = TailBuffer::new(3);
+        tail.push(b"0123456789");
+        assert_eq!(tail.finish(), (b"789".to_vec(), true));
+    }
+
+    /// A backend with no container runtime at all: the trait must be usable
+    /// without anything from Docker.
+    struct FakeBackend {
+        record: RunRecord,
+    }
+
+    #[async_trait::async_trait]
+    impl SandboxBackend for FakeBackend {
+        async fn make_run_image(
+            &self,
+            build: &BuiltImage,
+            poc: &PocBundle,
+        ) -> Result<RunImage, SandboxError> {
+            Ok(RunImage {
+                digest: ImageDigest::new(format!("sha256:{}", poc.sha256.as_str()))?,
+                build: build.digest.clone(),
+                poc_sha256: poc.sha256.clone(),
+                poc_path: format!("{POC_DIR}/{}", poc.file_name),
+            })
+        }
+
+        async fn run(
+            &self,
+            _image: &RunImage,
+            _exec: &ExecSpec,
+            _limits: &RunLimits,
+        ) -> Result<RunRecord, SandboxError> {
+            Ok(self.record.clone())
+        }
+    }
+
+    #[tokio::test]
+    async fn a_fake_backend_implements_the_trait() {
+        let backend: Box<dyn SandboxBackend> = Box::new(FakeBackend {
+            record: RunRecord {
+                exit_code: Some(1),
+                wall_ms: 5,
+                oom_killed: false,
+                timed_out: false,
+                stderr_tail: b"==1==ERROR: AddressSanitizer".to_vec(),
+                stderr_truncated: false,
+                stdout_bytes: 0,
+            },
+        });
+        let build = BuiltImage {
+            digest: ImageDigest::new(format!("sha256:{}", "b".repeat(64))).unwrap(),
+        };
+        let poc = PocBundle {
+            file_name: "crash".into(),
+            bytes: b"x".to_vec(),
+            sha256: Sha256::of(b"x"),
+        };
+        let image = backend.make_run_image(&build, &poc).await.unwrap();
+        assert_eq!(image.poc_path, "/poc/crash");
+        let exec = ExecSpec::new(vec!["/out/fuzzer".into(), image.poc_path.clone()], None).unwrap();
+        let record = backend
+            .run(&image, &exec, &RunLimits::default())
+            .await
+            .unwrap();
+        assert_eq!(record.exit_code, Some(1));
+    }
+}

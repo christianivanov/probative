@@ -147,6 +147,11 @@ impl DockerHost {
         &self.socket
     }
 
+    /// The underlying client, for the Docker backend.
+    pub(crate) fn client(&self) -> &Docker {
+        &self.docker
+    }
+
     /// Pings the daemon and collects its version and system information.
     pub async fn facts(&self) -> Result<HostFacts, DockerError> {
         self.docker

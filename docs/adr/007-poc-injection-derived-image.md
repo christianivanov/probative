@@ -1,7 +1,7 @@
 # ADR-007: Inject the PoC through a derived image
 
 - **Status:** Proposed
-- **Date:** 2026-11-27
+- **Date:** 2026-11-27, revised 2026-11-29 when it was implemented
 
 ## Context
 
@@ -9,13 +9,17 @@ The PoC has to be inside the run container, which has a read-only root filesyste
 
 ## Decision
 
-- For each case, Probative builds a small **derived image**: `FROM <build image digest>`, then `COPY` the PoC to `/poc/` with mode `0444`. The build context contains only the PoC bytes, read once and hashed (see [C10](../THREAT_MODEL.md#c10-strict-manifest-and-poc-validation)).
-- That image build runs with networking disabled.
-- The image is tagged `probative-run:<hash of the build image digest and the PoC SHA-256>`, and its digest is recorded in the verdict as `run_image_digest`.
+- For each case, Probative makes a small **derived image** from the build image, without running anything:
+  1. create a container from the build image, with no network, and never start it;
+  2. upload a tar archive with `/poc/` (mode `0555`) and the PoC (mode `0444`), both owned by root and dated at the epoch. The archive contains only the PoC bytes, read once and hashed (see [C10](../THREAT_MODEL.md#c10-strict-manifest-and-poc-validation));
+  3. commit the container as the run image and remove it.
+- Copying into that container works because it is not the run container: its root filesystem is not read-only, and it never runs. The run container is then created from the committed image, read-only.
+- The image is tagged `probative-run:<SHA-256 of the build image digest and the PoC SHA-256>` and labelled with both, and its digest is recorded in the verdict as `run_image_digest`. The same build and PoC reuse the same image.
 
 ## Alternatives considered
 
-- **`docker cp`.** Refused by the daemon with a read-only root filesystem.
+- **Build a derived image from a Dockerfile** (`FROM <build image digest>`, `COPY poc /poc/`). This was the first design. It needs an image builder, either BuildKit or the deprecated classic builder, which differ in how they resolve a local image by digest and in how they reach the network. Committing a stopped container needs neither and runs nothing.
+- **`docker cp` into the run container.** Refused by the daemon with a read-only root filesystem.
 - **Bind-mounting the PoC.** Bind mounts are forbidden in run containers, because one mistake in the mounted path exposes the host.
 - **A named volume filled by a helper container.** Needs an extra writable container, leaves state outside images and gives no digest to pin.
 - **Streaming the PoC through stdin.** Only works for programs that read their input from stdin, and not for file arguments.

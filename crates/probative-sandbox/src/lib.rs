@@ -1,13 +1,22 @@
 //! Sandbox backends for Probative.
 //!
-//! This crate will define the `SandboxBackend` trait and its Docker
-//! implementation. Proofs of concept only ever run inside a container with no
+//! Proofs of concept only ever run inside a container with no
 //! network, no secrets, a read-only root filesystem and strict resource limits.
 //!
+//! - [`backend`]: the backend-neutral [`SandboxBackend`] trait and its types.
 //! - [`docker`]: the connection to the local Docker daemon and the facts that
 //!   `probative doctor` checks.
+//! - [`docker_backend`]: [`SandboxBackend`] on Docker, with the hardened run
+//!   container settings.
 
+pub mod backend;
 pub mod docker;
+pub mod docker_backend;
+
+pub use backend::{
+    BuiltImage, ExecSpec, ImageDigest, POC_DIR, RunImage, SandboxBackend, SandboxError,
+};
+pub use docker_backend::DockerBackend;
 
 use serde::{Deserialize, Serialize};
 

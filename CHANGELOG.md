@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `sha2` updated from 0.11.2, which was yanked from crates.io, to 0.11.3. No security advisory is associated with the yank; `cargo deny` refuses yanked versions.
+
 ### Added
 
 - The `oss_fuzz` recipe, without `infra/helper.py` and without a Docker builder: OSS-Fuzz's `projects/<name>/` is read at the pinned commit (default `13df93cc`), a strict parser turns the Dockerfile into steps (only `FROM`, `ARG`, `ENV`, `RUN`, `WORKDIR` and `COPY` of the project's files), the `FROM` tag is replaced by a digest from a reviewed table, and each step runs in a hardened build container. Build containers run as root with only the `CHOWN`, `DAC_OVERRIDE` and `FOWNER` capabilities, `no-new-privileges`, the default seccomp profile, no Docker socket or mounts, the build limits for the whole build, and their own bridge network with inter-container traffic disabled. `compile` gets the environment `helper.py` sets. Build images keep only the project image and `/out`, and are cached under a hash of every input; a build is cached even if the requested fuzz target is missing, and the error lists the targets it produced. libdwarf, libxml2 and curl build at a recent commit in an opt-in Docker test (`PROBATIVE_OSS_FUZZ=1`), and each fuzz target runs clean in the run sandbox.

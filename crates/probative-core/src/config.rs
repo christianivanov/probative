@@ -29,6 +29,8 @@ pub const MAX_CONFIG_BYTES: u64 = 1024 * 1024;
 
 /// The OSS-Fuzz repository used by default.
 pub const DEFAULT_OSS_FUZZ_REPO: &str = "https://github.com/google/oss-fuzz";
+/// The OSS-Fuzz commit used by default: reviewed on 2026-11-30 (ADR-006).
+pub const DEFAULT_OSS_FUZZ_COMMIT: &str = "13df93cc67be7b3e0208a65cd82e1d9a875aee44";
 /// The LLM endpoint used by default (Phase 3; the LLM is off by default).
 pub const DEFAULT_LLM_ENDPOINT: &str = "http://127.0.0.1:8787";
 /// The MCP workspace used by default (Phase 3).
@@ -114,9 +116,10 @@ pub struct Config {
 pub struct OssFuzzConfig {
     /// The OSS-Fuzz repository.
     pub repo: RepoUrl,
-    /// The pinned OSS-Fuzz commit. Required by the `oss_fuzz` recipe unless
-    /// the manifest sets `oss_fuzz_commit`.
-    pub commit: Option<GitSha>,
+    /// The pinned OSS-Fuzz commit, used by the `oss_fuzz` recipe unless the
+    /// manifest sets `oss_fuzz_commit`. Defaults to
+    /// [`DEFAULT_OSS_FUZZ_COMMIT`].
+    pub commit: GitSha,
 }
 
 /// Resource limits for runs, builds and PoCs.
@@ -229,7 +232,7 @@ impl Config {
             allowed_commits: Vec::new(),
             oss_fuzz: OssFuzzConfig {
                 repo: default_oss_fuzz_repo(),
-                commit: None,
+                commit: default_oss_fuzz_commit(),
             },
             limits: Limits::default(),
             network: NetworkConfig::default(),
@@ -331,7 +334,7 @@ impl Config {
             allowed_commits: raw.allowlist.commits.unwrap_or_default(),
             oss_fuzz: OssFuzzConfig {
                 repo: raw.oss_fuzz.repo.unwrap_or(defaults.oss_fuzz.repo),
-                commit: raw.oss_fuzz.commit,
+                commit: raw.oss_fuzz.commit.unwrap_or(defaults.oss_fuzz.commit),
             },
             limits,
             network: NetworkConfig {
@@ -433,6 +436,12 @@ fn default_oss_fuzz_repo() -> RepoUrl {
     // `the_default_oss_fuzz_repository_is_valid` checks that this constant
     // passes validation.
     RepoUrl::from_constant(DEFAULT_OSS_FUZZ_REPO)
+}
+
+fn default_oss_fuzz_commit() -> GitSha {
+    // `the_default_oss_fuzz_commit_is_valid` checks that this constant passes
+    // validation.
+    GitSha::from_constant(DEFAULT_OSS_FUZZ_COMMIT)
 }
 
 fn invalid(field: impl Into<String>, reason: impl Into<String>) -> ConfigError {
@@ -615,7 +624,7 @@ mod tests {
         assert_eq!(config.limits.max_poc_bytes, DEFAULT_MAX_POC_BYTES);
         assert_eq!(config.recipes_dir, dir().join("recipes"));
         assert_eq!(config.oss_fuzz.repo.as_str(), DEFAULT_OSS_FUZZ_REPO);
-        assert_eq!(config.oss_fuzz.commit, None);
+        assert_eq!(config.oss_fuzz.commit.as_str(), DEFAULT_OSS_FUZZ_COMMIT);
         assert_eq!(config.network.python_image, None);
     }
 
@@ -674,7 +683,10 @@ model = "local"
             config.allowed_commits,
             [GitSha::new("89abcdef0123456789abcdef0123456789abcdef").unwrap()]
         );
-        assert!(config.oss_fuzz.commit.is_some());
+        assert_eq!(
+            config.oss_fuzz.commit.as_str(),
+            "0123456789abcdef0123456789abcdef01234567"
+        );
         assert_eq!(config.limits.run.memory_mb, 1024);
         assert_eq!(config.limits.run.pids, 256);
         assert_eq!(config.limits.build.cpus, 2);
@@ -768,6 +780,14 @@ model = "local"
             let text = format!("[trust]\nkeys = [\"{bad}\"]");
             assert_eq!(invalid_field(&text), "trust.keys[0]", "{bad:?}");
         }
+    }
+
+    #[test]
+    fn the_default_oss_fuzz_commit_is_valid() {
+        assert_eq!(
+            GitSha::new(DEFAULT_OSS_FUZZ_COMMIT).unwrap(),
+            default_oss_fuzz_commit()
+        );
     }
 
     #[test]

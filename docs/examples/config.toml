@@ -20,8 +20,9 @@ commits = []
 [oss_fuzz]
 repo = "https://github.com/google/oss-fuzz"
 # The pinned OSS-Fuzz commit, used by the oss_fuzz recipe unless a manifest
-# sets oss_fuzz_commit. A full 40-character commit hash.
-# commit = "0123456789abcdef0123456789abcdef01234567"
+# sets oss_fuzz_commit. A full 40-character commit hash. Probative's default
+# was reviewed for its release; review the OSS-Fuzz changes before moving it.
+commit = "13df93cc67be7b3e0208a65cd82e1d9a875aee44"
 
 [limits.run]                # each of the three PoC runs; 0 is refused
 cpu_seconds = 60

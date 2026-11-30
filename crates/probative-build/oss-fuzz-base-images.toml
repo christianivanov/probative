@@ -1,0 +1,26 @@
+# OSS-Fuzz base images Probative may build on, pinned by digest.
+#
+# An OSS-Fuzz project's Dockerfile names its base image by tag (`FROM
+# gcr.io/oss-fuzz-base/base-builder:ubuntu-24-04`). Probative replaces the tag
+# with the digest listed here and refuses a base image that is not listed.
+# Updating a digest means checking it against the registry in a reviewed
+# commit, as for every other pinned image. Only the C and C++ builder is
+# listed: other languages are out of scope.
+#
+# Registry: gcr.io/oss-fuzz-base, where OSS-Fuzz still publishes its base
+# images. Digests as published on 2026-11-30.
+
+[[image]]
+name = "gcr.io/oss-fuzz-base/base-builder"
+tag = "latest"
+digest = "sha256:036f688603a7b11d4128d130af99beb83f492b791ff874d8567982e6e6b01601"
+
+[[image]]
+name = "gcr.io/oss-fuzz-base/base-builder"
+tag = "ubuntu-20-04"
+digest = "sha256:729390350da1d95b9dbb41aa496256c2a4544c8660c96f6bd2c6cc581135dbac"
+
+[[image]]
+name = "gcr.io/oss-fuzz-base/base-builder"
+tag = "ubuntu-24-04"
+digest = "sha256:1c238f3cfca1de29105feb73a2e6ebf367063445456c779ad377ae85a44c0813"

@@ -46,8 +46,11 @@ pub struct Observed {
     pub host_os: String,
     /// What the Docker daemon reports, or why it could not be reached.
     pub docker: Result<HostFacts, String>,
-    /// Each configured base image and whether it is present.
-    pub images: Vec<(String, Result<ImageStatus, String>)>,
+    /// Each base image, whether Probative pulls it by digest when a build
+    /// needs it, and whether it is present.
+    pub images: Vec<(String, bool, Result<ImageStatus, String>)>,
+    /// The cloud provider this host runs on, if its firmware says so.
+    pub cloud: Option<&'static str>,
 }
 
 /// Gathers the facts. Never pulls images and never starts a container.
@@ -67,9 +70,9 @@ pub async fn observe() -> Observed {
             Err(e) => Err(docker_error(&e)),
             Ok(facts) => {
                 if let Ok(loaded) = &config {
-                    for image in base_images(&loaded.config) {
+                    for (image, on_demand) in base_images(&loaded.config) {
                         let status = host.image_status(&image).await.map_err(|e| e.to_string());
-                        images.push((image, status));
+                        images.push((image, on_demand, status));
                     }
                 }
                 Ok(facts)
@@ -84,17 +87,67 @@ pub async fn observe() -> Observed {
         host_os: std::env::consts::OS.to_owned(),
         docker,
         images,
+        cloud: detect_cloud(),
     }
 }
 
-/// The base images the configuration refers to. The recipe tasks add the
-/// OSS-Fuzz and manual recipe base images.
-fn base_images(config: &Config) -> Vec<String> {
+/// Firmware strings (DMI) of the host, on Linux.
+fn dmi_strings() -> String {
+    [
+        "sys_vendor",
+        "product_name",
+        "bios_vendor",
+        "chassis_asset_tag",
+    ]
+    .iter()
+    .filter_map(|name| std::fs::read_to_string(format!("/sys/class/dmi/id/{name}")).ok())
+    .collect::<Vec<_>>()
+    .join("\n")
+}
+
+fn detect_cloud() -> Option<&'static str> {
+    if std::env::consts::OS == "linux" {
+        cloud_provider(&dmi_strings())
+    } else {
+        None
+    }
+}
+
+/// The cloud provider named in a host's firmware strings.
+fn cloud_provider(dmi: &str) -> Option<&'static str> {
+    const PROVIDERS: [(&str, &str); 11] = [
+        ("Amazon EC2", "AWS"),
+        ("Google Compute Engine", "Google Cloud"),
+        ("Google", "Google Cloud"),
+        ("Microsoft Corporation", "Azure or Hyper-V"),
+        ("DigitalOcean", "DigitalOcean"),
+        ("Hetzner", "Hetzner"),
+        ("OpenStack", "OpenStack"),
+        ("Alibaba Cloud", "Alibaba Cloud"),
+        ("OracleCloud", "Oracle Cloud"),
+        ("Scaleway", "Scaleway"),
+        ("Linode", "Akamai (Linode)"),
+    ];
+    PROVIDERS
+        .iter()
+        .find(|(needle, _)| dmi.contains(needle))
+        .map(|(_, provider)| *provider)
+}
+
+/// The base images Probative uses, and whether it pulls each one by digest
+/// when a build needs it: the OSS-Fuzz base images of the reviewed table and
+/// the configured Python image.
+fn base_images(config: &Config) -> Vec<(String, bool)> {
+    let oss_fuzz = probative_build::oss_fuzz::base_images()
+        .unwrap_or_default()
+        .into_iter()
+        .map(|image| (image.as_str().to_owned(), true));
     config
         .network
         .python_image
         .iter()
-        .map(|image| image.as_str().to_owned())
+        .map(|image| (image.as_str().to_owned(), false))
+        .chain(oss_fuzz)
         .collect()
 }
 
@@ -275,6 +328,23 @@ pub fn evaluate(observed: &Observed) -> Vec<Check> {
 
     push_resources(&mut push, facts, config);
 
+    // Network of the build zone (threat model, Q3).
+    match observed.cloud {
+        Some(provider) => push(
+            "network",
+            Status::Warn,
+            format!(
+                "this host runs on {provider}: build scripts have network access and could reach its metadata endpoint (169.254.169.254) or private networks; block those for containers or run on an isolated network"
+            ),
+        ),
+        None => push(
+            "network",
+            Status::Ok,
+            "builds have network access on their own network; run Probative on a network you are comfortable exposing to build scripts"
+                .to_owned(),
+        ),
+    }
+
     // Base images.
     if observed.images.is_empty() {
         push(
@@ -283,11 +353,18 @@ pub fn evaluate(observed: &Observed) -> Vec<Check> {
             "no base images configured yet ([network] python_image is not set)".to_owned(),
         );
     }
-    for (image, status) in &observed.images {
+    for (image, on_demand, status) in &observed.images {
         match status {
             Ok(ImageStatus::Present { .. }) => {
                 push("images", Status::Ok, format!("{image} present"))
             }
+            Ok(ImageStatus::Missing) if *on_demand => push(
+                "images",
+                Status::Ok,
+                format!(
+                    "{image} not present yet; pulled by digest on the first build that needs it"
+                ),
+            ),
             Ok(ImageStatus::Missing) => push(
                 "images",
                 Status::Warn,
@@ -393,6 +470,7 @@ mod tests {
             host_os: "linux".into(),
             docker: Ok(good_facts()),
             images: Vec::new(),
+            cloud: None,
         }
     }
 
@@ -417,6 +495,7 @@ mod tests {
             "seccomp",
             "rootless",
             "resources",
+            "network",
             "images",
         ] {
             assert_eq!(status_of(&checks, name).len(), 1, "{name}");
@@ -538,27 +617,53 @@ mod tests {
         observed.images = vec![
             (
                 "a@sha256:1".into(),
+                false,
                 Ok(ImageStatus::Present {
                     id: "sha256:1".into(),
                 }),
             ),
-            ("b@sha256:2".into(), Ok(ImageStatus::Missing)),
-            ("c@sha256:3".into(), Err("boom".into())),
+            ("b@sha256:2".into(), false, Ok(ImageStatus::Missing)),
+            ("c@sha256:3".into(), true, Ok(ImageStatus::Missing)),
+            ("d@sha256:4".into(), true, Err("boom".into())),
         ];
         let checks = evaluate(&observed);
         assert_eq!(
             status_of(&checks, "images"),
-            [Status::Ok, Status::Warn, Status::Fail]
+            [Status::Ok, Status::Warn, Status::Ok, Status::Fail]
         );
     }
 
     #[test]
-    fn the_python_image_is_a_base_image() {
+    fn base_images_are_the_oss_fuzz_ones_and_the_python_image() {
         let mut config = Config::defaults(Path::new("."));
-        assert!(base_images(&config).is_empty());
+        let images = base_images(&config);
+        assert_eq!(images.len(), 3);
+        assert!(images.iter().all(|(image, on_demand)| *on_demand
+            && image.starts_with("gcr.io/oss-fuzz-base/base-builder@sha256:")));
         let image = format!("python:3.13-slim@sha256:{}", "c".repeat(64));
         config.network.python_image =
             Some(probative_core::PinnedImage::new(image.clone()).unwrap());
-        assert_eq!(base_images(&config), [image]);
+        assert_eq!(base_images(&config)[0], (image, false));
+    }
+
+    #[test]
+    fn a_cloud_host_is_a_network_warning() {
+        let mut observed = good();
+        observed.cloud = Some("AWS");
+        let checks = evaluate(&observed);
+        assert_eq!(status_of(&checks, "network"), [Status::Warn]);
+        assert!(checks.iter().any(|c| c.detail.contains("169.254.169.254")));
+    }
+
+    #[test]
+    fn cloud_providers_are_read_from_firmware_strings() {
+        assert_eq!(cloud_provider("Amazon EC2\nm5.large"), Some("AWS"));
+        assert_eq!(
+            cloud_provider("Google\nGoogle Compute Engine"),
+            Some("Google Cloud")
+        );
+        assert_eq!(cloud_provider("Hetzner\nvServer"), Some("Hetzner"));
+        assert_eq!(cloud_provider("Dell Inc.\nPowerEdge R640"), None);
+        assert_eq!(cloud_provider(""), None);
     }
 }

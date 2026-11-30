@@ -6,14 +6,19 @@
 //! Probative itself or from the operator, never from a manifest or a report.
 //!
 //! - [`arvo`]: prebuilt ARVO images from a reviewed table of digests.
+//! - [`oss_fuzz`]: OSS-Fuzz projects built from source without
+//!   `infra/helper.py`, on base images from a reviewed table of digests.
+//! - [`dockerfile`]: the strict reader of OSS-Fuzz Dockerfiles.
 //! - [`fuzz`]: how a `fuzz_input` PoC runs against a libFuzzer target.
 //!
-//! The `oss_fuzz` and `manual` recipes and the build-image cache come next.
+//! The `manual` recipe comes next.
 //!
 //! [`BuildPlan`]: probative_sandbox::BuildPlan
 
 pub mod arvo;
+pub mod dockerfile;
 pub mod fuzz;
+pub mod oss_fuzz;
 
 use probative_sandbox::SandboxError;
 
@@ -29,6 +34,20 @@ pub enum BuildError {
     /// The compiled-in table of ARVO images is invalid. Tests prevent this.
     #[error("the table of ARVO images is invalid: {0}")]
     ArvoTable(String),
+    /// A Dockerfile that Probative does not accept.
+    #[error("unsupported Dockerfile: {0}")]
+    Dockerfile(String),
+    /// A base image that is not in the reviewed table.
+    #[error(
+        "base image {0:?} is not in Probative's reviewed table of OSS-Fuzz base images (crates/probative-build/oss-fuzz-base-images.toml)"
+    )]
+    UnknownBaseImage(String),
+    /// The compiled-in table of base images is invalid. Tests prevent this.
+    #[error("the table of OSS-Fuzz base images is invalid: {0}")]
+    BaseImageTable(String),
+    /// An OSS-Fuzz project that Probative cannot build.
+    #[error("OSS-Fuzz project: {0}")]
+    OssFuzzProject(String),
     /// A fuzz target that is not a plain file name.
     #[error("invalid fuzz target {0:?}: it must be a plain file name")]
     FuzzTarget(String),

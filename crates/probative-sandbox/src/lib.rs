@@ -8,10 +8,13 @@
 //!   `probative doctor` checks.
 //! - [`docker_backend`]: [`SandboxBackend`] on Docker, with the hardened run
 //!   container settings.
+//! - [`plan`]: the backend-neutral description of a build from source.
 
 pub mod backend;
 pub mod docker;
 pub mod docker_backend;
+mod docker_build;
+pub mod plan;
 
 pub use backend::{
     BuildPlan, BuiltImage, ExecSpec, ImageDigest, POC_DIR, RunImage, SandboxBackend, SandboxError,

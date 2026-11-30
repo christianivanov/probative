@@ -5,9 +5,10 @@
 //! microVM backend can implement the same trait (ADR-001).
 
 use probative_core::config::{BuildLimits, RunLimits};
-use probative_core::{PinnedImage, PocBundle, Sha256};
+use probative_core::{GitSha, PinnedImage, PocBundle, RepoUrl, Sha256};
 
 use crate::RunRecord;
+use crate::plan::{StepsPlan, TreeFile};
 
 /// Directory of the PoC inside every run image.
 pub const POC_DIR: &str = "/poc";
@@ -31,6 +32,36 @@ pub enum SandboxError {
     /// The image does not exist in the backend.
     #[error("image {0} not found")]
     ImageNotFound(String),
+    /// The build failed: the project image, the checkout or the compile
+    /// step did not succeed, or the build ran out of time. Unlike the other
+    /// errors, this is an outcome of the verification (`inconclusive`,
+    /// `build_failed`), not a failure of Probative.
+    #[error("build failed while {stage}: {detail}")]
+    BuildFailed {
+        /// What the build was doing.
+        stage: String,
+        /// What went wrong.
+        detail: String,
+        /// Whether the build ran out of time.
+        timed_out: bool,
+        /// The end of the failing command's output.
+        log_tail: Vec<u8>,
+    },
+    /// The commit is not reachable from any branch or tag of its repository
+    /// and the operator did not list it in `[allowlist] commits`. A policy
+    /// refusal: nothing from the repository was built.
+    #[error(
+        "commit {commit} is not on any branch or tag of {repo_url}; if you reviewed it, add it to [allowlist] commits"
+    )]
+    CommitNotReachable {
+        /// The repository.
+        repo_url: String,
+        /// The commit.
+        commit: String,
+    },
+    /// The build image has no checkout of the manifest's repository.
+    #[error("{0}")]
+    SourceNotFound(String),
     /// The backend failed.
     #[error("{context}: {source}")]
     Backend {
@@ -89,6 +120,8 @@ pub enum BuildPlan {
         /// The image, pinned by digest.
         image: PinnedImage,
     },
+    /// A build from source, in the isolated build zone.
+    Steps(Box<StepsPlan>),
 }
 
 /// A build image: the instrumented project, before the PoC is added.
@@ -177,12 +210,25 @@ impl ExecSpec {
 /// Where PoCs run. Implemented by the Docker backend and, later, a microVM
 /// backend.
 ///
-/// Building projects from source and running network PoCs are added to this
-/// trait with the OSS-Fuzz, manual and network PoC tasks.
+/// Running network PoCs is added to this trait with the network PoC task.
 #[async_trait::async_trait]
 pub trait SandboxBackend: Send + Sync {
-    /// Makes the build image of `plan` available, fetching it if needed.
-    /// `limits` bound the build of recipes that compile from source.
+    /// Fetches the files under `dir` of `repo` at `commit`, with the git of
+    /// the `tool` image, in the build zone. Nothing from the repository runs.
+    /// Used to read trusted configuration such as an OSS-Fuzz project.
+    async fn fetch_tree(
+        &self,
+        tool: &PinnedImage,
+        repo: &RepoUrl,
+        commit: &GitSha,
+        dir: &str,
+        limits: &BuildLimits,
+    ) -> Result<Vec<TreeFile>, SandboxError>;
+
+    /// Makes the build image of `plan` available: from the cache, by
+    /// fetching it, or by building it within `limits`. A build from source
+    /// first checks that the commit is on a branch or tag of its repository
+    /// ([`SandboxError::CommitNotReachable`]).
     async fn ensure_build_image(
         &self,
         plan: &BuildPlan,
@@ -321,6 +367,17 @@ mod tests {
 
     #[async_trait::async_trait]
     impl SandboxBackend for FakeBackend {
+        async fn fetch_tree(
+            &self,
+            _tool: &PinnedImage,
+            _repo: &RepoUrl,
+            _commit: &GitSha,
+            _dir: &str,
+            _limits: &BuildLimits,
+        ) -> Result<Vec<TreeFile>, SandboxError> {
+            Ok(Vec::new())
+        }
+
         async fn ensure_build_image(
             &self,
             plan: &BuildPlan,
@@ -329,6 +386,9 @@ mod tests {
             match plan {
                 BuildPlan::Prebuilt { image } => Ok(BuiltImage {
                     digest: ImageDigest::new(image.digest())?,
+                }),
+                BuildPlan::Steps(plan) => Ok(BuiltImage {
+                    digest: ImageDigest::new(format!("sha256:{}", plan.cache_key))?,
                 }),
             }
         }

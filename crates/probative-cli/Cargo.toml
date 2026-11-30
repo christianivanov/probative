@@ -11,6 +11,7 @@ publish.workspace = true
 [dependencies]
 anyhow.workspace = true
 clap.workspace = true
+probative-build.workspace = true
 probative-core.workspace = true
 probative-sandbox.workspace = true
 tokio = { workspace = true, features = ["rt", "macros"] }

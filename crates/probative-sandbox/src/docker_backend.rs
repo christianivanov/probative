@@ -24,7 +24,7 @@ use bollard::query_parameters::{
 };
 use futures_util::StreamExt;
 use probative_core::config::{BuildLimits, RunLimits};
-use probative_core::{PinnedImage, PocBundle, Sha256};
+use probative_core::{GitSha, PinnedImage, PocBundle, RepoUrl, Sha256};
 
 use crate::RunRecord;
 use crate::backend::{
@@ -32,10 +32,11 @@ use crate::backend::{
     TailBuffer,
 };
 use crate::docker::DockerHost;
+use crate::plan::TreeFile;
 
 /// The only platform Probative runs. Docker refuses an image built for another
 /// one instead of emulating it.
-const PLATFORM: &str = "linux/amd64";
+pub(crate) const PLATFORM: &str = "linux/amd64";
 /// The user every PoC runs as: `nobody`.
 const RUN_USER: &str = "65534:65534";
 /// Mount options of the run container's `/tmp`.
@@ -43,29 +44,31 @@ const TMPFS_OPTIONS: &str = "rw,nosuid,nodev,size=64m";
 /// One CPU, in units of 10⁻⁹ CPUs.
 const NANO_CPUS: i64 = 1_000_000_000;
 /// Open files per process.
-const NOFILE: i64 = 1024;
+pub(crate) const NOFILE: i64 = 1024;
 /// Repository of run images.
 const RUN_IMAGE_REPO: &str = "probative-run";
 /// Label on every container and image Probative creates.
-const LABEL_KIND: &str = "dev.probative.kind";
+pub(crate) const LABEL_KIND: &str = "dev.probative.kind";
+/// How long committing a run image may take.
+const RUN_IMAGE_COMMIT_TIMEOUT: Duration = Duration::from_secs(600);
 /// How long to wait for a killed container to stop.
 const KILL_GRACE: Duration = Duration::from_secs(10);
-const MIB: i64 = 1024 * 1024;
+pub(crate) const MIB: i64 = 1024 * 1024;
 
 /// A [`SandboxBackend`] on the local Docker daemon.
 #[derive(Debug, Clone)]
 pub struct DockerBackend {
-    docker: Docker,
+    pub(crate) docker: Docker,
 }
 
-fn backend_error(context: &'static str) -> impl FnOnce(BollardError) -> SandboxError {
+pub(crate) fn backend_error(context: &'static str) -> impl FnOnce(BollardError) -> SandboxError {
     move |source| SandboxError::Backend {
         context,
         source: Box::new(source),
     }
 }
 
-fn to_i64(field: &str, value: u64) -> Result<i64, SandboxError> {
+pub(crate) fn to_i64(field: &str, value: u64) -> Result<i64, SandboxError> {
     i64::try_from(value).map_err(|_| SandboxError::Invalid(format!("{field} is too large")))
 }
 
@@ -191,7 +194,10 @@ impl DockerBackend {
         }
     }
 
-    async fn inspect_image(&self, reference: &str) -> Result<Option<ImageInspect>, SandboxError> {
+    pub(crate) async fn inspect_image(
+        &self,
+        reference: &str,
+    ) -> Result<Option<ImageInspect>, SandboxError> {
         match self.docker.inspect_image(reference).await {
             Ok(image) => Ok(Some(image)),
             Err(BollardError::DockerResponseServerError {
@@ -201,7 +207,10 @@ impl DockerBackend {
         }
     }
 
-    async fn image_id(&self, reference: &str) -> Result<Option<ImageDigest>, SandboxError> {
+    pub(crate) async fn image_id(
+        &self,
+        reference: &str,
+    ) -> Result<Option<ImageDigest>, SandboxError> {
         match self.inspect_image(reference).await? {
             Some(image) => Ok(Some(ImageDigest::new(image.id.unwrap_or_default())?)),
             None => Ok(None),
@@ -210,7 +219,10 @@ impl DockerBackend {
 
     /// Pulls an image by digest unless it is already present, and checks that
     /// it is a `linux/amd64` image. Nothing in the image runs.
-    async fn pull_pinned(&self, image: &PinnedImage) -> Result<BuiltImage, SandboxError> {
+    pub(crate) async fn pull_pinned(
+        &self,
+        image: &PinnedImage,
+    ) -> Result<BuiltImage, SandboxError> {
         let reference = image.as_str();
         if self.inspect_image(reference).await?.is_none() {
             tracing::info!(image = reference, "pulling a build image");
@@ -242,7 +254,7 @@ impl DockerBackend {
         })
     }
 
-    async fn remove(&self, id: &str) {
+    pub(crate) async fn remove(&self, id: &str) {
         let options = RemoveContainerOptionsBuilder::new()
             .force(true)
             .v(true)
@@ -313,8 +325,12 @@ impl DockerBackend {
                 .changes(&changes)
                 .pause(false)
                 .build();
+            // Committing on top of a large build image can take longer than
+            // the client's per-request timeout.
             let id = self
                 .docker
+                .clone()
+                .with_timeout(RUN_IMAGE_COMMIT_TIMEOUT)
                 .commit_container(commit, ContainerConfig::default())
                 .await
                 .map_err(backend_error("committing the run image"))?;
@@ -420,11 +436,23 @@ impl SandboxBackend for DockerBackend {
     async fn ensure_build_image(
         &self,
         plan: &BuildPlan,
-        _limits: &BuildLimits,
+        limits: &BuildLimits,
     ) -> Result<BuiltImage, SandboxError> {
         match plan {
             BuildPlan::Prebuilt { image } => self.pull_pinned(image).await,
+            BuildPlan::Steps(plan) => self.build_steps(plan, limits).await,
         }
+    }
+
+    async fn fetch_tree(
+        &self,
+        tool: &PinnedImage,
+        repo: &RepoUrl,
+        commit: &GitSha,
+        dir: &str,
+        limits: &BuildLimits,
+    ) -> Result<Vec<TreeFile>, SandboxError> {
+        self.fetch_tree_files(tool, repo, commit, dir, limits).await
     }
 
     async fn make_run_image(

@@ -1077,6 +1077,7 @@ dependencies = [
  "probative-oracle",
  "probative-sandbox",
  "serde",
+ "serde_json",
  "tar",
  "thiserror",
  "tokio",
@@ -1089,6 +1090,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
+ "probative-build",
  "probative-core",
  "probative-sandbox",
  "tokio",

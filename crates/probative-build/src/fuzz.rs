@@ -30,7 +30,7 @@ fn libfuzzer_rss_limit_mb(limits: &RunLimits) -> u64 {
     (limits.memory_mb - limits.memory_mb / 8).max(1)
 }
 
-fn is_plain_name(name: &str) -> bool {
+pub(crate) fn is_plain_name(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 255
         && name != "."

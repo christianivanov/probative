@@ -53,6 +53,11 @@ impl GitSha {
     pub fn as_str(&self) -> &str {
         &self.0
     }
+
+    /// A hash from a constant that a test validates.
+    pub(crate) fn from_constant(value: &'static str) -> Self {
+        Self(value.to_owned())
+    }
 }
 
 /// A SHA-256 digest as 64 lowercase hexadecimal characters.

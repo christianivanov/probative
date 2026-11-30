@@ -39,6 +39,7 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false }
 
 # Workspace crates
+probative-build = { path = "crates/probative-build" }
 probative-core = { path = "crates/probative-core" }
 probative-oracle = { path = "crates/probative-oracle" }
 probative-sandbox = { path = "crates/probative-sandbox" }

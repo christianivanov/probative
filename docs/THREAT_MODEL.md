@@ -2,7 +2,7 @@
 
 Probative exists to run code that strangers send in. This document lists what we protect, who we protect it from, how each threat is mitigated, and which risks remain open.
 
-**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: the run container settings of C1 to C5 (in `probative-sandbox`, with their containment tests), C6 (in `probative-core`, except the reachability check of C21), the ARVO part of C8 (in `probative-build`) and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
+**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: the run container settings of C1 to C5 (in `probative-sandbox`, with their containment tests), C6 (in `probative-core`), C7 and C21 (in `probative-sandbox`), C8 for ARVO images and OSS-Fuzz projects and C9 for OSS-Fuzz builds (in `probative-build`) and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
 
 **Contents:** [System overview](#system-overview) · [Assets](#assets) · [Adversaries](#adversaries) · [Threats](#threats) · [Controls](#controls) · [Open questions](#open-questions) · [Out of scope](#out-of-scope)
 
@@ -132,10 +132,13 @@ Each control names where it will be enforced and how it will be tested.
 
 ### C7: Isolated build zone
 
-- Build scripts only run inside the build container. It has network access to fetch sources, but no secrets, no Docker socket, no host mounts and no access to the signing key.
-- Builds have their own limits (45 minutes, 8 GB of memory, 4 CPUs and 4096 processes by default). Exceeding them leads to `inconclusive` (`build_failed`).
+- Build scripts only run inside build containers. They have network access to fetch sources and packages, but no secrets, no Docker socket, no host mounts and no access to the signing key.
+- Build containers run on Probative's own bridge network (`probative-build`), with communication between containers disabled, so a build cannot reach other containers on the host ([Q3](#q3-network-access-during-builds)).
+- They run as root, as package managers require, but with every capability dropped except `CHOWN`, `DAC_OVERRIDE` and `FOWNER`: no `SETUID`, `SETGID`, `NET_RAW`, `MKNOD` or `SYS_*`. `no-new-privileges` and Docker's default seccomp profile stay on. Probative adds one line of apt configuration to every project image (`APT::Sandbox::User "root"`) so that apt works without switching users.
+- No Docker builder (BuildKit or the classic one) is used. An OSS-Fuzz Dockerfile is read by a strict parser that accepts only `FROM`, `ARG`, `ENV`, `RUN`, `WORKDIR` and `COPY` of files from the project directory, and each `RUN` executes in a fresh build container with these settings, which is then committed. `ADD`, several stages, `USER`, `SHELL` and instruction flags such as `--mount` are refused.
+- Builds have their own limits (45 minutes, 8 GB of memory, 4 CPUs and 4096 processes by default), which cover the whole build, every step included. Exceeding them leads to `inconclusive` (`build_failed`), and every build container is removed.
 - The build container never runs the PoC.
-- **Enforced in:** `probative-build` and `probative-sandbox`. **Tested by:** unit tests on the build container configuration and a build-timeout test.
+- **Enforced in:** `probative-sandbox` and `probative-build`. **Tested by:** a unit test on the build container configuration, unit tests of the Dockerfile parser, a Docker test of a build that runs out of time (it fails as `build_failed` and leaves no container behind) and an opt-in Docker test that builds three OSS-Fuzz projects.
 
 ### C8: Recipes are trusted configuration
 
@@ -143,12 +146,12 @@ Each control names where it will be enforced and how it will be tested.
 - ARVO images come from a reviewed table of digests compiled into Probative (`crates/probative-build/arvo-images.toml`). An `arvo_id` that is not in the table is refused; nothing is resolved on Docker Hub when a case runs. The image is pulled by digest, which Docker checks against its content, and refused unless it is a `linux/amd64` image. Nothing in it runs while it is pulled, and ARVO's own `arvo` script never runs: the fuzz target is started directly in the run container.
 - Operator-local recipes run in the same isolated build zone as any other recipe ([C7](#c7-isolated-build-zone)); only their origin changes. A name defined both in `recipes/` and locally is a policy error, the local directory and its files must not be writable by group or others, and the verdict records the recipe's origin and SHA-256.
 - OSS-Fuzz projects are built without `infra/helper.py`, which runs privileged containers.
-- Base images are referenced by digest, and Probative adds the sanitizer flags itself.
+- Base images are referenced by digest, and Probative adds the sanitizer flags itself. The `FROM` tag of an OSS-Fuzz Dockerfile is replaced by the digest of a reviewed table (`crates/probative-build/oss-fuzz-base-images.toml`); a base image that is not in the table is refused. The OSS-Fuzz commit itself is pinned in the configuration, with a reviewed default.
 - **Enforced in:** `probative-build`. **Tested by:** unit tests that reject unknown recipes, images without a digest, duplicated recipe names and writable local recipe directories, and a re-run test with a changed local recipe. For ARVO: unit tests that refuse unknown ids and invalid tables and keep the table identical to the [evaluation plan](EVAL_PLAN.md#appendix-b-image-digests), and an opt-in Docker test that runs five ARVO cases end to end.
 
 ### C9: Content-addressed build cache
 
-- Build images are tagged with a hash of every build input: recipe, repository, commit, sanitizer, base image digest, OSS-Fuzz commit or ARVO id, and Probative version. A different input can never reuse a cached image.
+- Build images are tagged with a hash of every build input: recipe, repository, commit, sanitizer, base image digest, OSS-Fuzz commit and the contents of the OSS-Fuzz project directory, or ARVO id, and Probative version. A different input can never reuse a cached image. The project image (the base image plus the Dockerfile steps) does not depend on the target commit and is cached under its own hash.
 - Every verdict records the build and run image digests, so a reviewer can tell exactly what ran. `probative cache prune` removes old images.
 - **Enforced in:** `probative-build`. **Tested by:** unit tests showing that changing any input changes the cache key.
 
@@ -203,7 +206,8 @@ Each control names where it will be enforced and how it will be tested.
 - Linux hosts should run Docker in rootless mode, so a container escape lands in an unprivileged account. On macOS, Docker Desktop and Colima already run containers inside a virtual machine.
 - Probative refuses to run on non-x86_64 hosts instead of emulating them.
 - Probative only talks to a local Docker daemon over a Unix socket: the default `/var/run/docker.sock` or a `unix://` path in `DOCKER_HOST`. Any other `DOCKER_HOST` (TCP, HTTP, SSH) is refused, never replaced by the default socket, so Probative cannot end up talking to a different daemon than the operator expects.
-- `probative doctor` fails when the daemon does not run Linux x86_64 containers or has seccomp disabled or unconfined, warns when a Linux daemon is not rootless, when Docker has fewer CPUs or less memory than the build limits, and when the configuration file is writable by other users (who could add repositories or trusted keys).
+- `probative doctor` fails when the daemon does not run Linux x86_64 containers or has seccomp disabled or unconfined, warns when a Linux daemon is not rootless, when Docker has fewer CPUs or less memory than the build limits, when the configuration file is writable by other users (who could add repositories or trusted keys), and when the host's firmware names a cloud provider, whose metadata endpoint build scripts could reach ([Q3](#q3-network-access-during-builds)).
+- Builds have network access, so Probative should run on a network segment the operator is comfortable exposing to the build scripts of the projects it verifies: not next to internal services or a cloud metadata endpoint.
 - Membership in the `docker` group is equivalent to root. Hosts running Probative should be dedicated to it, or at least keep that group restricted.
 - A microVM backend (Firecracker) gives each run its own kernel. It is required before any use at scale with untrusted third-party PoCs, meaning any use outside the operator's own machine: a service, or an installation for another organization. Until then, Probative is meant for operators verifying reports on their own machine.
 - **Enforced in:** documentation, `probative-sandbox` (the socket rule) and `probative doctor`. **Tested by:** unit tests of the socket rule and of every `doctor` check against recorded daemon facts, and an ignored test against a real daemon.
@@ -239,10 +243,11 @@ Hosts such as GitHub and GitLab share storage between a repository and its forks
 
 - `commit` and `fix_commit` must be reachable from a branch (`refs/heads/*`) or a tag (`refs/tags/*`) of the allowlisted repository. No other reference counts: in particular `refs/pull/*`, which GitHub publishes and which holds code from forks.
 - The only exception is a commit the operator lists in `[allowlist] commits` in the local configuration, for a commit they have reviewed that is not on a branch yet, such as an embargoed fix in a private security-advisory fork. A manifest or a report can never add to that list.
-- The check runs in the build container before any project script, with git commands that Probative issues itself: it lists the branches and tags, fetches their history without file contents, and checks ancestry. No project code has run at that point, so the result can be trusted.
+- The check runs in the build container before any script of the target repository, with git commands that Probative issues itself, never a shell: it finds the checkout under `/src` whose `origin` is the manifest's repository, fetches every branch and tag into a namespace of its own (`refs/probative/`) with their history but without file contents, and lists every commit they contain. Only commits already fetched are walked, so the check never downloads the requested commit itself. No code from the target repository has run at that point, so the result can be trusted.
+- Only after the check passes is the commit checked out. A commit listed in `[allowlist] commits` is fetched by its hash.
 - A commit that fails the check is a policy error (exit code 3), never a build.
 - It does not apply to the `arvo` recipe, whose images are pinned by digest and whose commits come from OSS-Fuzz, not from the report.
-- **Enforced in:** `probative-build`, for the `oss_fuzz` and `manual` recipes. **Tested by:** a test repository with a commit on a branch, one on a tag, one only reachable through `refs/pull/*` and one unreachable; only the first two, and the last one once listed in `[allowlist] commits`, may build.
+- **Enforced in:** `probative-sandbox`, for every build from source (the `oss_fuzz` recipe, and the `manual` recipe when it comes). **Tested by:** a Docker test with a test repository: an ancestor of the main branch, the tip of a nested branch and a commit only on an annotated tag build; a commit only under `refs/pull/*` and an unreferenced commit are refused, and build once listed in `[allowlist] commits`. A manifest whose repository the recipe does not clone is refused too.
 
 ## Open questions
 
@@ -269,9 +274,11 @@ Observed with the first real runs: with Probative's `ASAN_OPTIONS` (`abort_on_er
 
 Decided on 2026-11-29: commits must be reachable from a branch or tag of the upstream repository, unless the operator lists them in `[allowlist] commits`. See [C21](#c21-commits-must-be-reachable-from-upstream-branches-or-tags).
 
-### Q3: Network access during builds
+### Q3: Network access during builds (decided)
 
 Build scripts have network access, so a malicious build could scan the host's local network or query cloud metadata endpoints. Options: route builds through an egress proxy that only allows source and package hosts, block private and link-local address ranges, or document that Probative must run on an isolated network segment.
+
+Decided on 2026-11-30, for now: builds run on Probative's own bridge network, where containers cannot reach each other ([C7](#c7-isolated-build-zone)); the documentation asks operators to run Probative on a network segment they are comfortable exposing to build scripts, and `probative doctor` warns on cloud hosts ([C17](#c17-hardened-deployment)). Docker cannot filter one container's outgoing traffic without changing the host's firewall, which Probative does not touch. An egress proxy that only allows source and package hosts remains the planned improvement; until then, the risk is limited by building only allowlisted repositories at commits on their branches or tags ([C21](#c21-commits-must-be-reachable-from-upstream-branches-or-tags)).
 
 ## Out of scope
 

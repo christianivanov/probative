@@ -92,7 +92,7 @@ Verdicts are canonical JSON ([RFC 8785](https://www.rfc-editor.org/rfc/rfc8785))
 </p>
 
 1. **Describe the case.** A `probative.toml` manifest names the repository, the affected commit, the PoC and, optionally, what the report claims.
-2. **Build.** Probative compiles the commit with AddressSanitizer or UndefinedBehaviorSanitizer using a trusted recipe: an [OSS-Fuzz](https://github.com/google/oss-fuzz) project, an [ARVO](https://github.com/n132/arvo) image for historical cases, or a manual recipe, either reviewed in this repository or written by you for your own project. Recipes never come from the report.
+2. **Build.** Probative compiles the commit with AddressSanitizer or UndefinedBehaviorSanitizer using a trusted recipe: an [OSS-Fuzz](https://github.com/google/oss-fuzz) project, an [ARVO](https://github.com/n132/arvo) image for historical cases, or a manual recipe, either reviewed in this repository or written by you for your own project. Recipes never come from the report, and only commits on the repository's branches or tags are built, so code pushed only to a fork or a pull request never runs.
 3. **Run.** The PoC runs three times as an unprivileged user, with no network, no secrets, no capabilities, a read-only filesystem and strict CPU, memory, process and time limits.
 4. **Decide.** A deterministic oracle parses the sanitizer output, separates the project's frames from runtime and dependency frames, computes a stable deduplication signature and applies a fixed decision table.
 5. **Sign.** The verdict is canonicalized and signed. If you give a fix commit, Probative also checks that the fix makes the crash go away.
@@ -286,14 +286,14 @@ One crash can be noise. Requiring the same deduplication signature in at least t
 
 <br>
 
-Only the setup check so far. `probative doctor` reads your configuration and checks the host, the Docker daemon (Linux x86_64 containers, seccomp, rootless mode, CPUs and memory) and the configured base images. It never pulls an image or starts a container.
+Only the setup check so far. `probative doctor` reads your configuration and checks the host, the Docker daemon (Linux x86_64 containers, seccomp, rootless mode, CPUs and memory), the network the builds will use and the base images. It never pulls an image or starts a container.
 
 ```sh
 cargo install --locked --git https://github.com/christianivanov/probative probative-cli
 probative doctor
 ```
 
-Probative only talks to Docker through a local Unix socket: `/var/run/docker.sock`, or the `unix://` path in `DOCKER_HOST`. With Colima, run `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` first. On Linux, [rootless Docker](https://docs.docker.com/engine/security/rootless/) is recommended. The configuration file is optional; [docs/examples/config.toml](docs/examples/config.toml) lists every setting with its default.
+Probative only talks to Docker through a local Unix socket: `/var/run/docker.sock`, or the `unix://` path in `DOCKER_HOST`. With Colima, run `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` first. On Linux, [rootless Docker](https://docs.docker.com/engine/security/rootless/) is recommended. Builds download code and packages, so run Probative on a network you are comfortable exposing to the build scripts of the projects you verify, not next to internal services or a cloud metadata endpoint. The configuration file is optional; [docs/examples/config.toml](docs/examples/config.toml) lists every setting with its default.
 
 </details>
 

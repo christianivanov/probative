@@ -129,3 +129,47 @@ async fn a_missing_image_is_reported() {
         "{err}"
     );
 }
+
+#[tokio::test]
+#[ignore = "needs Docker"]
+async fn the_poc_can_be_given_on_standard_input() {
+    let backend = backend();
+    let image = backend
+        .make_run_image(&busybox().await, &poc(b"unused"))
+        .await
+        .unwrap();
+    let bytes: Vec<u8> = (0..=255u8).cycle().take(300_000).collect();
+    let record = backend
+        .run(
+            &image,
+            &sh("cat >&2").with_stdin(bytes.clone()),
+            &RunLimits::default(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(record.exit_code, Some(0));
+    assert_eq!(record.stderr_tail, bytes);
+
+    // Without it, the standard input is empty.
+    let record = backend
+        .run(&image, &sh("wc -c >&2"), &RunLimits::default())
+        .await
+        .unwrap();
+    assert_eq!(String::from_utf8_lossy(&record.stderr_tail).trim(), "0");
+
+    // A program that never reads it still stops at the time limit.
+    let limits = RunLimits {
+        wall_seconds: 2,
+        ..RunLimits::default()
+    };
+    let record = backend
+        .run(
+            &image,
+            &sh("sleep 30").with_stdin(vec![0; 4 << 20]),
+            &limits,
+        )
+        .await
+        .unwrap();
+    assert!(record.timed_out);
+    remove_image(&image).await;
+}

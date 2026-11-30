@@ -2,7 +2,7 @@
 
 Probative exists to run code that strangers send in. This document lists what we protect, who we protect it from, how each threat is mitigated, and which risks remain open.
 
-**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: the run container settings of C1 to C5 (in `probative-sandbox`, with their containment tests), C6 (in `probative-core`), C7 and C21 (in `probative-sandbox`), C8 for ARVO images and OSS-Fuzz projects and C9 for OSS-Fuzz builds (in `probative-build`) and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
+**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: the run container settings of C1 to C5 (in `probative-sandbox`, with their containment tests), C6 (in `probative-core`), C7 and C21 (in `probative-sandbox`), C8 and C9 (in `probative-build`) and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
 
 **Contents:** [System overview](#system-overview) · [Assets](#assets) · [Adversaries](#adversaries) · [Threats](#threats) · [Controls](#controls) · [Open questions](#open-questions) · [Out of scope](#out-of-scope)
 
@@ -107,7 +107,8 @@ Each control names where it will be enforced and how it will be tested.
 
 - The root filesystem is read-only. The only writable path is a `tmpfs` at `/tmp` mounted `rw,nosuid,nodev,size=64m`.
 - The PoC is baked into a derived image at `/poc` with mode `0444`, owned by root: it is copied into a container that is never started, which is then committed as the run image ([ADR-007](adr/007-poc-injection-derived-image.md)). Nothing is copied into a running container.
-- **Enforced in:** `probative-sandbox`. **Tested by:** a containment test that writes to `/`, `/etc` and the PoC, all of which fail, and checks that `/tmp` is a 64 MiB tmpfs that cannot grow beyond it.
+- A `cli` PoC with `stdin = true` also reaches the program on its standard input: Probative writes the same bytes and closes it. That is the only input stream attached; without `stdin = true` the program has no standard input. The bytes are written while the run's output is read, so a program that never reads them still stops at the time limit.
+- **Enforced in:** `probative-sandbox`. **Tested by:** a containment test that writes to `/`, `/etc` and the PoC, all of which fail, and checks that `/tmp` is a 64 MiB tmpfs that cannot grow beyond it; a Docker test that passes 300 KB on the standard input, checks that the input is empty otherwise, and that a program that never reads it is still stopped.
 
 ### C4: Resource limits for runs
 
@@ -119,7 +120,7 @@ Each control names where it will be enforced and how it will be tested.
 
 ### C5: Clean execution environment
 
-- The command is an argv in exec form that replaces the image's entrypoint, never a shell.
+- The command is an argv in exec form that replaces the image's entrypoint, never a shell. For a `cli` PoC it is a binary the recipe declares, copied to `/out/bin/`, never a path from the manifest.
 - Probative sets only `ASAN_OPTIONS`, `UBSAN_OPTIONS` and `ASAN_SYMBOLIZER_PATH`. Nothing is inherited from the host. Docker keeps the environment declared by the build image itself, which is trusted configuration pinned by digest ([C8](#c8-recipes-are-trusted-configuration)); Probative's three variables override any value the image sets for them. ARVO images, for example, declare build variables such as `SANITIZER` and `CFLAGS`, and their own `UBSAN_OPTIONS`, which Probative's replaces.
 - Containers are removed after each run, whether it succeeded, failed or timed out.
 - **Enforced in:** `probative-sandbox`. **Tested by:** unit tests on the generated container configuration, and Docker tests that check the environment and that no container is left behind.
@@ -144,10 +145,11 @@ Each control names where it will be enforced and how it will be tested.
 
 - Build recipes come only from Probative's own reviewed `recipes/` directory, the operator's local recipe directory, a pinned OSS-Fuzz commit or ARVO images pinned by digest. A manifest or a report can never supply or modify a recipe: the manifest only names one.
 - ARVO images come from a reviewed table of digests compiled into Probative (`crates/probative-build/arvo-images.toml`). An `arvo_id` that is not in the table is refused; nothing is resolved on Docker Hub when a case runs. The image is pulled by digest, which Docker checks against its content, and refused unless it is a `linux/amd64` image. Nothing in it runs while it is pulled, and ARVO's own `arvo` script never runs: the fuzz target is started directly in the run container.
-- Operator-local recipes run in the same isolated build zone as any other recipe ([C7](#c7-isolated-build-zone)); only their origin changes. A name defined both in `recipes/` and locally is a policy error, the local directory and its files must not be writable by group or others, and the verdict records the recipe's origin and SHA-256.
+- Operator-local recipes run in the same isolated build zone as any other recipe ([C7](#c7-isolated-build-zone)); only their origin changes. A name defined both in `recipes/` and locally is a policy error; the local directory and every recipe must belong to the user running Probative, must not be writable by group or others, and must not be symbolic links; and the verdict records the recipe's origin and SHA-256.
+- A manual recipe cannot set the sanitizer flags (`CFLAGS`, `CXXFLAGS`, `LDFLAGS`), the sanitizer options, `ASAN_SYMBOLIZER_PATH`, `LD_PRELOAD` or `LD_LIBRARY_PATH`. Package names, paths and binary names are checked before anything runs. Probative itself installs git and llvm, clones the manifest's repository, checks the commit ([C21](#c21-commits-must-be-reachable-from-upstream-branches-or-tags)), runs the recipe's steps and copies the declared binaries and `llvm-symbolizer` to `/out`.
 - OSS-Fuzz projects are built without `infra/helper.py`, which runs privileged containers.
 - Base images are referenced by digest, and Probative adds the sanitizer flags itself. The `FROM` tag of an OSS-Fuzz Dockerfile is replaced by the digest of a reviewed table (`crates/probative-build/oss-fuzz-base-images.toml`); a base image that is not in the table is refused. The OSS-Fuzz commit itself is pinned in the configuration, with a reviewed default.
-- **Enforced in:** `probative-build`. **Tested by:** unit tests that reject unknown recipes, images without a digest, duplicated recipe names and writable local recipe directories, and a re-run test with a changed local recipe. For ARVO: unit tests that refuse unknown ids and invalid tables and keep the table identical to the [evaluation plan](EVAL_PLAN.md#appendix-b-image-digests), and an opt-in Docker test that runs five ARVO cases end to end.
+- **Enforced in:** `probative-build`. **Tested by:** unit tests that reject unknown recipes, images without a digest, reserved variables, unsafe paths and names, duplicated recipe names, local recipe directories and files writable by others and symbolic links, and that check every file in `recipes/` is compiled in; a unit test that a changed recipe changes the cache key; and an opt-in Docker test in which a reviewed and a local recipe both reproduce an Exiv2 advisory. The re-run check of the recipe hash comes with `check --rerun`. For ARVO: unit tests that refuse unknown ids and invalid tables and keep the table identical to the [evaluation plan](EVAL_PLAN.md#appendix-b-image-digests), and an opt-in Docker test that runs five ARVO cases end to end.
 
 ### C9: Content-addressed build cache
 

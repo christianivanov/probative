@@ -2,6 +2,8 @@
 //! stdout or stderr directly; the rest of Probative logs with `tracing`.
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 
+use probative_build::manual::ManualRecipe;
+
 use crate::doctor::{Check, Status};
 
 /// Prints the `doctor` report and a one-line summary.
@@ -38,6 +40,25 @@ fn summary(failed: usize, warnings: usize) -> String {
         (1, _) => format!("1 check failed, {warnings_text}."),
         (n, _) => format!("{n} checks failed, {warnings_text}."),
     }
+}
+
+/// Prints the recipes, one per line: name, origin and the start of the
+/// recipe's SHA-256, plus the file of local recipes.
+pub fn recipes(recipes: &[ManualRecipe], local_dir: &std::path::Path) {
+    for recipe in recipes {
+        let file = recipe
+            .path
+            .as_ref()
+            .map_or(String::new(), |p| format!("  {}", p.display()));
+        println!(
+            "{:<24} {:<8} sha256:{}{file}",
+            recipe.name,
+            recipe.source.as_str(),
+            &recipe.sha256.as_str()[..16]
+        );
+    }
+    println!();
+    println!("Local recipes are read from {}.", local_dir.display());
 }
 
 /// Prints a fatal error, with its chain of causes.

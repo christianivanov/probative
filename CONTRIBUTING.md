@@ -33,7 +33,7 @@ cargo test --workspace --locked
 cargo deny check
 ```
 
-Tests that need Docker are marked `#[ignore]` and run with `cargo test -- --ignored`. The ARVO tests also need `PROBATIVE_ARVO=1`, because they download about 3 GB of images: `PROBATIVE_ARVO=1 cargo test -p probative-build --test arvo -- --ignored --nocapture`. The OSS-Fuzz build test needs `PROBATIVE_OSS_FUZZ=1`, network access and tens of minutes: `PROBATIVE_OSS_FUZZ=1 cargo test -p probative-build --test oss_fuzz -- --ignored --nocapture`.
+Tests that need Docker are marked `#[ignore]` and run with `cargo test -- --ignored`. The ARVO tests also need `PROBATIVE_ARVO=1`, because they download about 3 GB of images: `PROBATIVE_ARVO=1 cargo test -p probative-build --test arvo -- --ignored --nocapture`. The OSS-Fuzz build test needs `PROBATIVE_OSS_FUZZ=1`, network access and tens of minutes: `PROBATIVE_OSS_FUZZ=1 cargo test -p probative-build --test oss_fuzz -- --ignored --nocapture`. The manual recipe test builds Exiv2 twice: `PROBATIVE_MANUAL=1 cargo test -p probative-build --test manual -- --ignored --nocapture`.
 
 ## Code conventions
 

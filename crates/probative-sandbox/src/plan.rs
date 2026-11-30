@@ -32,7 +32,8 @@ pub struct StepsPlan {
     pub source: SourceSpec,
     /// The command that builds the instrumented binaries into [`OUT_DIR`].
     pub compile: CompileSpec,
-    /// File names that must exist in [`OUT_DIR`] after the build.
+    /// Files that must exist in [`OUT_DIR`] after the build, relative to it
+    /// and at most one directory deep (`xml`, `bin/xmllint`).
     pub required_outputs: Vec<String>,
     /// Build metadata written to [`BUILD_INFO_PATH`]. The backend adds
     /// `repo_dir` (where the source was found) and `outputs`.

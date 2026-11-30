@@ -25,6 +25,7 @@ use bollard::query_parameters::{
 use futures_util::StreamExt;
 use probative_core::config::{BuildLimits, RunLimits};
 use probative_core::{GitSha, PinnedImage, PocBundle, RepoUrl, Sha256};
+use tokio::io::AsyncWriteExt;
 
 use crate::RunRecord;
 use crate::backend::{
@@ -175,10 +176,11 @@ fn run_container_body(
         user: Some(RUN_USER.to_owned()),
         working_dir: Some("/tmp".to_owned()),
         network_disabled: Some(true),
-        attach_stdin: Some(false),
+        attach_stdin: Some(exec.stdin().is_some()),
         attach_stdout: Some(true),
         attach_stderr: Some(true),
-        open_stdin: Some(false),
+        open_stdin: Some(exec.stdin().is_some()),
+        stdin_once: Some(exec.stdin().is_some()),
         tty: Some(false),
         labels: Some(HashMap::from([(LABEL_KIND.to_owned(), "run".to_owned())])),
         host_config: Some(run_host_config(limits)?),
@@ -342,20 +344,39 @@ impl DockerBackend {
     }
 
     /// Runs a created container to completion or to its time limit.
-    async fn run_created(&self, id: &str, limits: &RunLimits) -> Result<RunRecord, SandboxError> {
+    async fn run_created(
+        &self,
+        id: &str,
+        exec: &ExecSpec,
+        limits: &RunLimits,
+    ) -> Result<RunRecord, SandboxError> {
         let attach = AttachContainerOptionsBuilder::new()
             .stream(true)
             .stdout(true)
             .stderr(true)
-            .stdin(false)
+            .stdin(exec.stdin().is_some())
             .logs(false)
             .build();
-        let mut output = self
+        let attached = self
             .docker
             .attach_container(id, Some(attach))
             .await
-            .map_err(backend_error("attaching to the run container"))?
-            .output;
+            .map_err(backend_error("attaching to the run container"))?;
+        let mut output = attached.output;
+        let mut input = attached.input;
+        // The PoC goes to the standard input, which is then closed. It is
+        // written inside the loop below, so a program that never reads it
+        // cannot hold the run past its time limit.
+        let stdin = async {
+            if let Some(bytes) = exec.stdin() {
+                if let Err(e) = input.write_all(bytes).await {
+                    tracing::debug!(error = %e, "the run closed its standard input early");
+                }
+                let _ = input.shutdown().await;
+            }
+        };
+        tokio::pin!(stdin);
+        let mut stdin_done = exec.stdin().is_none();
         self.docker
             .start_container(id, None)
             .await
@@ -372,6 +393,7 @@ impl DockerBackend {
 
         while !(output_done && exited) {
             tokio::select! {
+                () = &mut stdin, if !stdin_done => stdin_done = true,
                 item = output.next(), if !output_done => match item {
                     Some(Ok(bollard::container::LogOutput::StdErr { message })) => stderr.push(&message),
                     Some(Ok(bollard::container::LogOutput::StdOut { message })) => {
@@ -494,7 +516,7 @@ impl SandboxBackend for DockerBackend {
                 } => SandboxError::ImageNotFound(image.digest.to_string()),
                 e => backend_error("creating the run container")(e),
             })?;
-        let result = self.run_created(&created.id, limits).await;
+        let result = self.run_created(&created.id, exec, limits).await;
         self.remove(&created.id).await;
         result
     }

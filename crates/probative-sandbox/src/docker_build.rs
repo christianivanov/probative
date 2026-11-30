@@ -57,7 +57,8 @@ pub(crate) const BUILD_CAPABILITIES: [&str; 3] = ["CHOWN", "DAC_OVERRIDE", "FOWN
 const PROJECT_IMAGE_REPO: &str = "probative-project";
 const BUILD_IMAGE_REPO: &str = "probative-build";
 const TREE_IMAGE_REPO: &str = "probative-tree";
-/// Label with the file names in `/out` of a build image, separated by `/`.
+/// Label with the files in `/out` of a build image, relative to it and
+/// separated by `,`.
 const LABEL_OUTPUTS: &str = "dev.probative.outputs";
 /// Output kept from a failing build command.
 const LOG_TAIL_BYTES: usize = 64 * 1024;
@@ -716,7 +717,7 @@ impl DockerBackend {
                 .as_ref()
                 .and_then(|c| c.labels.as_ref())
                 .and_then(|l| l.get(LABEL_OUTPUTS))
-                .map(|list| list.split('/').map(str::to_owned).collect())
+                .map(|list| list.split(',').map(str::to_owned).collect())
                 .unwrap_or_default();
             check_outputs(&plan.required_outputs, &outputs)?;
             return Ok(BuiltImage {
@@ -923,7 +924,7 @@ impl DockerBackend {
         let listing = self
             .exec(
                 id,
-                ["find", OUT_DIR, "-maxdepth", "1", "-type", "f"]
+                ["find", OUT_DIR, "-maxdepth", "2", "-type", "f"]
                     .map(str::to_owned)
                     .to_vec(),
                 Vec::new(),
@@ -939,7 +940,6 @@ impl DockerBackend {
             .stdout_text()
             .lines()
             .filter_map(|line| line.strip_prefix(&prefix))
-            .filter(|name| !name.contains('/'))
             .map(str::to_owned)
             .collect();
         outputs.sort();
@@ -988,13 +988,13 @@ impl DockerBackend {
             .map(String::as_str)
             .filter(|name| {
                 name.bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b"._+-".contains(&b))
+                    .all(|b| b.is_ascii_alphanumeric() || b"._+-/".contains(&b))
             })
             .collect();
         let changes = format!(
             "{}\nLABEL {LABEL_KIND}=build {LABEL_OUTPUTS}=\"{}\"",
             project.restore_changes(),
-            listed.join("/")
+            listed.join(",")
         );
         let image = self
             .commit(

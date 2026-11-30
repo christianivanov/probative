@@ -21,6 +21,7 @@ bollard = { workspace = true, features = ["pipe"] }
 futures-util.workspace = true
 probative-oracle.workspace = true
 tar.workspace = true
+tempfile.workspace = true
 tokio = { workspace = true, features = ["rt", "macros"] }
 
 [lints]

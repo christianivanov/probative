@@ -1,0 +1,22 @@
+# Exiv2's command-line tool, for `cli` PoCs (`binary = "exiv2"`).
+#
+# Probative installs git, ca-certificates and llvm itself, clones the
+# manifest's repository into repo_dir, checks that the commit is on a branch
+# or tag, and sets CFLAGS, CXXFLAGS and LDFLAGS to the sanitizer flags. The
+# exiv2 binary is linked statically, so it keeps working once the build tree
+# is removed from the build image.
+name = "exiv2-cli"
+# ubuntu:24.04, as published on 2026-11-30.
+base_image = "ubuntu@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b"
+# libclang-rt-18-dev holds the sanitizer runtimes, which apt does not
+# install with clang when recommended packages are skipped.
+packages = ["clang", "libclang-rt-18-dev", "cmake", "ninja-build", "zlib1g-dev"]
+repo_dir = "/src/exiv2"
+env = { CC = "clang", CXX = "clang++" }
+steps = [
+    'cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=None -DBUILD_SHARED_LIBS=OFF -DEXIV2_ENABLE_XMP=OFF -DEXIV2_ENABLE_BROTLI=OFF -DEXIV2_ENABLE_INIH=OFF -DEXIV2_ENABLE_NLS=OFF -DEXIV2_ENABLE_WEBREADY=OFF -DEXIV2_ENABLE_CURL=OFF -DEXIV2_BUILD_SAMPLES=OFF -DEXIV2_BUILD_UNIT_TESTS=OFF -DEXIV2_BUILD_FUZZ_TESTS=OFF',
+    'cmake --build build --target exiv2 -j"$(nproc)"',
+]
+
+[binaries]
+exiv2 = "/src/exiv2/build/bin/exiv2"

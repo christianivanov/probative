@@ -18,23 +18,17 @@ use std::collections::BTreeMap;
 
 use probative_core::config::BuildLimits;
 use probative_core::{GitSha, PinnedImage, RepoUrl, Sanitizer, Sha256};
-use probative_sandbox::plan::{CompileSpec, FileEntry, ImageStep, SourceSpec, StepsPlan, TreeFile};
+use probative_sandbox::plan::{CompileSpec, SourceSpec, StepsPlan, TreeFile};
 use probative_sandbox::{BuildPlan, SandboxBackend};
 use serde::Deserialize;
 
+use crate::common::{apt_config_hash, apt_config_step, key, probative_version, sanitizer_name};
 use crate::{BuildError, dockerfile};
 
 /// The reviewed table of base images.
 const BASE_IMAGES: &str = include_str!("../oss-fuzz-base-images.toml");
 /// The base image whose git reads OSS-Fuzz itself.
 const TOOL_IMAGE: (&str, &str) = ("gcr.io/oss-fuzz-base/base-builder", "ubuntu-24-04");
-/// The first step of every project image: apt keeps running as root instead
-/// of switching to its `_apt` user, which a build container without the
-/// `SETUID` and `SETGID` capabilities cannot do.
-const APT_CONFIG: (&str, &str) = (
-    "/etc/apt/apt.conf.d/99probative",
-    "// Written by Probative: build containers cannot switch users.\nAPT::Sandbox::User \"root\";\n",
-);
 /// Largest Dockerfile or project.yaml read.
 const MAX_CONFIG_BYTES: usize = 256 * 1024;
 
@@ -144,13 +138,6 @@ fn language(project_yaml: &str) -> Result<&'static str, BuildError> {
     }
 }
 
-/// A short, stable key: the first 16 hex characters of the SHA-256 of the
-/// JSON of `fields`, with sorted keys.
-fn key(fields: &BTreeMap<&str, String>) -> String {
-    let json = serde_json::to_string(fields).unwrap_or_default();
-    Sha256::of(json.as_bytes()).as_str()[..16].to_owned()
-}
-
 /// A hash of the project directory: paths, modes and contents.
 fn files_hash(files: &[TreeFile]) -> String {
     let mut sorted: Vec<&TreeFile> = files.iter().collect();
@@ -167,23 +154,6 @@ fn files_hash(files: &[TreeFile]) -> String {
         })
         .collect();
     Sha256::of(listing.as_bytes()).as_str().to_owned()
-}
-
-/// Probative's major and minor version, part of every cache key.
-fn probative_version() -> String {
-    let version = env!("CARGO_PKG_VERSION");
-    version
-        .rsplit_once('.')
-        .map_or(version, |(major_minor, _)| major_minor)
-        .to_owned()
-}
-
-/// The sanitizer's name in OSS-Fuzz.
-fn sanitizer_name(sanitizer: Sanitizer) -> &'static str {
-    match sanitizer {
-        Sanitizer::Address => "address",
-        Sanitizer::Undefined => "undefined",
-    }
 }
 
 /// The build plan of `build`, from the files of its OSS-Fuzz project.
@@ -207,23 +177,12 @@ pub fn plan_from_files(
     let base = base_image(&parsed.from)?;
     let sanitizer = sanitizer_name(build.sanitizer);
 
-    let (apt_path, apt_text) = APT_CONFIG;
-    let mut steps = vec![ImageStep::Copy {
-        dest: apt_path.to_owned(),
-        files: vec![FileEntry {
-            name: "99probative".to_owned(),
-            bytes: apt_text.as_bytes().to_vec(),
-            mode: 0o644,
-        }],
-    }];
+    let mut steps = vec![apt_config_step()];
     steps.extend(parsed.steps);
 
     let version = probative_version();
     let image_key = key(&BTreeMap::from([
-        (
-            "apt_config",
-            Sha256::of(apt_text.as_bytes()).as_str().to_owned(),
-        ),
+        ("apt_config", apt_config_hash()),
         ("base_image_digest", base.digest().to_owned()),
         ("oss_fuzz_commit", build.oss_fuzz_commit.as_str().to_owned()),
         ("oss_fuzz_repo", build.oss_fuzz_repo.as_str().to_owned()),
@@ -333,6 +292,7 @@ pub async fn plan(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use probative_sandbox::plan::ImageStep;
 
     const DOCKERFILE: &str = "FROM gcr.io/oss-fuzz-base/base-builder:ubuntu-24-04\n\
         RUN apt-get -qq update && apt-get install -qq -y cmake make zlib1g-dev\n\
@@ -562,10 +522,5 @@ mod tests {
             plan_from_files(&build(&i), &missing),
             Err(BuildError::OssFuzzProject(_))
         ));
-    }
-
-    #[test]
-    fn the_version_in_keys_is_major_and_minor() {
-        assert_eq!(probative_version().matches('.').count(), 1);
     }
 }

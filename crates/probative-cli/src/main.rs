@@ -1,7 +1,7 @@
 //! The `probative` command-line tool.
 //!
-//! Only `doctor` exists so far; the other commands arrive with the Reproduce
-//! and Verdict phases.
+//! `doctor` and `recipes list` exist so far; the other commands arrive with
+//! the Reproduce and Verdict phases.
 
 mod doctor;
 mod output;
@@ -28,10 +28,22 @@ enum Command {
     /// Check that this machine can run Probative: configuration, host, Docker
     /// and base images. Never pulls an image or starts a container.
     Doctor,
+    /// Manual build recipes.
+    #[command(subcommand)]
+    Recipes(RecipesCommand),
+}
+
+#[derive(Debug, Subcommand)]
+enum RecipesCommand {
+    /// List the recipes Probative can use, with their origin: built in, or
+    /// from your local recipe directory.
+    List,
 }
 
 /// Exit code for an error in Probative itself.
 const EXIT_TOOL_ERROR: u8 = 1;
+/// Exit code for a policy refusal.
+const EXIT_POLICY: u8 = 3;
 
 fn init_logging(verbose: u8) {
     let level = match verbose {
@@ -64,6 +76,21 @@ async fn main() -> ExitCode {
 
 async fn run(command: Command) -> anyhow::Result<ExitCode> {
     match command {
+        Command::Recipes(RecipesCommand::List) => {
+            let path = probative_core::config_path()?;
+            let loaded = probative_core::load_config(&path)?;
+            match probative_build::manual::RecipeStore::load(&loaded.config.recipes_dir) {
+                Ok(store) => {
+                    output::recipes(store.recipes(), &loaded.config.recipes_dir);
+                    Ok(ExitCode::SUCCESS)
+                }
+                Err(e @ probative_build::BuildError::RecipePolicy(_)) => {
+                    output::error(&e.into());
+                    Ok(ExitCode::from(EXIT_POLICY))
+                }
+                Err(e) => Err(e.into()),
+            }
+        }
         Command::Doctor => {
             let checks = doctor::evaluate(&doctor::observe().await);
             output::doctor_report(&checks);
@@ -93,5 +120,10 @@ mod tests {
         assert_eq!(cli.verbose, 2);
         assert!(matches!(cli.command, Command::Doctor));
         assert!(Cli::try_parse_from(["probative"]).is_err());
+        let cli = Cli::try_parse_from(["probative", "recipes", "list"]).unwrap();
+        assert!(matches!(
+            cli.command,
+            Command::Recipes(RecipesCommand::List)
+        ));
     }
 }

@@ -9,15 +9,19 @@
 //! - [`oss_fuzz`]: OSS-Fuzz projects built from source without
 //!   `infra/helper.py`, on base images from a reviewed table of digests.
 //! - [`dockerfile`]: the strict reader of OSS-Fuzz Dockerfiles.
+//! - [`manual`]: reviewed recipes from `recipes/` and the operator's local
+//!   directory.
 //! - [`fuzz`]: how a `fuzz_input` PoC runs against a libFuzzer target.
-//!
-//! The `manual` recipe comes next.
+//! - [`cli`]: how a `cli` PoC runs against a binary a manual recipe declares.
 //!
 //! [`BuildPlan`]: probative_sandbox::BuildPlan
 
 pub mod arvo;
+pub mod cli;
+mod common;
 pub mod dockerfile;
 pub mod fuzz;
+pub mod manual;
 pub mod oss_fuzz;
 
 use probative_sandbox::SandboxError;
@@ -48,6 +52,33 @@ pub enum BuildError {
     /// An OSS-Fuzz project that Probative cannot build.
     #[error("OSS-Fuzz project: {0}")]
     OssFuzzProject(String),
+    /// A manual recipe that is not valid.
+    #[error("invalid recipe {0}")]
+    RecipeInvalid(String),
+    /// A manual recipe refused by policy: a name defined twice, or a local
+    /// recipe someone else could have written.
+    #[error("recipe refused: {0}")]
+    RecipePolicy(String),
+    /// No recipe with this name.
+    #[error("no recipe named {0:?} in Probative's recipes or the local recipe directory")]
+    RecipeNotFound(String),
+    /// A local recipe could not be read.
+    #[error("cannot read {}: {source}", path.display())]
+    RecipeIo {
+        /// The file or directory.
+        path: std::path::PathBuf,
+        /// The error.
+        #[source]
+        source: std::io::Error,
+    },
+    /// A `cli` PoC names a binary the recipe does not declare.
+    #[error("recipe {recipe} declares no binary named {binary:?}")]
+    CliBinary {
+        /// The binary the manifest names.
+        binary: String,
+        /// The recipe.
+        recipe: String,
+    },
     /// A fuzz target that is not a plain file name.
     #[error("invalid fuzz target {0:?}: it must be a plain file name")]
     FuzzTarget(String),

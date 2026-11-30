@@ -146,12 +146,26 @@ pub struct RunImage {
 
 /// One execution inside a run image. There is no shell and no environment
 /// from the host: the backend sets only the sanitizer variables.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct ExecSpec {
     /// The program and its arguments, run directly (exec form).
     argv: Vec<String>,
     /// Absolute path of `llvm-symbolizer` in the image, if known.
     symbolizer: Option<String>,
+    /// Bytes written to the program's standard input, which is then closed.
+    /// Without them, the program has no standard input.
+    stdin: Option<Vec<u8>>,
+}
+
+impl std::fmt::Debug for ExecSpec {
+    /// Shows the size of the standard input, never its bytes (the PoC).
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExecSpec")
+            .field("argv", &self.argv)
+            .field("symbolizer", &self.symbolizer)
+            .field("stdin_len", &self.stdin.as_ref().map(Vec::len))
+            .finish()
+    }
 }
 
 impl ExecSpec {
@@ -180,7 +194,22 @@ impl ExecSpec {
         {
             return invalid("the symbolizer path must be absolute");
         }
-        Ok(Self { argv, symbolizer })
+        Ok(Self {
+            argv,
+            symbolizer,
+            stdin: None,
+        })
+    }
+
+    /// The same execution, with `bytes` on its standard input.
+    pub fn with_stdin(mut self, bytes: Vec<u8>) -> Self {
+        self.stdin = Some(bytes);
+        self
+    }
+
+    /// The bytes for the standard input, if any.
+    pub fn stdin(&self) -> Option<&[u8]> {
+        self.stdin.as_deref()
     }
 
     /// The program and its arguments.
@@ -321,6 +350,19 @@ mod tests {
         let many = vec!["a"; MAX_ARGS + 1];
         assert!(ok(&many).is_err());
         assert!(ExecSpec::new(vec!["/bin/x".into()], Some("llvm-symbolizer".into())).is_err());
+    }
+
+    #[test]
+    fn standard_input_is_optional_and_never_printed() {
+        let exec = ExecSpec::new(vec!["/out/bin/x".into()], None).unwrap();
+        assert_eq!(exec.stdin(), None);
+        let exec = exec.with_stdin(b"secret poc bytes".to_vec());
+        assert_eq!(exec.stdin(), Some(&b"secret poc bytes"[..]));
+        let debug = format!("{exec:?}");
+        assert!(
+            !debug.contains("secret") && debug.contains("stdin_len: Some(16)"),
+            "{debug}"
+        );
     }
 
     #[test]

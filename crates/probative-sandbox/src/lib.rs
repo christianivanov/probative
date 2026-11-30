@@ -14,7 +14,7 @@ pub mod docker;
 pub mod docker_backend;
 
 pub use backend::{
-    BuiltImage, ExecSpec, ImageDigest, POC_DIR, RunImage, SandboxBackend, SandboxError,
+    BuildPlan, BuiltImage, ExecSpec, ImageDigest, POC_DIR, RunImage, SandboxBackend, SandboxError,
 };
 pub use docker_backend::DockerBackend;
 

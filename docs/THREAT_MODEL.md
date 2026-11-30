@@ -2,7 +2,7 @@
 
 Probative exists to run code that strangers send in. This document lists what we protect, who we protect it from, how each threat is mitigated, and which risks remain open.
 
-**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: the run container settings of C1 to C5 (in `probative-sandbox`, with their containment tests), C6 (in `probative-core`, except the reachability check of C21) and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
+**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: the run container settings of C1 to C5 (in `probative-sandbox`, with their containment tests), C6 (in `probative-core`, except the reachability check of C21), the ARVO part of C8 (in `probative-build`) and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
 
 **Contents:** [System overview](#system-overview) · [Assets](#assets) · [Adversaries](#adversaries) · [Threats](#threats) · [Controls](#controls) · [Open questions](#open-questions) · [Out of scope](#out-of-scope)
 
@@ -120,7 +120,7 @@ Each control names where it will be enforced and how it will be tested.
 ### C5: Clean execution environment
 
 - The command is an argv in exec form that replaces the image's entrypoint, never a shell.
-- The environment contains only `ASAN_OPTIONS`, `UBSAN_OPTIONS` and `ASAN_SYMBOLIZER_PATH`. Nothing is inherited from the host.
+- Probative sets only `ASAN_OPTIONS`, `UBSAN_OPTIONS` and `ASAN_SYMBOLIZER_PATH`. Nothing is inherited from the host. Docker keeps the environment declared by the build image itself, which is trusted configuration pinned by digest ([C8](#c8-recipes-are-trusted-configuration)); Probative's three variables override any value the image sets for them. ARVO images, for example, declare build variables such as `SANITIZER` and `CFLAGS`, and their own `UBSAN_OPTIONS`, which Probative's replaces.
 - Containers are removed after each run, whether it succeeded, failed or timed out.
 - **Enforced in:** `probative-sandbox`. **Tested by:** unit tests on the generated container configuration, and Docker tests that check the environment and that no container is left behind.
 
@@ -140,10 +140,11 @@ Each control names where it will be enforced and how it will be tested.
 ### C8: Recipes are trusted configuration
 
 - Build recipes come only from Probative's own reviewed `recipes/` directory, the operator's local recipe directory, a pinned OSS-Fuzz commit or ARVO images pinned by digest. A manifest or a report can never supply or modify a recipe: the manifest only names one.
+- ARVO images come from a reviewed table of digests compiled into Probative (`crates/probative-build/arvo-images.toml`). An `arvo_id` that is not in the table is refused; nothing is resolved on Docker Hub when a case runs. The image is pulled by digest, which Docker checks against its content, and refused unless it is a `linux/amd64` image. Nothing in it runs while it is pulled, and ARVO's own `arvo` script never runs: the fuzz target is started directly in the run container.
 - Operator-local recipes run in the same isolated build zone as any other recipe ([C7](#c7-isolated-build-zone)); only their origin changes. A name defined both in `recipes/` and locally is a policy error, the local directory and its files must not be writable by group or others, and the verdict records the recipe's origin and SHA-256.
 - OSS-Fuzz projects are built without `infra/helper.py`, which runs privileged containers.
 - Base images are referenced by digest, and Probative adds the sanitizer flags itself.
-- **Enforced in:** `probative-build`. **Tested by:** unit tests that reject unknown recipes, images without a digest, duplicated recipe names and writable local recipe directories, and a re-run test with a changed local recipe.
+- **Enforced in:** `probative-build`. **Tested by:** unit tests that reject unknown recipes, images without a digest, duplicated recipe names and writable local recipe directories, and a re-run test with a changed local recipe. For ARVO: unit tests that refuse unknown ids and invalid tables and keep the table identical to the [evaluation plan](EVAL_PLAN.md#appendix-b-image-digests), and an opt-in Docker test that runs five ARVO cases end to end.
 
 ### C9: Content-addressed build cache
 
@@ -261,6 +262,8 @@ This threatens the central guarantee of zero false `reproduced` verdicts. Candid
 2. Require the exit status to be consistent with a sanitizer abort, and exactly one report per run.
 3. Re-symbolize the program counters in the report against the trusted build image and require them to match the frames reported.
 4. Treat `harness` PoCs as lower assurance, for example by requiring the faulting frame to be in project code and recording the PoC type prominently in the verdict.
+
+Observed with the first real runs: with Probative's `ASAN_OPTIONS` (`abort_on_error=1:handle_abort=1`), ASan catches its own abort, prints `nested bug in the same thread, aborting` and the libFuzzer target exits with code 1, or 139 after a SEGV, rather than 134. A rule based on the exit status (candidate 2) has to account for this.
 
 ### Q2: Commits that only exist in a fork (decided)
 

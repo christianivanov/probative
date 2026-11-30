@@ -51,6 +51,8 @@ Expected result: `reproduced`, with the claim taken from ARVO's crash output (`c
 | 42495276 | skcms | C++ | UBSan | Index-out-of-bounds | `iccprofile_atf` | `read_mft_common` (`skcms.cc`) |
 | 42483620 | wabt | C++ | ASan | SEGV on unknown address | `wasm2wat_fuzzer` | `BinaryReaderIR::OnFunctionSymbol` (`binary-reader-ir.cc`) |
 
+The bug kind in this table is ARVO's label, not always the name ASan prints. For 42520883 (mosquitto), ARVO says "Invalid-free", but ASan reports `attempting to call malloc_usable_size() for pointer which is not owned` (`bad-malloc_usable_size`), which Probative records as `other`; the claim for that case must use `other`, or the match will be `different`. Five of these cases (42522326, 42520883, 42521899, 42533687 and 42490980) already run end to end in the sandbox, as a Docker test that has to be enabled explicitly (`PROBATIVE_ARVO=1`).
+
 Stack overflows, signed integer overflows, shifts and divisions by zero are missing from this group because ARVO has no cases of those kinds: its UBSan cases are index-out-of-bounds, bad casts and unknown reads or writes. Synthetic fixtures cover those kinds in the oracle's unit tests, and the real reports in the [scope estimate](#real-world-scope-estimate) include stack overflows and a division by zero.
 
 ### Group 2: positives built with the OSS-Fuzz recipe (3 cases)
@@ -349,7 +351,7 @@ Scope values are those defined in [How each report was classified](#how-each-rep
 
 ## Appendix B: image digests
 
-Digests of the `n132/arvo` images as published on Docker Hub on 2026-11-29. Group 4 reuses the images of group 1.
+Digests of the `n132/arvo` images as published on Docker Hub on 2026-11-29, checked again on 2026-11-30. Group 4 reuses the images of group 1. Probative's `arvo` recipe only accepts the images of its reviewed table (`crates/probative-build/arvo-images.toml`), and a test keeps that table identical to this one.
 
 | ARVO ID | `-vul` digest | `-fix` digest |
 | --- | --- | --- |

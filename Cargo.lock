@@ -1070,6 +1070,18 @@ dependencies = [
 [[package]]
 name = "probative-build"
 version = "0.1.0"
+dependencies = [
+ "bollard",
+ "futures-util",
+ "probative-core",
+ "probative-oracle",
+ "probative-sandbox",
+ "serde",
+ "tar",
+ "thiserror",
+ "tokio",
+ "toml",
+]
 
 [[package]]
 name = "probative-cli"

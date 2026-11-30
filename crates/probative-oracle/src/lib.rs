@@ -7,6 +7,13 @@
 //!
 //! The `Decision` type itself, with private fields and no `Deserialize`, is
 //! added together with the decision table.
+//!
+//! - [`asan`]: a minimal AddressSanitizer parser (the error line and the
+//!   first stack).
+
+pub mod asan;
+
+pub use asan::{AsanReport, RawFrame, parse_asan};
 
 use probative_core::{Access, BugKind, Sanitizer, Sha256};
 use serde::{Deserialize, Serialize};

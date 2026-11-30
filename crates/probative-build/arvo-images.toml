@@ -1,0 +1,149 @@
+# ARVO images Probative may use as build images, pinned by digest.
+#
+# The `arvo` recipe only accepts the ids listed here: an id that is not in this
+# table is refused, and nothing is looked up on Docker Hub at run time. Adding
+# a case means checking both digests against Docker Hub, as for every other
+# pinned image, in a reviewed commit. The table is compiled into the binary,
+# and a test keeps it identical to appendix B of docs/EVAL_PLAN.md.
+#
+# Images: n132/arvo:<id>-vul (vulnerable) and n132/arvo:<id>-fix (fixed),
+# from https://github.com/n132/arvo. Digests as published on 2026-11-29 and
+# checked again on 2026-11-30.
+
+[[case]]
+id = "42527292"
+project = "libredwg"
+vul = "sha256:b54b969d1d21dfaf1349008940234e5850ae4268d638fb7c59011abe6cb72d42"
+fix = "sha256:9264765e52ede1a517d2035be8a680046fc60ae69bda62743fecc5a46caf97ad"
+
+[[case]]
+id = "42496638"
+project = "readstat"
+vul = "sha256:b3e7b60f5b37b99b2db04dfb8d426b02d277211adcc0f3b7a4442188cddf50d4"
+fix = "sha256:e9aa488694104ee3d9e56ca16885318a7142c20c68694808a21466845fd32d47"
+
+[[case]]
+id = "42490980"
+project = "freetype2"
+vul = "sha256:b20b98f9e08a9af8c59e15303fc70b78070cdb9306157e8e47ca43ca0c4f701b"
+fix = "sha256:fab5ac4c0620d27110a6cd7ee7fdeb0f3cf371e69e029e2ba769846a1a1350c2"
+
+[[case]]
+id = "42534463"
+project = "lcms"
+vul = "sha256:424ef86f994a0de92793c2475a3ae26358cc5445e0d1a6cf9af68859ca5c3dc9"
+fix = "sha256:eef85f6b81b03df8109d65f7b012405f3525ac26c2ceaac3e7729ff3b7dab4ab"
+
+[[case]]
+id = "42539533"
+project = "curl"
+vul = "sha256:9b5babc7c828119b1e16bb433dc7c50f11d729be392adbd19671b75ec47e6958"
+fix = "sha256:f558ac36be595eb8c415efea2a6d38a4447b3abbc0d400ed38e044701f91ebb3"
+
+[[case]]
+id = "42533950"
+project = "libxml2"
+vul = "sha256:5b43e237a9e7c3f7fc4775b48251247964469fcaa28616186ac3d21b3732c24d"
+fix = "sha256:d06a6c2fd1d46e2c1adb4f42be402b42dda9eb77d877474d8287feeb96ca058a"
+
+[[case]]
+id = "42506644"
+project = "open62541"
+vul = "sha256:3c222d00fd21619dc39f93dcd61bb2277c4788268f131f5793172fb261db74e8"
+fix = "sha256:0b554f551504b1c8f2517150df999ef17e9eb97f2ea302f0252529393c6f9edd"
+
+[[case]]
+id = "42509845"
+project = "fluent-bit"
+vul = "sha256:b8537fdefef37af932455dce8eb0a96c71dc5b56fd551c7c15c74ef4fac361a7"
+fix = "sha256:70192240c3d5e2d2bbc70506c68816e2e76ee20071091bcde42a97c4927f3a12"
+
+[[case]]
+id = "42513582"
+project = "opensc"
+vul = "sha256:91b30dc5f6855fbb2924717debaed151d856564253133ec4fcb2ba13f8b38ae9"
+fix = "sha256:9dc831bfa6ec31274a84764b1326b4c75a25636d2f75c4c471ad7ece30b52491"
+
+[[case]]
+id = "42522326"
+project = "p11-kit"
+vul = "sha256:0c6e054a9f9087e4d4312bada36de7dc33429c1dc91ee88b1e5515ee04f9693a"
+fix = "sha256:70517af29e93450c0c66670297ed51e820d443b89f855ddbedf9a8568b9c066a"
+
+[[case]]
+id = "42536157"
+project = "lwan"
+vul = "sha256:a94a020ee88cf610166979b66859c0279ec3ab84cca5030439ce49e7724ecda1"
+fix = "sha256:3c70728cc7a7b90d288e4268125710b79347b9d7d5a8fb59af10b8b3954dba30"
+
+[[case]]
+id = "42520883"
+project = "mosquitto"
+vul = "sha256:aa050e0181a5fd97d654b385cc96b6025cf3f177380675e10c13907803b3ea0b"
+fix = "sha256:7cdfb0113e206a5f4a265eb7b577704fd219023b8706f582e089bb2c58dfc5ca"
+
+[[case]]
+id = "42484569"
+project = "tpm2"
+vul = "sha256:fd6fac01d172a0e4170938d54fb8d755b3f9c8315792dd88ae27f206af4e039f"
+fix = "sha256:06edf230688ff13fecada9ac487b400299c16f3da7dd720d9744f8a8cb011df8"
+
+[[case]]
+id = "42533687"
+project = "htslib"
+vul = "sha256:9f559015681442226c12be7691858e52857482c08ea558490ea213b46994f87b"
+fix = "sha256:87ba27d07d1ae52138156c18674abd047cb611158a2b77838af4e2562920cc85"
+
+[[case]]
+id = "42535635"
+project = "libultrahdr"
+vul = "sha256:ca46ed24d5058fc08f7faf1419f79135c8fc0830c252212c9fe06de8433016e9"
+fix = "sha256:7567cbbc5aa22220c9618b0e68e657fca982747a9763fb2891ed40d639b8f79a"
+
+[[case]]
+id = "387626404"
+project = "oatpp"
+vul = "sha256:7a70b84a4e466aba11264911f5b3fbbd982fa73d69b71b74aa8b2f3c7a98ca7c"
+fix = "sha256:ce15c17f7181b9ae27945542816d4585e636ca7e6265c41b4ac7bc17a68d00d2"
+
+[[case]]
+id = "42521899"
+project = "hunspell"
+vul = "sha256:713381849f3d1deb68a954646f559246dd3e3d8842cff52a0a806a73651ce578"
+fix = "sha256:cf0ffeac94cbac746865ce534c7ed7d5247fbb16d9c5177bb64792a439784259"
+
+[[case]]
+id = "42536536"
+project = "qpdf"
+vul = "sha256:596901c8b1f8a0aa8266148fe9757140bd6e79324c895d12994015c930cba693"
+fix = "sha256:5ea7dd642b3ccbb56ad4049f705d682a7ba846483b47388295257774760d7599"
+
+[[case]]
+id = "42495276"
+project = "skcms"
+vul = "sha256:16101eb0223be206d1b58b6ec9830ea31180ec29e9db167ef7e4e5942dc53772"
+fix = "sha256:31f3999a757a95536aec86902fd2ae0756c99706b339a699c1d48c41c0891c78"
+
+[[case]]
+id = "42483620"
+project = "wabt"
+vul = "sha256:94f14d816ecec552793d01bf8615058ad7466bf07be1859b5603085f0fc67fbd"
+fix = "sha256:fe52120142b454e098307e5beaed7e482c13cc3e49d7b3d6b5db37dc66483a97"
+
+[[case]]
+id = "435781342"
+project = "libxml2"
+vul = "sha256:ee15aec1aa42474cc5d6759531d2e12f9720f9aee5590eb04a42f6fa4a949e03"
+fix = "sha256:21c2411209c9d1a6feabdd2ab76dd76d170d3fbb582245d90e3c3acb5a3dc228"
+
+[[case]]
+id = "437060549"
+project = "libdwarf"
+vul = "sha256:f4909243cdee65d41d76cc391f49c484c424bd9b09c14883200049e6868487ae"
+fix = "sha256:6353da0f0c8757b591e2f341158c490156e1aae95ce224f20c654744d7ba75e2"
+
+[[case]]
+id = "402476456"
+project = "curl"
+vul = "sha256:d0bbea7ab936baca3c798641a4038b2439aae621222bdf63960003192d609822"
+fix = "sha256:36be68de70056a8433501102a72214b52db2c5e6560117b7f3851fc4d2ba14ac"

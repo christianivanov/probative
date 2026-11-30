@@ -33,7 +33,7 @@ cargo test --workspace --locked
 cargo deny check
 ```
 
-Tests that need Docker are marked `#[ignore]` and run with `cargo test -- --ignored`.
+Tests that need Docker are marked `#[ignore]` and run with `cargo test -- --ignored`. The ARVO tests also need `PROBATIVE_ARVO=1`, because they download about 3 GB of images: `PROBATIVE_ARVO=1 cargo test -p probative-build --test arvo -- --ignored --nocapture`.
 
 ## Code conventions
 

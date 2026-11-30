@@ -4,8 +4,8 @@
 //! and executions and limits are described in Probative's own types, so a
 //! microVM backend can implement the same trait (ADR-001).
 
-use probative_core::config::RunLimits;
-use probative_core::{PocBundle, Sha256};
+use probative_core::config::{BuildLimits, RunLimits};
+use probative_core::{PinnedImage, PocBundle, Sha256};
 
 use crate::RunRecord;
 
@@ -76,6 +76,19 @@ impl std::fmt::Display for ImageDigest {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.0)
     }
+}
+
+/// How to obtain a build image.
+///
+/// Recipes that compile the project from source add their own variants.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BuildPlan {
+    /// An image that already contains the instrumented project, such as an
+    /// ARVO image. It is fetched by digest and nothing in it runs.
+    Prebuilt {
+        /// The image, pinned by digest.
+        image: PinnedImage,
+    },
 }
 
 /// A build image: the instrumented project, before the PoC is added.
@@ -164,10 +177,18 @@ impl ExecSpec {
 /// Where PoCs run. Implemented by the Docker backend and, later, a microVM
 /// backend.
 ///
-/// Building project images and running network PoCs are added to this trait
-/// with the recipe tasks and the network PoC task.
+/// Building projects from source and running network PoCs are added to this
+/// trait with the OSS-Fuzz, manual and network PoC tasks.
 #[async_trait::async_trait]
 pub trait SandboxBackend: Send + Sync {
+    /// Makes the build image of `plan` available, fetching it if needed.
+    /// `limits` bound the build of recipes that compile from source.
+    async fn ensure_build_image(
+        &self,
+        plan: &BuildPlan,
+        limits: &BuildLimits,
+    ) -> Result<BuiltImage, SandboxError>;
+
     /// Derives a run image that contains `poc` under [`POC_DIR`], read-only.
     /// Nothing runs while the image is made.
     async fn make_run_image(
@@ -300,6 +321,18 @@ mod tests {
 
     #[async_trait::async_trait]
     impl SandboxBackend for FakeBackend {
+        async fn ensure_build_image(
+            &self,
+            plan: &BuildPlan,
+            _limits: &BuildLimits,
+        ) -> Result<BuiltImage, SandboxError> {
+            match plan {
+                BuildPlan::Prebuilt { image } => Ok(BuiltImage {
+                    digest: ImageDigest::new(image.digest())?,
+                }),
+            }
+        }
+
         async fn make_run_image(
             &self,
             build: &BuiltImage,
@@ -336,9 +369,15 @@ mod tests {
                 stdout_bytes: 0,
             },
         });
-        let build = BuiltImage {
-            digest: ImageDigest::new(format!("sha256:{}", "b".repeat(64))).unwrap(),
-        };
+        let pinned = PinnedImage::new(format!("example/arvo@sha256:{}", "b".repeat(64))).unwrap();
+        let build = backend
+            .ensure_build_image(
+                &BuildPlan::Prebuilt { image: pinned },
+                &BuildLimits::default(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(build.digest.as_str(), format!("sha256:{}", "b".repeat(64)));
         let poc = PocBundle {
             file_name: "crash".into(),
             bytes: b"x".to_vec(),

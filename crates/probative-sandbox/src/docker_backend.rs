@@ -14,19 +14,22 @@ use std::time::{Duration, Instant};
 use bollard::Docker;
 use bollard::errors::Error as BollardError;
 use bollard::models::{
-    ContainerConfig, ContainerCreateBody, HostConfig, HostConfigLogConfig, ResourcesUlimits,
+    ContainerConfig, ContainerCreateBody, HostConfig, HostConfigLogConfig, ImageInspect,
+    ResourcesUlimits,
 };
 use bollard::query_parameters::{
     AttachContainerOptionsBuilder, CommitContainerOptionsBuilder, CreateContainerOptionsBuilder,
-    KillContainerOptionsBuilder, RemoveContainerOptionsBuilder, UploadToContainerOptionsBuilder,
+    CreateImageOptionsBuilder, KillContainerOptionsBuilder, RemoveContainerOptionsBuilder,
+    UploadToContainerOptionsBuilder,
 };
 use futures_util::StreamExt;
-use probative_core::config::RunLimits;
-use probative_core::{PocBundle, Sha256};
+use probative_core::config::{BuildLimits, RunLimits};
+use probative_core::{PinnedImage, PocBundle, Sha256};
 
 use crate::RunRecord;
 use crate::backend::{
-    BuiltImage, ExecSpec, ImageDigest, POC_DIR, RunImage, SandboxBackend, SandboxError, TailBuffer,
+    BuildPlan, BuiltImage, ExecSpec, ImageDigest, POC_DIR, RunImage, SandboxBackend, SandboxError,
+    TailBuffer,
 };
 use crate::docker::DockerHost;
 
@@ -188,17 +191,55 @@ impl DockerBackend {
         }
     }
 
-    async fn image_id(&self, reference: &str) -> Result<Option<ImageDigest>, SandboxError> {
+    async fn inspect_image(&self, reference: &str) -> Result<Option<ImageInspect>, SandboxError> {
         match self.docker.inspect_image(reference).await {
-            Ok(image) => {
-                let id = image.id.unwrap_or_default();
-                Ok(Some(ImageDigest::new(id)?))
-            }
+            Ok(image) => Ok(Some(image)),
             Err(BollardError::DockerResponseServerError {
                 status_code: 404, ..
             }) => Ok(None),
             Err(e) => Err(backend_error("inspecting an image")(e)),
         }
+    }
+
+    async fn image_id(&self, reference: &str) -> Result<Option<ImageDigest>, SandboxError> {
+        match self.inspect_image(reference).await? {
+            Some(image) => Ok(Some(ImageDigest::new(image.id.unwrap_or_default())?)),
+            None => Ok(None),
+        }
+    }
+
+    /// Pulls an image by digest unless it is already present, and checks that
+    /// it is a `linux/amd64` image. Nothing in the image runs.
+    async fn pull_pinned(&self, image: &PinnedImage) -> Result<BuiltImage, SandboxError> {
+        let reference = image.as_str();
+        if self.inspect_image(reference).await?.is_none() {
+            tracing::info!(image = reference, "pulling a build image");
+            let options = CreateImageOptionsBuilder::new()
+                .from_image(reference)
+                .platform(PLATFORM)
+                .build();
+            let mut pull = self.docker.create_image(Some(options), None, None);
+            while let Some(progress) = pull.next().await {
+                progress.map_err(backend_error("pulling a build image"))?;
+            }
+        }
+        // Docker only resolves `name@sha256:…` to an image whose content has
+        // that digest, so this also checks what was pulled.
+        let inspected = self
+            .inspect_image(reference)
+            .await?
+            .ok_or_else(|| SandboxError::ImageNotFound(reference.to_owned()))?;
+        let platform = (inspected.os.as_deref(), inspected.architecture.as_deref());
+        if platform != (Some("linux"), Some("amd64")) {
+            return Err(SandboxError::Invalid(format!(
+                "{reference} is for {}/{}, not {PLATFORM}",
+                platform.0.unwrap_or("unknown"),
+                platform.1.unwrap_or("unknown")
+            )));
+        }
+        Ok(BuiltImage {
+            digest: ImageDigest::new(inspected.id.unwrap_or_default())?,
+        })
     }
 
     async fn remove(&self, id: &str) {
@@ -376,6 +417,16 @@ impl DockerBackend {
 
 #[async_trait::async_trait]
 impl SandboxBackend for DockerBackend {
+    async fn ensure_build_image(
+        &self,
+        plan: &BuildPlan,
+        _limits: &BuildLimits,
+    ) -> Result<BuiltImage, SandboxError> {
+        match plan {
+            BuildPlan::Prebuilt { image } => self.pull_pinned(image).await,
+        }
+    }
+
     async fn make_run_image(
         &self,
         build: &BuiltImage,

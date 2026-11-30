@@ -1,0 +1,51 @@
+=================================================================
+==1==ERROR: AddressSanitizer: attempting to call malloc_usable_size() for pointer which is not owned: 0x619000000588
+    #0 0x5333ed in malloc_usable_size /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:119:3
+    #1 0x5aabf2 in mosquitto__free /src/mosquitto/src/../lib/memory_mosq.c:78:14
+    #2 0x57d434 in config__bridge_cleanup /src/mosquitto/src/conf.c:442:4
+    #3 0x57c9b4 in config__cleanup /src/mosquitto/src/conf.c:414:4
+    #4 0x570407 in mosquitto_fuzz_main /src/mosquitto/src/mosquitto.c
+    #5 0x56ff0a in run_broker(char*) /src/mosquitto/fuzzing/broker/broker_fuzz_test_config.cpp:42:2
+    #6 0x57011b in LLVMFuzzerTestOneInput /src/mosquitto/fuzzing/broker/broker_fuzz_test_config.cpp:62:2
+    #7 0x4417e3 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15
+    #8 0x42cf42 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6
+    #9 0x4327ec in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9
+    #10 0x45bd22 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #11 0x775a3ad39082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 1878e6b475720c7c51969e69ab2d276fae6d1dee)
+    #12 0x42310d in _start (/out/broker_fuzz_test_config+0x42310d)
+
+0x619000000588 is located 8 bytes inside of 1000-byte region [0x619000000580,0x619000000968)
+freed by thread T0 here:
+    #0 0x5326d2 in __interceptor_free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:52:3
+    #1 0x5aac01 in mosquitto__free /src/mosquitto/src/../lib/memory_mosq.c:80:2
+    #2 0x581045 in config__read_file /src/mosquitto/src/conf.c:2501:2
+    #3 0x57ee17 in config__read /src/mosquitto/src/conf.c
+    #4 0x57e168 in config__parse_args /src/mosquitto/src/conf.c:516:8
+    #5 0x5703e8 in mosquitto_fuzz_main /src/mosquitto/src/mosquitto.c:357:7
+    #6 0x56ff0a in run_broker(char*) /src/mosquitto/fuzzing/broker/broker_fuzz_test_config.cpp:42:2
+    #7 0x57011b in LLVMFuzzerTestOneInput /src/mosquitto/fuzzing/broker/broker_fuzz_test_config.cpp:62:2
+    #8 0x4417e3 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15
+    #9 0x42cf42 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6
+    #10 0x4327ec in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9
+    #11 0x45bd22 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #12 0x775a3ad39082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 1878e6b475720c7c51969e69ab2d276fae6d1dee)
+
+previously allocated by thread T0 here:
+    #0 0x532976 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:69:3
+    #1 0x5aac94 in mosquitto__malloc /src/mosquitto/src/../lib/memory_mosq.c:93:8
+    #2 0x580fdc in config__read_file /src/mosquitto/src/conf.c:2493:8
+    #3 0x57ee17 in config__read /src/mosquitto/src/conf.c
+    #4 0x57e168 in config__parse_args /src/mosquitto/src/conf.c:516:8
+    #5 0x5703e8 in mosquitto_fuzz_main /src/mosquitto/src/mosquitto.c:357:7
+    #6 0x56ff0a in run_broker(char*) /src/mosquitto/fuzzing/broker/broker_fuzz_test_config.cpp:42:2
+    #7 0x57011b in LLVMFuzzerTestOneInput /src/mosquitto/fuzzing/broker/broker_fuzz_test_config.cpp:62:2
+    #8 0x4417e3 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15
+    #9 0x42cf42 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6
+    #10 0x4327ec in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9
+    #11 0x45bd22 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #12 0x775a3ad39082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 1878e6b475720c7c51969e69ab2d276fae6d1dee)
+
+SUMMARY: AddressSanitizer: bad-malloc_usable_size /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:119:3 in malloc_usable_size
+==1==ABORTING
+AddressSanitizer:DEADLYSIGNAL
+AddressSanitizer: nested bug in the same thread, aborting.

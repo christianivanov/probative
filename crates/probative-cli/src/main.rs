@@ -1,11 +1,13 @@
 //! The `probative` command-line tool.
 //!
-//! `doctor` and `recipes list` exist so far; the other commands arrive with
-//! the Reproduce and Verdict phases.
+//! `doctor`, `recipes list` and a provisional `verify` exist so far; the
+//! oracle, verdicts and the other commands arrive with the Verdict phase.
 
 mod doctor;
 mod output;
+mod verify;
 
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
@@ -31,6 +33,23 @@ enum Command {
     /// Manual build recipes.
     #[command(subcommand)]
     Recipes(RecipesCommand),
+    /// Build the affected commit, run the PoC three times in the sandbox and
+    /// show the raw runs. Provisional: there is no verdict until the oracle
+    /// exists, so the exit code is always 20 (inconclusive) after the runs.
+    Verify {
+        /// The probative.toml manifest.
+        #[arg(long)]
+        manifest: PathBuf,
+        /// Also write the raw report as JSON to this file (mode 0600).
+        #[arg(long)]
+        out: Option<PathBuf>,
+        /// Do not build and run the fix commit.
+        #[arg(long)]
+        no_fix: bool,
+        /// Print the raw report as JSON instead of a summary.
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -44,6 +63,8 @@ enum RecipesCommand {
 const EXIT_TOOL_ERROR: u8 = 1;
 /// Exit code for a policy refusal.
 const EXIT_POLICY: u8 = 3;
+/// Exit code for `inconclusive`: every `verify` until the oracle exists.
+const EXIT_INCONCLUSIVE: u8 = 20;
 
 fn init_logging(verbose: u8) {
     let level = match verbose {
@@ -76,6 +97,34 @@ async fn main() -> ExitCode {
 
 async fn run(command: Command) -> anyhow::Result<ExitCode> {
     match command {
+        Command::Verify {
+            manifest,
+            out,
+            no_fix,
+            json,
+        } => {
+            let path = probative_core::config_path()?;
+            let loaded = probative_core::load_config(&path)?;
+            let args = verify::VerifyArgs { manifest, no_fix };
+            match verify::verify(&args, &loaded.config, &loaded.path, &output::progress).await {
+                Ok(report) => {
+                    if let Some(out) = out {
+                        output::write_private_json(&out, &report)?;
+                    }
+                    if json {
+                        output::json(&report)?;
+                    } else {
+                        output::raw_report(&report);
+                    }
+                    Ok(ExitCode::from(EXIT_INCONCLUSIVE))
+                }
+                Err(verify::VerifyError::Policy(message)) => {
+                    output::refusal(&message);
+                    Ok(ExitCode::from(EXIT_POLICY))
+                }
+                Err(verify::VerifyError::Tool(e)) => Err(e),
+            }
+        }
         Command::Recipes(RecipesCommand::List) => {
             let path = probative_core::config_path()?;
             let loaded = probative_core::load_config(&path)?;
@@ -125,5 +174,23 @@ mod tests {
             cli.command,
             Command::Recipes(RecipesCommand::List)
         ));
+        let cli = Cli::try_parse_from([
+            "probative",
+            "verify",
+            "--manifest",
+            "p.toml",
+            "--json",
+            "--no-fix",
+        ])
+        .unwrap();
+        assert!(matches!(
+            cli.command,
+            Command::Verify {
+                json: true,
+                no_fix: true,
+                ..
+            }
+        ));
+        assert!(Cli::try_parse_from(["probative", "verify"]).is_err());
     }
 }

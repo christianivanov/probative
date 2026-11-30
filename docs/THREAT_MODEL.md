@@ -128,8 +128,9 @@ Each control names where it will be enforced and how it will be tested.
 ### C6: Repository allowlist and pinned commits
 
 - Probative only builds repositories listed in the local configuration. URLs must be `https` and are normalized before comparison. A repository outside the list is a policy error (exit code 3), never a build.
+- When `verify` refuses a repository, a commit ([C21](#c21-commits-must-be-reachable-from-upstream-branches-or-tags)) or an oversized PoC, it prints the exact line to set in the configuration, keeping the entries already there, and never edits the configuration itself: trusting a repository or a commit stays a deliberate act of the operator.
 - Commits must be full 40-character SHA-1 hashes. Short hashes, branches and tags are rejected, so the code built cannot change under the same manifest.
-- **Enforced in:** `probative-core`. **Tested by:** one unit test per validation rule.
+- **Enforced in:** `probative-core` and `probative-cli`. **Tested by:** one unit test per validation rule; unit tests that the suggested lines, once added, allow exactly what was refused and keep the previous entries; tests of the `probative` binary in which a refused repository and an oversized PoC exit with code 3, print the line and leave the configuration file unchanged.
 
 ### C7: Isolated build zone
 
@@ -153,7 +154,7 @@ Each control names where it will be enforced and how it will be tested.
 
 ### C9: Content-addressed build cache
 
-- Build images are tagged with a hash of every build input: recipe, repository, commit, sanitizer, base image digest, OSS-Fuzz commit and the contents of the OSS-Fuzz project directory, or ARVO id, and Probative version. A different input can never reuse a cached image. The project image (the base image plus the Dockerfile steps) does not depend on the target commit and is cached under its own hash.
+- Build images are tagged with a hash of every build input: recipe, repository, commit, sanitizer, base image digest, OSS-Fuzz commit and the contents of the OSS-Fuzz project directory, or ARVO id, and Probative version. A different input can never reuse a cached image, and build images carry a layout label, so an image cached by a version of Probative that organized it differently is built again rather than reused. The project image (the base image plus the Dockerfile steps) does not depend on the target commit and is cached under its own hash.
 - Every verdict records the build and run image digests, so a reviewer can tell exactly what ran. `probative cache prune` removes old images.
 - **Enforced in:** `probative-build`. **Tested by:** unit tests showing that changing any input changes the cache key.
 
@@ -186,9 +187,9 @@ Each control names where it will be enforced and how it will be tested.
 ### C14: Confidentiality of reports, PoCs and verdicts
 
 - Report text and PoC bytes are never logged above the `debug` level.
-- The verdict store is created with mode `0700` and key files with mode `0600`.
+- The verdict store is created with mode `0700` and key files with mode `0600`. The raw report that `verify --out` writes, which holds the end of each run's output and may echo the PoC, is created with mode `0600`.
 - Verdicts describe the bug (type, functions, files), so they are as sensitive as the report until the issue is disclosed. Documentation will say so wherever verdicts are shared.
-- **Enforced in:** every crate, through review and the logging conventions. **Tested by:** unit tests on store permissions.
+- **Enforced in:** every crate, through review and the logging conventions. **Tested by:** unit tests on store permissions; the end-to-end `verify` test checks the mode of the raw report.
 
 ### C15: LLM outside the verdict path
 
@@ -247,7 +248,7 @@ Hosts such as GitHub and GitLab share storage between a repository and its forks
 - The only exception is a commit the operator lists in `[allowlist] commits` in the local configuration, for a commit they have reviewed that is not on a branch yet, such as an embargoed fix in a private security-advisory fork. A manifest or a report can never add to that list.
 - The check runs in the build container before any script of the target repository, with git commands that Probative issues itself, never a shell: it finds the checkout under `/src` whose `origin` is the manifest's repository, fetches every branch and tag into a namespace of its own (`refs/probative/`) with their history but without file contents, and lists every commit they contain. Only commits already fetched are walked, so the check never downloads the requested commit itself. No code from the target repository has run at that point, so the result can be trusted.
 - Only after the check passes is the commit checked out. A commit listed in `[allowlist] commits` is fetched by its hash.
-- A commit that fails the check is a policy error (exit code 3), never a build.
+- A commit that fails the check is a policy error (exit code 3), never a build, and `verify` prints the exact `commits = [...]` line that would allow it.
 - It does not apply to the `arvo` recipe, whose images are pinned by digest and whose commits come from OSS-Fuzz, not from the report.
 - **Enforced in:** `probative-sandbox`, for every build from source (the `oss_fuzz` recipe, and the `manual` recipe when it comes). **Tested by:** a Docker test with a test repository: an ancestor of the main branch, the tip of a nested branch and a commit only on an annotated tag build; a commit only under `refs/pull/*` and an unreferenced commit are refused, and build once listed in `[allowlist] commits`. A manifest whose repository the recipe does not clone is refused too.
 

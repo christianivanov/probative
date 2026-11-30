@@ -61,6 +61,106 @@ pub fn recipes(recipes: &[ManualRecipe], local_dir: &std::path::Path) {
     println!("Local recipes are read from {}.", local_dir.display());
 }
 
+/// Prints a progress line on stderr, for long builds.
+pub fn progress(message: &str) {
+    eprintln!("probative: {message}");
+}
+
+/// Prints a policy refusal.
+pub fn refusal(message: &str) {
+    eprintln!("refused: {message}");
+}
+
+/// Prints a value as pretty JSON on stdout.
+pub fn json(value: &impl serde::Serialize) -> anyhow::Result<()> {
+    println!("{}", serde_json::to_string_pretty(value)?);
+    Ok(())
+}
+
+/// Writes a value as pretty JSON to a new or truncated file readable only by
+/// its owner: it may hold the end of the PoC's output.
+pub fn write_private_json(
+    path: &std::path::Path,
+    value: &impl serde::Serialize,
+) -> anyhow::Result<()> {
+    use std::io::Write;
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options.open(path)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
+    }
+    file.write_all(serde_json::to_string_pretty(value)?.as_bytes())?;
+    file.write_all(b"\n")?;
+    Ok(())
+}
+
+/// Prints the summary of a provisional `verify`.
+pub fn raw_report(report: &crate::verify::RawReport) {
+    println!(
+        "{} ({} recipe, {})",
+        report.repo_url, report.recipe.kind, report.sanitizer
+    );
+    let sides = std::iter::once(("affected", &report.vulnerable))
+        .chain(report.fix.as_ref().map(|fix| ("fix", fix)));
+    for (label, side) in sides {
+        println!();
+        println!("{label} commit {}", side.commit);
+        if let Some(failure) = &side.build_failed {
+            let timeout = if failure.timed_out {
+                " (time limit)"
+            } else {
+                ""
+            };
+            println!(
+                "  build failed while {}{timeout}: {}",
+                failure.stage, failure.detail
+            );
+            continue;
+        }
+        println!(
+            "  build image {}",
+            side.build_image_digest.as_deref().unwrap_or("-")
+        );
+        for (n, run) in side.runs.iter().enumerate() {
+            let mut status = match run.exit_code {
+                Some(code) => format!("exit {code}"),
+                None => "no exit code".to_owned(),
+            };
+            if run.oom_killed {
+                status.push_str(", killed for memory");
+            }
+            if run.timed_out {
+                status.push_str(", time limit");
+            }
+            let finding = match &run.asan {
+                Some(asan) => format!(
+                    "{}{} at {}",
+                    asan.kind,
+                    asan.access.map(|a| format!(" {a}")).unwrap_or_default(),
+                    asan.frames
+                        .iter()
+                        .find(|f| f.contains(" /src/"))
+                        .map_or("?", String::as_str)
+                ),
+                None => "no AddressSanitizer report".to_owned(),
+            };
+            println!("  run {}: {status}, {} ms, {finding}", n + 1, run.wall_ms);
+        }
+    }
+    println!();
+    println!(
+        "No verdict yet: this version runs the PoC but does not decide. Use --json for the raw runs."
+    );
+}
+
 /// Prints a fatal error, with its chain of causes.
 pub fn error(error: &anyhow::Error) {
     eprintln!("error: {error:#}");

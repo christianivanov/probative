@@ -1090,10 +1090,17 @@ name = "probative-cli"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "bollard",
  "clap",
+ "futures-util",
  "probative-build",
  "probative-core",
+ "probative-oracle",
  "probative-sandbox",
+ "serde",
+ "serde_json",
+ "tar",
+ "tempfile",
  "tokio",
  "tracing",
  "tracing-subscriber",

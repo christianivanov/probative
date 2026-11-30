@@ -286,12 +286,13 @@ One crash can be noise. Requiring the same deduplication signature in at least t
 
 <br>
 
-Only the setup checks so far. `probative recipes list` shows the build recipes you can use and where each one comes from. `probative doctor` reads your configuration and checks the host, the Docker daemon (Linux x86_64 containers, seccomp, rootless mode, CPUs and memory), the network the builds will use and the base images. It never pulls an image or starts a container.
+Partly. `probative verify --manifest probative.toml` builds the affected commit with any of the three recipes and runs the PoC three times in the sandbox, but it only shows the raw runs: the oracle that decides and the signed verdict come with the Verdict phase, so it never reports `reproduced` yet. `probative recipes list` shows the build recipes you can use and where each one comes from. `probative doctor` reads your configuration and checks the host, the Docker daemon (Linux x86_64 containers, seccomp, rootless mode, CPUs and memory), the network the builds will use and the base images. It never pulls an image or starts a container.
 
 ```sh
 cargo install --locked --git https://github.com/christianivanov/probative probative-cli
 probative doctor
 probative recipes list
+probative verify --manifest probative.toml
 ```
 
 Probative only talks to Docker through a local Unix socket: `/var/run/docker.sock`, or the `unix://` path in `DOCKER_HOST`. With Colima, run `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` first. On Linux, [rootless Docker](https://docs.docker.com/engine/security/rootless/) is recommended. Builds download code and packages, so run Probative on a network you are comfortable exposing to the build scripts of the projects you verify, not next to internal services or a cloud metadata endpoint. The configuration file is optional; [docs/examples/config.toml](docs/examples/config.toml) lists every setting with its default.

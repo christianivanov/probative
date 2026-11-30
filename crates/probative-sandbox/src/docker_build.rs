@@ -57,6 +57,11 @@ pub(crate) const BUILD_CAPABILITIES: [&str; 3] = ["CHOWN", "DAC_OVERRIDE", "FOWN
 const PROJECT_IMAGE_REPO: &str = "probative-project";
 const BUILD_IMAGE_REPO: &str = "probative-build";
 const TREE_IMAGE_REPO: &str = "probative-tree";
+/// Label with the layout of a build image: how its labels and files are
+/// organized. A cached image with another layout is rebuilt, never reused.
+const LABEL_LAYOUT: &str = "dev.probative.layout";
+/// The current layout: `/out` only, outputs listed one directory deep.
+const BUILD_LAYOUT: &str = "2";
 /// Label with the files in `/out` of a build image, relative to it and
 /// separated by `,`.
 const LABEL_OUTPUTS: &str = "dev.probative.outputs";
@@ -712,17 +717,22 @@ impl DockerBackend {
     ) -> Result<BuiltImage, SandboxError> {
         let reference = format!("{BUILD_IMAGE_REPO}:{}", plan.cache_key);
         if let Some(image) = self.inspect_image(&reference).await? {
-            let outputs: Vec<String> = image
-                .config
-                .as_ref()
-                .and_then(|c| c.labels.as_ref())
-                .and_then(|l| l.get(LABEL_OUTPUTS))
-                .map(|list| list.split(',').map(str::to_owned).collect())
-                .unwrap_or_default();
-            check_outputs(&plan.required_outputs, &outputs)?;
-            return Ok(BuiltImage {
-                digest: ImageDigest::new(image.id.unwrap_or_default())?,
-            });
+            let labels = image.config.as_ref().and_then(|c| c.labels.as_ref());
+            let layout = labels.and_then(|l| l.get(LABEL_LAYOUT));
+            if layout.map(String::as_str) == Some(BUILD_LAYOUT) {
+                let outputs: Vec<String> = labels
+                    .and_then(|l| l.get(LABEL_OUTPUTS))
+                    .map(|list| list.split(',').map(str::to_owned).collect())
+                    .unwrap_or_default();
+                check_outputs(&plan.required_outputs, &outputs)?;
+                return Ok(BuiltImage {
+                    digest: ImageDigest::new(image.id.unwrap_or_default())?,
+                });
+            }
+            tracing::info!(
+                image = reference,
+                "the cached build image has an older layout; building it again"
+            );
         }
         self.ensure_build_network().await?;
         let deadline = Instant::now() + Duration::from_secs(limits.wall_minutes.saturating_mul(60));
@@ -992,7 +1002,7 @@ impl DockerBackend {
             })
             .collect();
         let changes = format!(
-            "{}\nLABEL {LABEL_KIND}=build {LABEL_OUTPUTS}=\"{}\"",
+            "{}\nLABEL {LABEL_KIND}=build {LABEL_LAYOUT}={BUILD_LAYOUT} {LABEL_OUTPUTS}=\"{}\"",
             project.restore_changes(),
             listed.join(",")
         );

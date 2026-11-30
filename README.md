@@ -10,7 +10,7 @@
 <p align="center">
   <a href="https://github.com/christianivanov/probative/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/christianivanov/probative/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0-only" src="https://img.shields.io/badge/license-AGPL--3.0--only-blue"></a>
-  <img alt="Status: early design" src="https://img.shields.io/badge/status-early%20design-orange">
+  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-orange">
   <img alt="Written in Rust" src="https://img.shields.io/badge/written%20in-Rust-b7410e">
 </p>
 
@@ -30,7 +30,7 @@
 </p>
 
 > [!IMPORTANT]
-> **Probative is in early design and does not run yet.** The output above is illustrative, and commands, file formats and outputs may change. Watch the repository to follow along, and see the [roadmap](#roadmap) for progress.
+> **Probative does not decide or sign verdicts yet.** `probative verify` already builds the affected commit and runs the PoC three times in the sandbox, but the oracle and signed verdicts come with the next phase, so the output above is illustrative. Commands, file formats and outputs may change. Watch the repository to follow along, and see the [roadmap](#roadmap) for progress.
 
 **Probative is a self-hosted verifier for the people who receive vulnerability reports:** open-source maintainers and product security teams.
 
@@ -224,7 +224,7 @@ $ probative check verdict.json --rerun --manifest probative.toml
 | | Phase | What it delivers |
 | :-: | --- | --- |
 | ✅ | **Design** | [Threat model](docs/THREAT_MODEL.md), [architecture decision records](docs/adr/), [manifest](docs/manifest.schema.json) and [verdict](docs/verdict.schema.json) schemas, core types, [evaluation plan](docs/EVAL_PLAN.md) |
-| 🚧 | **Reproduce** | Hardened Docker sandbox; a first end-to-end reproduction with ARVO images; sanitizer builds from OSS-Fuzz, manual and operator-local recipes |
+| ✅ | **Reproduce** | Hardened Docker sandbox; a first end-to-end reproduction with ARVO images; sanitizer builds from OSS-Fuzz, manual and operator-local recipes; a provisional `verify` that shows the raw runs |
 | ⬜ | **Verdict** | Sanitizer parser, deterministic oracle, deduplication, Ed25519 signing and `check`; harness and network PoCs; a guide to verifying verdicts without trusting their producer; a public benchmark; Markdown summaries; `probative init`; signed releases (static Linux binary, macOS, Homebrew) and a GitHub Action |
 | ⬜ | **Assist** | Optional LLM-assisted manifest drafting and an [MCP](https://modelcontextprotocol.io) server |
 | ⬜ | **Harden** | A Firecracker microVM backend, required before running untrusted third-party PoCs anywhere other than the operator's own machine; GitHub Security Advisories integration |

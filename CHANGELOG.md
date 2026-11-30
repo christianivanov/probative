@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The README, CONTRIBUTING.md and CLAUDE.md describe the current phase: Probative builds and runs PoCs, but does not decide or sign verdicts yet.
 - `sha2` updated from 0.11.2, which was yanked from crates.io, to 0.11.3. No security advisory is associated with the yank; `cargo deny` refuses yanked versions.
 
 ### Added

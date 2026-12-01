@@ -1,34 +1,53 @@
-//! A minimal AddressSanitizer parser: the `ERROR` line, the access, the first
-//! stack after it and the `SUMMARY` line.
+//! The sanitizer output parser: AddressSanitizer and UndefinedBehaviorSanitizer
+//! reports, and libFuzzer events.
 //!
-//! Frames come out as printed, without classification or normalization,
-//! which come with the full parser for ASan, UBSan and libFuzzer events.
-//! Only the first stack counts: the `freed by` and `previously allocated by`
-//! stacks that follow it are ignored.
+//! A report starts at a header line: `==<pid>==ERROR: AddressSanitizer: …`,
+//! `==<pid>==ERROR: UndefinedBehaviorSanitizer: …` (a signal caught by UBSan)
+//! or `<file>:<line>:<column>: runtime error: …` (an undefined-behavior
+//! check). Only the first stack after the header counts: the `freed by` and
+//! `previously allocated by` stacks that follow it are ignored. Frames come
+//! out as printed; [`crate::frames`] classifies and normalizes them.
+//!
+//! The sanitizer runtime exits right after its report, so a genuine run has
+//! exactly one header. [`count_reports`] lets the oracle distrust a run with
+//! more, where all but one must have come from the program's own output
+//! (threat model C22).
 
-use probative_core::{Access, BugKind};
+use probative_core::{Access, BugKind, Sanitizer};
+
+use crate::LibFuzzerEvent;
 
 /// Addresses below this are treated as a null dereference.
 const NULL_PAGE_END: u64 = 0x1000;
-const ERROR_MARKER: &str = "ERROR: AddressSanitizer: ";
-const SUMMARY_PREFIX: &str = "SUMMARY: AddressSanitizer: ";
+const ASAN_ERROR: &str = "ERROR: AddressSanitizer: ";
+const UBSAN_ERROR: &str = "ERROR: UndefinedBehaviorSanitizer: ";
+const UBSAN_RUNTIME_ERROR: &str = ": runtime error: ";
+const ASAN_SUMMARY: &str = "SUMMARY: AddressSanitizer: ";
+const UBSAN_SUMMARY: &str = "SUMMARY: UndefinedBehaviorSanitizer: ";
+const LIBFUZZER_ERROR: &str = "ERROR: libFuzzer: ";
+/// `BugKind::Other` for an undefined-behavior check outside the named kinds,
+/// as UBSan's summary line calls every check.
+const UBSAN_OTHER: &str = "undefined-behavior";
 
-/// What AddressSanitizer reported.
+/// A sanitizer report.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AsanReport {
+pub struct Report {
+    /// The sanitizer that printed it.
+    pub sanitizer: Sanitizer,
     /// The kind of bug.
     pub kind: BugKind,
-    /// Whether the invalid access read or wrote, when ASan says.
+    /// Whether the invalid access read or wrote, when the sanitizer says.
     pub access: Option<Access>,
-    /// The text after `AddressSanitizer:` on the `ERROR` line.
+    /// The text after `AddressSanitizer:`, `UndefinedBehaviorSanitizer:` or
+    /// `runtime error:` on the header line.
     pub description: String,
-    /// The first stack after the `ERROR` line, innermost frame first.
+    /// The first stack after the header, innermost frame first.
     pub frames: Vec<RawFrame>,
     /// The `SUMMARY:` line, if the output reached it.
     pub summary_line: Option<String>,
 }
 
-/// One frame as ASan prints it.
+/// One frame as the sanitizer prints it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RawFrame {
     /// The frame number, `#0` being the innermost.
@@ -47,21 +66,42 @@ pub struct RawFrame {
     pub module: Option<String>,
 }
 
-/// Parses the first AddressSanitizer report in `stderr`. Returns `None` if
-/// there is no `ERROR: AddressSanitizer:` line, for example because the run
-/// was clean or the output was cut before it.
-pub fn parse_asan(stderr: &[u8]) -> Option<AsanReport> {
+/// A report header line.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Header<'a> {
+    /// `==<pid>==ERROR: <sanitizer>: <description>`.
+    Error(Sanitizer, &'a str),
+    /// `<location>: runtime error: <description>`.
+    RuntimeError(&'a str),
+}
+
+/// Parses the first sanitizer report in `stderr`. Returns `None` if there is
+/// no header, for example because the run was clean or the output was cut
+/// before it.
+pub fn parse_report(stderr: &[u8]) -> Option<Report> {
     let text = String::from_utf8_lossy(stderr);
     let mut lines = text.lines();
-    let description = lines.by_ref().find_map(error_description)?.to_owned();
+    let first = lines.by_ref().find_map(header)?;
+    let (sanitizer, description) = match first {
+        Header::Error(sanitizer, description) => (sanitizer, description),
+        Header::RuntimeError(description) => (Sanitizer::Undefined, description),
+    };
+    let summary_prefix = match sanitizer {
+        Sanitizer::Address => ASAN_SUMMARY,
+        Sanitizer::Undefined => UBSAN_SUMMARY,
+    };
 
     let mut access = None;
     let mut frames: Vec<RawFrame> = Vec::new();
     let mut in_first_stack = true;
     let mut summary_line = None;
     for line in lines {
-        if line.starts_with(SUMMARY_PREFIX) {
-            summary_line = Some(line.to_owned());
+        if line.starts_with(summary_prefix) {
+            summary_line = Some(line.trim_end().to_owned());
+            break;
+        }
+        // A second header: the first report ended without a summary.
+        if header(line).is_some() {
             break;
         }
         match parse_frame(line) {
@@ -78,32 +118,111 @@ pub fn parse_asan(stderr: &[u8]) -> Option<AsanReport> {
             _ => access = access.or_else(|| parse_access(line)),
         }
     }
-    // ASan's own name for a kind outside the list is on the summary line,
-    // for example `bad-malloc_usable_size`.
-    let kind = match kind_of(&description) {
-        BugKind::Other(first_word) => BugKind::Other(
-            summary_line
-                .as_deref()
-                .and_then(|line| line.strip_prefix(SUMMARY_PREFIX))
-                .and_then(|rest| rest.split_whitespace().next())
-                .map_or(first_word, str::to_owned),
-        ),
-        kind => kind,
+    let kind = match first {
+        Header::RuntimeError(description) => ubsan_kind(description),
+        // ASan's own name for a kind outside the list is on the summary
+        // line, for example `bad-malloc_usable_size`.
+        Header::Error(_, description) => match kind_of(description) {
+            BugKind::Other(first_word) => BugKind::Other(
+                summary_line
+                    .as_deref()
+                    .and_then(|line| line.strip_prefix(summary_prefix))
+                    .and_then(|rest| rest.split_whitespace().next())
+                    .map_or(first_word, str::to_owned),
+            ),
+            kind => kind,
+        },
     };
-    Some(AsanReport {
+    Some(Report {
+        sanitizer,
         kind,
         access,
-        description,
+        description: description.trim_end().to_owned(),
         frames,
         summary_line,
     })
 }
 
-/// The description on an `==<pid>==ERROR: AddressSanitizer:` line.
-fn error_description(line: &str) -> Option<&str> {
-    let (prefix, description) = line.split_once(ERROR_MARKER)?;
+/// The number of report headers in `stderr`. A genuine run has at most one,
+/// because the sanitizer runtime exits after its first report.
+pub fn count_reports(stderr: &[u8]) -> usize {
+    String::from_utf8_lossy(stderr)
+        .lines()
+        .filter(|line| header(line).is_some())
+        .count()
+}
+
+/// The first libFuzzer event in `stderr`: `==<pid>== ERROR: libFuzzer:
+/// timeout`, `out-of-memory` or `deadly signal`. Other libFuzzer errors are
+/// not events.
+pub fn libfuzzer_event(stderr: &[u8]) -> Option<LibFuzzerEvent> {
+    String::from_utf8_lossy(stderr).lines().find_map(|line| {
+        let (prefix, event) = line.split_once(LIBFUZZER_ERROR)?;
+        is_pid_marker(prefix.trim_end())?;
+        if event.starts_with("timeout") {
+            Some(LibFuzzerEvent::Timeout)
+        } else if event.starts_with("out-of-memory") {
+            Some(LibFuzzerEvent::OutOfMemory)
+        } else if event.starts_with("deadly signal") {
+            Some(LibFuzzerEvent::DeadlySignal)
+        } else {
+            None
+        }
+    })
+}
+
+/// `==<digits>==`, the sanitizers' process marker.
+fn is_pid_marker(prefix: &str) -> Option<()> {
     let pid = prefix.strip_prefix("==")?.strip_suffix("==")?;
-    (!pid.is_empty() && pid.bytes().all(|b| b.is_ascii_digit())).then(|| description.trim_end())
+    (!pid.is_empty() && pid.bytes().all(|b| b.is_ascii_digit())).then_some(())
+}
+
+fn header(line: &str) -> Option<Header<'_>> {
+    if let Some(description) = error_description(line, ASAN_ERROR) {
+        return Some(Header::Error(Sanitizer::Address, description));
+    }
+    if let Some(description) = error_description(line, UBSAN_ERROR) {
+        return Some(Header::Error(Sanitizer::Undefined, description));
+    }
+    let (location, description) = line.split_once(UBSAN_RUNTIME_ERROR)?;
+    is_runtime_error_location(location).then_some(Header::RuntimeError(description))
+}
+
+/// The description on an `==<pid>==ERROR: <sanitizer>: ` line.
+fn error_description<'a>(line: &'a str, marker: &str) -> Option<&'a str> {
+    let (prefix, description) = line.split_once(marker)?;
+    is_pid_marker(prefix)?;
+    Some(description.trim_end())
+}
+
+/// Where UBSan says the check failed: `file:line:column`, `file:line`, or
+/// `(module+0x…)` without debug information.
+fn is_runtime_error_location(location: &str) -> bool {
+    if module_of(location).is_some() {
+        return true;
+    }
+    let (file, line, _) = split_location(location);
+    !file.is_empty() && !file.contains(char::is_whitespace) && line.is_some()
+}
+
+/// The kind of an undefined-behavior check, from its message (section 10.1
+/// of the design).
+fn ubsan_kind(message: &str) -> BugKind {
+    if message.contains("signed integer overflow") {
+        BugKind::SignedIntegerOverflow
+    } else if message.starts_with("shift exponent") || message.starts_with("left shift of") {
+        BugKind::Shift
+    } else if message.contains("division by zero") {
+        BugKind::DivisionByZero
+    } else if message.starts_with("index ") && message.contains(" out of bounds") {
+        BugKind::OutOfBoundsIndex
+    } else if message.contains("misaligned address") {
+        BugKind::MisalignedAccess
+    } else if message.contains("null pointer") {
+        BugKind::NullDeref
+    } else {
+        BugKind::Other(UBSAN_OTHER.to_owned())
+    }
 }
 
 fn kind_of(description: &str) -> BugKind {
@@ -344,20 +463,24 @@ mod tests {
     fn the_error_line_needs_the_pid_marker() {
         assert_eq!(
             error_description(
-                "==12345==ERROR: AddressSanitizer: heap-use-after-free on address 0x1 "
+                "==12345==ERROR: AddressSanitizer: heap-use-after-free on address 0x1 ",
+                ASAN_ERROR
             ),
             Some("heap-use-after-free on address 0x1")
         );
         assert_eq!(
-            error_description("ERROR: AddressSanitizer: heap-use-after-free"),
+            error_description("ERROR: AddressSanitizer: heap-use-after-free", ASAN_ERROR),
             None
         );
         assert_eq!(
-            error_description("==x==ERROR: AddressSanitizer: heap-use-after-free"),
+            error_description(
+                "==x==ERROR: AddressSanitizer: heap-use-after-free",
+                ASAN_ERROR
+            ),
             None
         );
         assert_eq!(
-            error_description("echo ==1==ERROR: AddressSanitizer: x"),
+            error_description("echo ==1==ERROR: AddressSanitizer: x", ASAN_ERROR),
             None
         );
     }
@@ -458,7 +581,7 @@ mod tests {
             },
         ];
         for expected in cases {
-            let report = parse_asan(expected.fixture.as_bytes()).unwrap();
+            let report = parse_report(expected.fixture.as_bytes()).unwrap();
             let (index, function, file, line) = expected.frame;
             assert_eq!(report.kind, expected.kind, "{function}");
             assert_eq!(report.access, expected.access, "{function}");
@@ -484,7 +607,7 @@ mod tests {
 
     #[test]
     fn a_null_function_pointer_frame_has_no_symbol() {
-        let report = parse_asan(include_bytes!(
+        let report = parse_report(include_bytes!(
             "../../../fixtures/sanitizer/asan/arvo-42533687.txt"
         ))
         .unwrap();
@@ -508,7 +631,7 @@ mod tests {
             #0 0x3 in c /src/p/c.c:3:1\n\
             #4294967295 0x4 in d /src/p/d.c:4:1\n\
             #0 0x5 in e /src/p/e.c:5:1\n";
-        let report = parse_asan(stderr).unwrap();
+        let report = parse_report(stderr).unwrap();
         let names: Vec<_> = report
             .frames
             .iter()
@@ -521,15 +644,129 @@ mod tests {
         let overflow = b"==1==ERROR: AddressSanitizer: SEGV on unknown address 0x1\n\
             #4294967295 0x1 in a /src/p/a.c:1:1\n\
             #0 0x2 in b /src/p/b.c:2:1\n";
-        assert_eq!(parse_asan(overflow).unwrap().frames.len(), 1);
+        assert_eq!(parse_report(overflow).unwrap().frames.len(), 1);
     }
 
     #[test]
     fn no_error_line_means_no_report() {
-        assert_eq!(parse_asan(b""), None);
+        assert_eq!(parse_report(b""), None);
         assert_eq!(
-            parse_asan(b"INFO: Running with entropic power schedule\nDone 1 runs in 0 second(s)\n"),
+            parse_report(
+                b"INFO: Running with entropic power schedule\nDone 1 runs in 0 second(s)\n"
+            ),
             None
         );
+    }
+    #[test]
+    fn ubsan_runtime_errors_are_reports() {
+        let stderr = b"prog.c:4:50: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'\n\
+            #0 0x1 in add /src/p/prog.c:4:50\n\
+            #1 0x2 in main /src/p/prog.c:7:10\n\n\
+            SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior prog.c:4:50 \n";
+        let report = parse_report(stderr).unwrap();
+        assert_eq!(report.sanitizer, Sanitizer::Undefined);
+        assert_eq!(report.kind, BugKind::SignedIntegerOverflow);
+        assert_eq!(report.access, None);
+        assert_eq!(report.frames.len(), 2);
+        assert_eq!(
+            report.summary_line.as_deref(),
+            Some("SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior prog.c:4:50")
+        );
+        assert_eq!(count_reports(stderr), 1);
+    }
+
+    #[test]
+    fn ubsan_kinds_follow_the_message() {
+        let cases = [
+            (
+                "signed integer overflow: 1 + 2",
+                BugKind::SignedIntegerOverflow,
+            ),
+            (
+                "shift exponent 40 is too large for 32-bit type 'int'",
+                BugKind::Shift,
+            ),
+            ("left shift of negative value -1", BugKind::Shift),
+            ("division by zero", BugKind::DivisionByZero),
+            (
+                "index 8 out of bounds for type 'int[8]'",
+                BugKind::OutOfBoundsIndex,
+            ),
+            (
+                "load of misaligned address 0x1 for type 'int'",
+                BugKind::MisalignedAccess,
+            ),
+            (
+                "member access within null pointer of type 'struct s'",
+                BugKind::NullDeref,
+            ),
+            ("load of null pointer of type 'int'", BugKind::NullDeref),
+            (
+                "load of value 3, which is not a valid value for type 'bool'",
+                BugKind::Other(UBSAN_OTHER.into()),
+            ),
+        ];
+        for (message, kind) in cases {
+            assert_eq!(ubsan_kind(message), kind, "{message}");
+        }
+    }
+
+    #[test]
+    fn runtime_error_headers_need_a_location() {
+        assert!(header("a.c:1:2: runtime error: division by zero").is_some());
+        assert!(header("/src/a.c:12: runtime error: x").is_some());
+        assert!(header("(/out/bin+0x1234): runtime error: x").is_some());
+        assert!(header("error: runtime error: x").is_none());
+        assert!(header("my file.c:1:2: runtime error: x").is_none());
+        assert!(header(": runtime error: x").is_none());
+    }
+
+    #[test]
+    fn ubsan_signal_reports_use_the_asan_rules() {
+        let stderr = b"==1==ERROR: UndefinedBehaviorSanitizer: SEGV on unknown address 0x000000000000 (pc 0x1 bp 0x2 sp 0x3 T1)\n\
+            ==1==The signal is caused by a WRITE memory access.\n\
+            #0 0x1 in touch /src/p/f.c:7:41\n\
+            SUMMARY: UndefinedBehaviorSanitizer: SEGV /src/p/f.c:7:41 in touch\n";
+        let report = parse_report(stderr).unwrap();
+        assert_eq!(report.sanitizer, Sanitizer::Undefined);
+        assert_eq!(report.kind, BugKind::NullDeref);
+        assert_eq!(report.access, Some(Access::Write));
+        assert_eq!(report.frames.len(), 1);
+    }
+
+    #[test]
+    fn every_header_is_counted() {
+        let echoed =
+            include_bytes!("../../../fixtures/sanitizer/synthetic/fake-asan-report-echoed.txt");
+        let real =
+            include_bytes!("../../../fixtures/sanitizer/synthetic/asan-heap-use-after-free.txt");
+        let both = [&echoed[..], &real[..]].concat();
+        assert_eq!(count_reports(echoed), 1);
+        assert_eq!(count_reports(&both), 2);
+        // The first report ends at the second header.
+        let first = parse_report(&both).unwrap();
+        assert_eq!(first.kind, BugKind::HeapBufferOverflow);
+        assert_eq!(count_reports(b""), 0);
+    }
+
+    #[test]
+    fn libfuzzer_events_need_the_pid_marker() {
+        assert_eq!(
+            libfuzzer_event(b"==12== ERROR: libFuzzer: timeout after 3 seconds\n"),
+            Some(LibFuzzerEvent::Timeout)
+        );
+        assert_eq!(
+            libfuzzer_event(b"==1== ERROR: libFuzzer: out-of-memory (malloc(1073741824))\n"),
+            Some(LibFuzzerEvent::OutOfMemory)
+        );
+        assert_eq!(
+            libfuzzer_event(b"==1==ERROR: libFuzzer: deadly signal\n"),
+            Some(LibFuzzerEvent::DeadlySignal)
+        );
+        assert_eq!(
+            libfuzzer_event(b"==1== ERROR: libFuzzer: fuzz target exited\n"),
+            None
+        );
+        assert_eq!(libfuzzer_event(b"echo ERROR: libFuzzer: timeout\n"), None);
     }
 }

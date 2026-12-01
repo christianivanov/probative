@@ -1,0 +1,15 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Address
+kind: StackUseAfterReturn
+access: Some(Read)
+description: stack-use-after-return on address 0x… at pc 0x… bp 0x… sp 0x…
+summary: SUMMARY: AddressSanitizer: stack-use-after-return /src/fixtures/src/stack_use_after_return.c:12:10 in main
+frames: 4
+  #0 main | /src/fixtures/src/stack_use_after_return.c:12:10 | -
+  #1 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #2 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #3 _start | - | /out/bin/stack_use_after_return+0x2c364

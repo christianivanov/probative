@@ -1,0 +1,20 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Undefined
+kind: NullDeref
+access: Some(Write)
+description: SEGV on unknown address 0x… (pc 0x… bp 0x… sp 0x… T1)
+summary: SUMMARY: UndefinedBehaviorSanitizer: SEGV /src/fixtures/src/fuzz_segv.c:7:41 in touch
+frames: 9
+  #0 touch | /src/fixtures/src/fuzz_segv.c:7:41 | -
+  #1 LLVMFuzzerTestOneInput | /src/fixtures/src/fuzz_segv.c:12:5 | -
+  #2 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13 | -
+  #3 fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6 | -
+  #4 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9 | -
+  #5 main | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10 | -
+  #6 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #7 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #8 _start | - | /out/fuzz_segv+0x15fe4

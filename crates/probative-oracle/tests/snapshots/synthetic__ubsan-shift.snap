@@ -1,0 +1,16 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Undefined
+kind: Shift
+access: None
+description: shift exponent 40 is too large for 32-bit type 'int'
+summary: SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior shift.c:3:63
+frames: 5
+  #0 scale | /src/fixtures/src/shift.c:3:63 | -
+  #1 main | /src/fixtures/src/shift.c:6:10 | -
+  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #4 _start | - | /out/bin/shift+0x53d4

@@ -1,0 +1,23 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3137138222
+INFO: Loaded 1 modules   (2 inline 8-bit counters): 2 [0x64ece974dfd0, 0x64ece974dfd2), 
+INFO: Loaded 1 PC tables (2 PCs): 2 [0x64ece974dfd8,0x64ece974dff8), 
+/out/fuzz_timeout: Running 1 inputs 1 time(s) each.
+Running: /poc/input
+ALARM: working on the last Unit for 3 seconds
+       and the timeout value is 3 (use -timeout=N to change)
+==1== ERROR: libFuzzer: timeout after 3 seconds
+    #0 0x64ece96b2111 in __sanitizer_print_stack_trace /src/llvm-project/compiler-rt/lib/asan/asan_stack.cpp:87:3
+    #1 0x64ece95a2ba8 in fuzzer::PrintStackTrace() /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerUtil.cpp:210:5
+    #2 0x64ece958567d in fuzzer::Fuzzer::AlarmCallback() /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:304:5
+    #3 0x7b3f99fae32f  (/lib/x86_64-linux-gnu/libc.so.6+0x4532f) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x64ece96e93c5 in LLVMFuzzerTestOneInput /src/fixtures/src/fuzz_timeout.c:9:11
+    #5 0x64ece9586ddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #6 0x64ece9571b62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #7 0x64ece9577a30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #8 0x64ece95a3552 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #9 0x7b3f99f931c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #10 0x7b3f99f9328a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #11 0x64ece956ac44 in _start (/out/fuzz_timeout+0x3cc44)
+
+SUMMARY: libFuzzer: timeout

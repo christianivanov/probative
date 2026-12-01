@@ -21,7 +21,7 @@ use probative_build::fuzz::fuzz_input_exec;
 use probative_build::oss_fuzz::{self, OssFuzzBuild};
 use probative_core::config::{BuildLimits, RunLimits};
 use probative_core::{GitSha, PocBundle, RepoUrl, Sanitizer, Sha256};
-use probative_oracle::parse_asan;
+use probative_oracle::parse_report;
 use probative_sandbox::docker::DockerHost;
 use probative_sandbox::{DockerBackend, SandboxBackend};
 
@@ -129,7 +129,7 @@ async fn three_oss_fuzz_projects_build_at_a_recent_commit() {
         let clean = record.exit_code == Some(0)
             && !record.timed_out
             && !record.oom_killed
-            && parse_asan(&record.stderr_tail).is_none();
+            && parse_report(&record.stderr_tail).is_none();
         if !clean {
             eprintln!("{}", String::from_utf8_lossy(&record.stderr_tail));
             failures.push(project);

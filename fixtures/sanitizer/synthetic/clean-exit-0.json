@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "/out/bin/clean",
+    "/poc/input"
+  ],
+  "exit_code": 0,
+  "oom_killed": false,
+  "sanitizer_exit_code": 93,
+  "timed_out": false
+}

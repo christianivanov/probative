@@ -1,0 +1,23 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Address
+kind: StackOverflow
+access: None
+description: stack-overflow on address 0x… (pc 0x… bp 0x… sp 0x… T0)
+summary: SUMMARY: AddressSanitizer: stack-overflow /src/fixtures/src/stack_overflow.c:5:12 in descend
+frames: 247
+  #0 descend | /src/fixtures/src/stack_overflow.c:5:12 | -
+  #1 descend | /src/fixtures/src/stack_overflow.c:6:10 | -
+  #2 descend | /src/fixtures/src/stack_overflow.c:6:10 | -
+  #3 descend | /src/fixtures/src/stack_overflow.c:6:10 | -
+  #4 descend | /src/fixtures/src/stack_overflow.c:6:10 | -
+  #5 descend | /src/fixtures/src/stack_overflow.c:6:10 | -
+  #6 descend | /src/fixtures/src/stack_overflow.c:6:10 | -
+  #7 descend | /src/fixtures/src/stack_overflow.c:6:10 | -
+  #8 descend | /src/fixtures/src/stack_overflow.c:6:10 | -
+  #9 descend | /src/fixtures/src/stack_overflow.c:6:10 | -
+  #10 descend | /src/fixtures/src/stack_overflow.c:6:10 | -
+  #11 descend | /src/fixtures/src/stack_overflow.c:6:10 | -

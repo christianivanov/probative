@@ -40,6 +40,7 @@ pub async fn busybox() -> BuiltImage {
     let id = docker.inspect_image(BUSYBOX).await.unwrap().id.unwrap();
     BuiltImage {
         digest: ImageDigest::new(id).unwrap(),
+        repo_dir: None,
     }
 }
 

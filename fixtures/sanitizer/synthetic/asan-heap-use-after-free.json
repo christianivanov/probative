@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "/out/bin/heap_use_after_free",
+    "/poc/input"
+  ],
+  "exit_code": 104,
+  "oom_killed": false,
+  "sanitizer_exit_code": 104,
+  "timed_out": false
+}

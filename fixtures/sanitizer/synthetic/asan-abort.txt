@@ -1,0 +1,23 @@
+abort: abort.c:4: void check_length(int): Assertion `length < 4' failed.
+AddressSanitizer:DEADLYSIGNAL
+=================================================================
+==1==ERROR: AddressSanitizer: ABRT on unknown address 0xfffe00000001 (pc 0x7d8d24999bec bp 0x7ffc88f72240 sp 0x7ffc88f72200 T0)
+    #0 0x7d8d24999bec in pthread_kill (/lib/x86_64-linux-gnu/libc.so.6+0x9ebec) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #1 0x7d8d2494027d in raise (/lib/x86_64-linux-gnu/libc.so.6+0x4527d) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #2 0x7d8d249238fe in abort (/lib/x86_64-linux-gnu/libc.so.6+0x288fe) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x7d8d2492381a  (/lib/x86_64-linux-gnu/libc.so.6+0x2881a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x7d8d24936516 in __assert_fail (/lib/x86_64-linux-gnu/libc.so.6+0x3b516) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #5 0x5a30accfe7be in check_length /src/fixtures/src/abort.c:4:49
+    #6 0x5a30accfe781 in main /src/fixtures/src/abort.c:7:3
+    #7 0x7d8d249251c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #8 0x7d8d2492528a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #9 0x5a30acc17374 in _start (/out/bin/abort+0x2c374)
+
+==1==Register values:
+rax = 0x0000000000000000  rbx = 0x0000000000000001  rcx = 0x00007d8d24999bec  rdx = 0x0000000000000006  
+rdi = 0x0000000000000001  rsi = 0x0000000000000001  rbp = 0x00007ffc88f72240  rsp = 0x00007ffc88f72200  
+ r8 = 0x000000000000004a   r9 = 0x00007bcd239e0000  r10 = 0x0000000000000008  r11 = 0x0000000000000246  
+r12 = 0x0000000000000006  r13 = 0x00005a30acd132a0  r14 = 0x0000000000000016  r15 = 0x00005a30acd13280  
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: ABRT (/lib/x86_64-linux-gnu/libc.so.6+0x9ebec) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09) in pthread_kill
+==1==ABORTING

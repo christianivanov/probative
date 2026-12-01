@@ -1,0 +1,8 @@
+out_of_bounds_index.c:6:10: runtime error: index 8 out of bounds for type 'int[8]'
+    #0 0x616cf02388b5 in count_bucket /src/fixtures/src/out_of_bounds_index.c:6:10
+    #1 0x616cf023880d in main /src/fixtures/src/out_of_bounds_index.c:10:10
+    #2 0x712b4255b1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x712b4255b28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x616cf020c3d4 in _start (/out/bin/out_of_bounds_index+0x53d4)
+
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior out_of_bounds_index.c:6:10 

@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "/out/bin/dependency_frame",
+    "/poc/input"
+  ],
+  "exit_code": 97,
+  "oom_killed": false,
+  "sanitizer_exit_code": 97,
+  "timed_out": false
+}

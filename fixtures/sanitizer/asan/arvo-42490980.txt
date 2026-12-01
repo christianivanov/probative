@@ -1,41 +1,41 @@
 =================================================================
-==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x517000003b80 at pc 0x5559adad84c4 bp 0x7ffd5bd27650 sp 0x7ffd5bd27648
+==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x517000003b80 at pc 0x58d3e8aa14c4 bp 0x7ffe78d47090 sp 0x7ffe78d47088
 WRITE of size 8 at 0x517000003b80 thread T0
-    #0 0x5559adad84c3 in cff_parser_run /src/freetype2/src/cff/cffparse.c:1287:22
-    #1 0x5559adad4ad4 in cff_subfont_load /src/freetype2/src/cff/cffload.c:1451:15
-    #2 0x5559adaa7885 in cff_font_load /src/freetype2/src/cff/cffload.c:1615:13
-    #3 0x5559adaa7885 in cff_face_init /src/freetype2/src/cff/cffobjs.c:582:15
-    #4 0x5559adae9e5a in open_face /src/freetype2/src/base/ftobjs.c:1180:15
-    #5 0x5559adae7a43 in FT_Open_Face /src/freetype2/src/base/ftobjs.c:2195:19
-    #6 0x5559adae999f in FT_New_Memory_Face /src/freetype2/src/base/ftobjs.c:1270:12
-    #7 0x5559ada6e7fa in LLVMFuzzerTestOneInput /src/freetype2/./src/tools/ftfuzzer/ftfuzzer.cc:225:14
-    #8 0x5559adc403e0 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13
-    #9 0x5559adc2b655 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:327:6
-    #10 0x5559adc310ef in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:862:9
-    #11 0x5559adc5c392 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
-    #12 0x709f9a38f082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 0323ab4806bee6f846d9ad4bccfc29afdca49a58)
-    #13 0x5559ad99596d in _start (/out/ftfuzzer+0xdc96d)
+    #0 0x58d3e8aa14c3 in cff_parser_run /src/freetype2/src/cff/cffparse.c:1287:22
+    #1 0x58d3e8a9dad4 in cff_subfont_load /src/freetype2/src/cff/cffload.c:1451:15
+    #2 0x58d3e8a70885 in cff_font_load /src/freetype2/src/cff/cffload.c:1615:13
+    #3 0x58d3e8a70885 in cff_face_init /src/freetype2/src/cff/cffobjs.c:582:15
+    #4 0x58d3e8ab2e5a in open_face /src/freetype2/src/base/ftobjs.c:1180:15
+    #5 0x58d3e8ab0a43 in FT_Open_Face /src/freetype2/src/base/ftobjs.c:2195:19
+    #6 0x58d3e8ab299f in FT_New_Memory_Face /src/freetype2/src/base/ftobjs.c:1270:12
+    #7 0x58d3e8a377fa in LLVMFuzzerTestOneInput /src/freetype2/./src/tools/ftfuzzer/ftfuzzer.cc:225:14
+    #8 0x58d3e8c093e0 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13
+    #9 0x58d3e8bf4655 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:327:6
+    #10 0x58d3e8bfa0ef in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:862:9
+    #11 0x58d3e8c25392 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #12 0x768bc8b58082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 0323ab4806bee6f846d9ad4bccfc29afdca49a58)
+    #13 0x58d3e895e96d in _start (/out/ftfuzzer+0xdc96d)
 
 0x517000003b80 is located 0 bytes after 768-byte region [0x517000003880,0x517000003b80)
 allocated by thread T0 here:
-    #0 0x5559ada2e97f in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:68:3
-    #1 0x5559adae017b in ft_mem_qalloc /src/freetype2/src/base/ftutil.c:76:15
-    #2 0x5559adae017b in ft_mem_alloc /src/freetype2/src/base/ftutil.c:55:25
-    #3 0x5559adae017b in ft_mem_qrealloc /src/freetype2/src/base/ftutil.c:146:15
-    #4 0x5559adae017b in ft_mem_realloc /src/freetype2/src/base/ftutil.c:102:13
-    #5 0x5559adad47c3 in cff_parser_init /src/freetype2/src/cff/cffparse.c:64:10
-    #6 0x5559adad47c3 in cff_subfont_load /src/freetype2/src/cff/cffload.c:1414:10
-    #7 0x5559adaa7885 in cff_font_load /src/freetype2/src/cff/cffload.c:1615:13
-    #8 0x5559adaa7885 in cff_face_init /src/freetype2/src/cff/cffobjs.c:582:15
-    #9 0x5559adae9e5a in open_face /src/freetype2/src/base/ftobjs.c:1180:15
-    #10 0x5559adae7a43 in FT_Open_Face /src/freetype2/src/base/ftobjs.c:2195:19
-    #11 0x5559adae999f in FT_New_Memory_Face /src/freetype2/src/base/ftobjs.c:1270:12
-    #12 0x5559ada6e7fa in LLVMFuzzerTestOneInput /src/freetype2/./src/tools/ftfuzzer/ftfuzzer.cc:225:14
-    #13 0x5559adc403e0 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13
-    #14 0x5559adc2b655 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:327:6
-    #15 0x5559adc310ef in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:862:9
-    #16 0x5559adc5c392 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
-    #17 0x709f9a38f082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 0323ab4806bee6f846d9ad4bccfc29afdca49a58)
+    #0 0x58d3e89f797f in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:68:3
+    #1 0x58d3e8aa917b in ft_mem_qalloc /src/freetype2/src/base/ftutil.c:76:15
+    #2 0x58d3e8aa917b in ft_mem_alloc /src/freetype2/src/base/ftutil.c:55:25
+    #3 0x58d3e8aa917b in ft_mem_qrealloc /src/freetype2/src/base/ftutil.c:146:15
+    #4 0x58d3e8aa917b in ft_mem_realloc /src/freetype2/src/base/ftutil.c:102:13
+    #5 0x58d3e8a9d7c3 in cff_parser_init /src/freetype2/src/cff/cffparse.c:64:10
+    #6 0x58d3e8a9d7c3 in cff_subfont_load /src/freetype2/src/cff/cffload.c:1414:10
+    #7 0x58d3e8a70885 in cff_font_load /src/freetype2/src/cff/cffload.c:1615:13
+    #8 0x58d3e8a70885 in cff_face_init /src/freetype2/src/cff/cffobjs.c:582:15
+    #9 0x58d3e8ab2e5a in open_face /src/freetype2/src/base/ftobjs.c:1180:15
+    #10 0x58d3e8ab0a43 in FT_Open_Face /src/freetype2/src/base/ftobjs.c:2195:19
+    #11 0x58d3e8ab299f in FT_New_Memory_Face /src/freetype2/src/base/ftobjs.c:1270:12
+    #12 0x58d3e8a377fa in LLVMFuzzerTestOneInput /src/freetype2/./src/tools/ftfuzzer/ftfuzzer.cc:225:14
+    #13 0x58d3e8c093e0 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13
+    #14 0x58d3e8bf4655 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:327:6
+    #15 0x58d3e8bfa0ef in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:862:9
+    #16 0x58d3e8c25392 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #17 0x768bc8b58082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 0323ab4806bee6f846d9ad4bccfc29afdca49a58)
 
 SUMMARY: AddressSanitizer: heap-buffer-overflow /src/freetype2/src/cff/cffparse.c:1287:22 in cff_parser_run
 Shadow bytes around the buggy address:
@@ -70,5 +70,3 @@ Shadow byte legend (one shadow byte represents 8 application bytes):
   Left alloca redzone:     ca
   Right alloca redzone:    cb
 ==1==ABORTING
-AddressSanitizer:DEADLYSIGNAL
-AddressSanitizer: nested bug in the same thread, aborting.

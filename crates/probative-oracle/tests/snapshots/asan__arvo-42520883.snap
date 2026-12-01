@@ -1,0 +1,23 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Address
+kind: Other("bad-malloc_usable_size")
+access: None
+description: attempting to call malloc_usable_size() for pointer which is not owned: 0x…
+summary: SUMMARY: AddressSanitizer: bad-malloc_usable_size /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:119:3 in malloc_usable_size
+frames: 13
+  #0 malloc_usable_size | /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:119:3 | -
+  #1 mosquitto__free | /src/mosquitto/src/../lib/memory_mosq.c:78:14 | -
+  #2 config__bridge_cleanup | /src/mosquitto/src/conf.c:442:4 | -
+  #3 config__cleanup | /src/mosquitto/src/conf.c:414:4 | -
+  #4 mosquitto_fuzz_main | /src/mosquitto/src/mosquitto.c | -
+  #5 run_broker(char*) | /src/mosquitto/fuzzing/broker/broker_fuzz_test_config.cpp:42:2 | -
+  #6 LLVMFuzzerTestOneInput | /src/mosquitto/fuzzing/broker/broker_fuzz_test_config.cpp:62:2 | -
+  #7 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15 | -
+  #8 fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6 | -
+  #9 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9 | -
+  #10 main | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10 | -
+  #11 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x24082

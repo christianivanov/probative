@@ -1,0 +1,8 @@
+null_pointer_ub.c:7:68: runtime error: member access within null pointer of type 'const struct config'
+    #0 0x5a83a3801849 in is_verbose /src/fixtures/src/null_pointer_ub.c:7:68
+    #1 0x5a83a3801810 in main /src/fixtures/src/null_pointer_ub.c:11:10
+    #2 0x7e80386f21c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x7e80386f228a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x5a83a37d53d4 in _start (/out/bin/null_pointer_ub+0x53d4)
+
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior null_pointer_ub.c:7:68 

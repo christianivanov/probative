@@ -23,7 +23,7 @@ use probative_core::config::Config;
 use probative_core::{
     GitSha, LoadedManifest, ManifestError, PocBundle, PocSpec, Recipe, RepoUrl, load_manifest,
 };
-use probative_oracle::parse_asan;
+use probative_oracle::parse_report;
 use probative_sandbox::docker::DockerHost;
 use probative_sandbox::{
     BuildPlan, BuiltImage, DockerBackend, ExecSpec, RunImage, RunRecord, SandboxBackend,
@@ -189,7 +189,7 @@ pub struct AsanSummary {
 
 impl RawRun {
     fn from_record(record: &RunRecord) -> Self {
-        let asan = parse_asan(&record.stderr_tail).map(|report| AsanSummary {
+        let asan = parse_report(&record.stderr_tail).map(|report| AsanSummary {
             kind: report.kind.to_string(),
             access: report.access.map(|a| match a {
                 probative_core::Access::Read => "read",

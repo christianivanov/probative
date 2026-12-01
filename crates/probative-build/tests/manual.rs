@@ -32,7 +32,7 @@ use probative_build::cli::cli_exec;
 use probative_build::manual::{self, ManualBuild, RecipeSource, RecipeStore};
 use probative_core::config::{BuildLimits, RunLimits};
 use probative_core::{GitSha, PocBundle, RepoUrl, Sanitizer, Sha256};
-use probative_oracle::parse_asan;
+use probative_oracle::parse_report;
 use probative_sandbox::docker::DockerHost;
 use probative_sandbox::{DockerBackend, SandboxBackend};
 
@@ -153,10 +153,13 @@ async fn a_builtin_and_a_local_recipe_reproduce_an_exiv2_advisory() {
             .await
             .unwrap();
         assert!(default.oom_killed, "{default:?}");
-        assert!(parse_asan(&default.stderr_tail).is_none());
+        assert!(parse_report(&default.stderr_tail).is_none());
 
         let record = backend.run(&run_image, &exec, &run_limits).await.unwrap();
-        let report = parse_asan(&record.stderr_tail);
+        let out_dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("manual");
+        std::fs::create_dir_all(&out_dir).unwrap();
+        std::fs::write(out_dir.join(format!("{name}.stderr")), &record.stderr_tail).unwrap();
+        let report = parse_report(&record.stderr_tail);
         let frame = report.as_ref().and_then(|r| {
             r.frames
                 .iter()
@@ -175,7 +178,10 @@ async fn a_builtin_and_a_local_recipe_reproduce_an_exiv2_advisory() {
                     probative_core::Access::Read => "read",
                     probative_core::Access::Write => "write",
                 }),
-            record.exit_code.map_or("-".into(), |c| c.to_string()),
+            record.exit_code.map_or("-".into(), |c| format!(
+                "{c}/{}",
+                record.sanitizer_exit_code
+            )),
             frame.map_or("NOT FOUND".to_owned(), |f| format!(
                 "#{} {}:{}",
                 f.index,
@@ -183,7 +189,11 @@ async fn a_builtin_and_a_local_recipe_reproduce_an_exiv2_advisory() {
                 f.line.unwrap_or_default()
             )),
         );
-        if report.is_none() || frame.is_none() {
+        // Question Q1: the report counts only with the run's secret exit code.
+        if report.is_none()
+            || frame.is_none()
+            || record.exit_code != Some(i64::from(record.sanitizer_exit_code))
+        {
             eprintln!("{}", String::from_utf8_lossy(&record.stderr_tail));
             failures.push(name);
         }

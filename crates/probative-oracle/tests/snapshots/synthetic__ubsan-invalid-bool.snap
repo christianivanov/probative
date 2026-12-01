@@ -1,0 +1,16 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Undefined
+kind: Other("undefined-behavior")
+access: None
+description: load of value 3, which is not a valid value for type 'const _Bool'
+summary: SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior invalid_bool.c:6:59
+frames: 5
+  #0 flag_value | /src/fixtures/src/invalid_bool.c:6:59 | -
+  #1 main | /src/fixtures/src/invalid_bool.c:12:10 | -
+  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #4 _start | - | /out/bin/invalid_bool+0x53d4

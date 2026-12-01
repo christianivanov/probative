@@ -1,0 +1,50 @@
+=================================================================
+==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x75c9d39e0020 at pc 0x5b366aa5084e bp 0x7ffd3cb9e6b0 sp 0x7ffd3cb9e6a8
+READ of size 4 at 0x75c9d39e0020 thread T0
+    #0 0x5b366aa5084d in minilib_sum /src/fixtures/src/third_party/minilib.c:7:14
+    #1 0x5b366aa50784 in main /src/fixtures/src/dependency_frame.c:8:10
+    #2 0x79a9d47411c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x79a9d474128a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x5b366a969364 in _start (/out/bin/dependency_frame+0x2c364)
+
+0x75c9d39e0020 is located 0 bytes after 16-byte region [0x75c9d39e0010,0x75c9d39e0020)
+allocated by thread T0 here:
+    #0 0x5b366aa0dfc9 in calloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:74:3
+    #1 0x5b366aa50774 in main /src/fixtures/src/dependency_frame.c:7:17
+    #2 0x79a9d47411c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x79a9d474128a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x5b366a969364 in _start (/out/bin/dependency_frame+0x2c364)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow /src/fixtures/src/third_party/minilib.c:7:14 in minilib_sum
+Shadow bytes around the buggy address:
+  0x75c9d39dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x75c9d39dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x75c9d39dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x75c9d39dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x75c9d39dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x75c9d39e0000: fa fa 00 00[fa]fa fa fa fa fa fa fa fa fa fa fa
+  0x75c9d39e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x75c9d39e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x75c9d39e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x75c9d39e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x75c9d39e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1==ABORTING

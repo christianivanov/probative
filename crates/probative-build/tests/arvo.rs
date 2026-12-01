@@ -26,7 +26,7 @@ use probative_build::arvo::{self, Variant};
 use probative_build::fuzz::fuzz_input_exec;
 use probative_core::config::{BuildLimits, RunLimits};
 use probative_core::{Access, BugKind, PocBundle, Sha256};
-use probative_oracle::parse_asan;
+use probative_oracle::parse_report;
 use probative_sandbox::docker::DockerHost;
 use probative_sandbox::{BuiltImage, DockerBackend, SandboxBackend};
 
@@ -193,7 +193,7 @@ async fn five_arvo_cases_produce_an_asan_report() {
             .remove_image(image.digest.as_str(), Some(remove), None)
             .await;
 
-        let report = parse_asan(&record.stderr_tail);
+        let report = parse_report(&record.stderr_tail);
         let top = report.as_ref().and_then(|r| {
             r.frames.iter().find(|f| {
                 f.function

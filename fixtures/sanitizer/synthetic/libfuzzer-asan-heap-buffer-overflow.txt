@@ -1,0 +1,65 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3132159491
+INFO: Loaded 1 modules   (4 inline 8-bit counters): 4 [0x5c512c320fd0, 0x5c512c320fd4), 
+INFO: Loaded 1 PC tables (4 PCs): 4 [0x5c512c320fd8,0x5c512c321018), 
+/out/fuzz_heap_overflow: Running 1 inputs 1 time(s) each.
+Running: /poc/input
+=================================================================
+==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6fb4dc1e00d8 at pc 0x5c512c2bc51f bp 0x7ffcf464cd50 sp 0x7ffcf464cd48
+WRITE of size 1 at 0x6fb4dc1e00d8 thread T0
+    #0 0x5c512c2bc51e in decode_record /src/fixtures/src/fuzz_heap_overflow.c:12:16
+    #1 0x5c512c2bc3e3 in LLVMFuzzerTestOneInput /src/fixtures/src/fuzz_heap_overflow.c:18:5
+    #2 0x5c512c159ddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #3 0x5c512c144b62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #4 0x5c512c14aa30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #5 0x5c512c176552 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #6 0x7394dcf681c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #7 0x7394dcf6828a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #8 0x5c512c13dc44 in _start (/out/fuzz_heap_overflow+0x3cc44)
+
+0x6fb4dc1e00d8 is located 4 bytes after 4-byte region [0x6fb4dc1e00d0,0x6fb4dc1e00d4)
+allocated by thread T0 here:
+    #0 0x5c512c279a44 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3
+    #1 0x5c512c2bc42d in decode_record /src/fixtures/src/fuzz_heap_overflow.c:9:21
+    #2 0x5c512c2bc3e3 in LLVMFuzzerTestOneInput /src/fixtures/src/fuzz_heap_overflow.c:18:5
+    #3 0x5c512c159ddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #4 0x5c512c144b62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #5 0x5c512c14aa30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #6 0x5c512c176552 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #7 0x7394dcf681c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #8 0x7394dcf6828a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #9 0x5c512c13dc44 in _start (/out/fuzz_heap_overflow+0x3cc44)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow /src/fixtures/src/fuzz_heap_overflow.c:12:16 in decode_record
+Shadow bytes around the buggy address:
+  0x6fb4dc1dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x6fb4dc1dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x6fb4dc1dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x6fb4dc1dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x6fb4dc1e0000: fa fa 00 00 fa fa 00 fa fa fa 00 fa fa fa 00 fa
+=>0x6fb4dc1e0080: fa fa 00 fa fa fa 00 fa fa fa 04[fa]fa fa fa fa
+  0x6fb4dc1e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x6fb4dc1e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x6fb4dc1e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x6fb4dc1e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x6fb4dc1e0300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1==ABORTING

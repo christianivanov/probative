@@ -1,0 +1,16 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Undefined
+kind: DivisionByZero
+access: None
+description: division by zero
+summary: SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior division_by_zero.c:3:66
+frames: 5
+  #0 average | /src/fixtures/src/division_by_zero.c:3:66 | -
+  #1 main | /src/fixtures/src/division_by_zero.c:6:10 | -
+  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #4 _start | - | /out/bin/division_by_zero+0x53d4

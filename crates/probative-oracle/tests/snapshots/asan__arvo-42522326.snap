@@ -1,0 +1,21 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Address
+kind: GlobalBufferOverflow
+access: Some(Read)
+description: global-buffer-overflow on address 0x… at pc 0x… bp 0x… sp 0x…
+summary: SUMMARY: AddressSanitizer: global-buffer-overflow /src/p11-kit/p11-kit/virtual.c:3182:16 in base_C_MessageEncryptInit
+frames: 10
+  #0 base_C_MessageEncryptInit | /src/p11-kit/p11-kit/virtual.c:3182:16 | -
+  #1 rpc_C_MessageEncryptInit | /src/p11-kit/p11-kit/rpc-server.c:1884:2 | -
+  #2 p11_rpc_server_handle | /src/p11-kit/p11-kit/rpc-server.c:2348:2 | -
+  #3 LLVMFuzzerTestOneInput | /src/p11-kit/./fuzz/rpc_fuzzer.c:49:5 | -
+  #4 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15 | -
+  #5 fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6 | -
+  #6 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9 | -
+  #7 main | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10 | -
+  #8 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x24082
+  #9 _start | - | /out/rpc_fuzzer+0x42180d

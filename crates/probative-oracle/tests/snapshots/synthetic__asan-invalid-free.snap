@@ -1,0 +1,16 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Address
+kind: InvalidFree
+access: None
+description: attempting free on address which was not malloc()-ed: 0x… in thread T0
+summary: SUMMARY: AddressSanitizer: bad-free /src/fixtures/src/invalid_free.c:10:3 in main
+frames: 5
+  #0 free | /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3 | -
+  #1 main | /src/fixtures/src/invalid_free.c:10:3 | -
+  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #4 _start | - | /out/bin/invalid_free+0x2c364

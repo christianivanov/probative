@@ -1,0 +1,16 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Undefined
+kind: SignedIntegerOverflow
+access: None
+description: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+summary: SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior signed_integer_overflow.c:4:50
+frames: 5
+  #0 add | /src/fixtures/src/signed_integer_overflow.c:4:50 | -
+  #1 main | /src/fixtures/src/signed_integer_overflow.c:7:10 | -
+  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #4 _start | - | /out/bin/signed_integer_overflow+0x53d4

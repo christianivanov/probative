@@ -1,0 +1,16 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Undefined
+kind: OutOfBoundsIndex
+access: None
+description: index 8 out of bounds for type 'int[8]'
+summary: SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior out_of_bounds_index.c:6:10
+frames: 5
+  #0 count_bucket | /src/fixtures/src/out_of_bounds_index.c:6:10 | -
+  #1 main | /src/fixtures/src/out_of_bounds_index.c:10:10 | -
+  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #4 _start | - | /out/bin/out_of_bounds_index+0x53d4

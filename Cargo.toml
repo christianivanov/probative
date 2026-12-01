@@ -24,6 +24,8 @@ directories = "6.0"
 # Only to consume the streams bollard returns; already in the tree through
 # bollard, so it adds no new code.
 futures-util = { version = "0.3", default-features = false }
+# Snapshot tests of the sanitizer parser (dev only).
+insta = "1.49"
 # Default features pull in HTTP schema resolution and a TLS stack; Probative
 # never resolves schemas over the network.
 jsonschema = { version = "0.63", default-features = false }

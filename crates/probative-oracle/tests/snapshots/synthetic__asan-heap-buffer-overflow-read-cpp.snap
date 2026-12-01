@@ -1,0 +1,17 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Address
+kind: HeapBufferOverflow
+access: Some(Read)
+description: heap-buffer-overflow on address 0x… at pc 0x… bp 0x… sp 0x…
+summary: SUMMARY: AddressSanitizer: heap-buffer-overflow /src/fixtures/src/heap_buffer_overflow_read.cpp:13:51 in demo::(anonymous namespace)::Window<int>::at(unsigned long) const
+frames: 6
+  #0 demo::(anonymous namespace)::Window<int>::at(unsigned long) const | /src/fixtures/src/heap_buffer_overflow_read.cpp:13:51 | -
+  #1 demo::read_sample(std::vector<int, std::allocator<int>> const&) | /src/fixtures/src/heap_buffer_overflow_read.cpp:22:17 | -
+  #2 main | /src/fixtures/src/heap_buffer_overflow_read.cpp:28:10 | -
+  #3 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #4 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #5 _start | - | /out/bin/heap_buffer_overflow_read+0x2d374

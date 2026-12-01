@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "/out/affdicfuzzer",
+    "-runs=1",
+    "-timeout=55",
+    "-rss_limit_mb=1792",
+    "/poc/testcase"
+  ],
+  "exit_code": 88,
+  "sanitizer_exit_code": 88,
+  "timed_out": false,
+  "oom_killed": false
+}

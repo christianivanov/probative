@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "/out/bin/heap_buffer_overflow_write",
+    "/poc/input"
+  ],
+  "exit_code": 110,
+  "oom_killed": false,
+  "sanitizer_exit_code": 110,
+  "timed_out": false
+}

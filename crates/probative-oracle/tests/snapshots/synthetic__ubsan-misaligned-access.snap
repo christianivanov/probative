@@ -1,0 +1,16 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Undefined
+kind: MisalignedAccess
+access: None
+description: load of misaligned address 0x… for type 'const uint32_t' (aka 'const unsigned int'), which requires 4 byte alignment
+summary: SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior misaligned_access.c:6:59
+frames: 5
+  #0 read_u32 | /src/fixtures/src/misaligned_access.c:6:59 | -
+  #1 main | /src/fixtures/src/misaligned_access.c:9:15 | -
+  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #4 _start | - | /out/bin/misaligned_access+0x53d4

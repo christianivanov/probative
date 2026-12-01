@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "/out/hts_open_fuzzer",
+    "-runs=1",
+    "-timeout=55",
+    "-rss_limit_mb=1792",
+    "/poc/testcase"
+  ],
+  "exit_code": 100,
+  "sanitizer_exit_code": 100,
+  "timed_out": false,
+  "oom_killed": false
+}

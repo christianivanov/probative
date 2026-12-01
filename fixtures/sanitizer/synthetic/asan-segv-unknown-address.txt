@@ -1,0 +1,18 @@
+AddressSanitizer:DEADLYSIGNAL
+=================================================================
+==1==ERROR: AddressSanitizer: SEGV on unknown address 0x7f0000dead00 (pc 0x60202704e79f bp 0x7ffca4926da0 sp 0x7ffca4926da0 T0)
+==1==The signal is caused by a READ memory access.
+    #0 0x60202704e79f in read_at /src/fixtures/src/segv_unknown_address.c:4:57
+    #1 0x60202704e768 in main /src/fixtures/src/segv_unknown_address.c:7:10
+    #2 0x741421b8e1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x741421b8e28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x602026f67364 in _start (/out/bin/segv_unknown_address+0x2c364)
+
+==1==Register values:
+rax = 0x0000000000000000  rbx = 0x00007ffca4926ed8  rcx = 0x00006020270885b0  rdx = 0x00007ffca4926ef0  
+rdi = 0x00007f0000dead00  rsi = 0x00007ffca4926ed8  rbp = 0x00007ffca4926da0  rsp = 0x00007ffca4926da0  
+ r8 = 0xffffff0000000000   r9 = 0x0000000000000000  r10 = 0xafffff00000fffff  r11 = 0x4000000000000000  
+r12 = 0x0000000000000002  r13 = 0x0000000000000000  r14 = 0x00006020270885b0  r15 = 0x0000741421ede000  
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: SEGV /src/fixtures/src/segv_unknown_address.c:4:57 in read_at
+==1==ABORTING

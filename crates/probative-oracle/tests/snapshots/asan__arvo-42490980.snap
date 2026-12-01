@@ -1,0 +1,23 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Address
+kind: HeapBufferOverflow
+access: Some(Write)
+description: heap-buffer-overflow on address 0x… at pc 0x… bp 0x… sp 0x…
+summary: SUMMARY: AddressSanitizer: heap-buffer-overflow /src/freetype2/src/cff/cffparse.c:1287:22 in cff_parser_run
+frames: 14
+  #0 cff_parser_run | /src/freetype2/src/cff/cffparse.c:1287:22 | -
+  #1 cff_subfont_load | /src/freetype2/src/cff/cffload.c:1451:15 | -
+  #2 cff_font_load | /src/freetype2/src/cff/cffload.c:1615:13 | -
+  #3 cff_face_init | /src/freetype2/src/cff/cffobjs.c:582:15 | -
+  #4 open_face | /src/freetype2/src/base/ftobjs.c:1180:15 | -
+  #5 FT_Open_Face | /src/freetype2/src/base/ftobjs.c:2195:19 | -
+  #6 FT_New_Memory_Face | /src/freetype2/src/base/ftobjs.c:1270:12 | -
+  #7 LLVMFuzzerTestOneInput | /src/freetype2/./src/tools/ftfuzzer/ftfuzzer.cc:225:14 | -
+  #8 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13 | -
+  #9 fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:327:6 | -
+  #10 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:862:9 | -
+  #11 main | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10 | -

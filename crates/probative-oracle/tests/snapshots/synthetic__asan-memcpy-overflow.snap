@@ -1,0 +1,17 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Address
+kind: HeapBufferOverflow
+access: Some(Write)
+description: heap-buffer-overflow on address 0x… at pc 0x… bp 0x… sp 0x…
+summary: SUMMARY: AddressSanitizer: heap-buffer-overflow /src/fixtures/src/memcpy_overflow.c:7:3 in copy_name
+frames: 6
+  #0 __asan_memcpy | /src/llvm-project/compiler-rt/lib/asan/asan_interceptors_memintrinsics.cpp:63:3 | -
+  #1 copy_name | /src/fixtures/src/memcpy_overflow.c:7:3 | -
+  #2 main | /src/fixtures/src/memcpy_overflow.c:14:3 | -
+  #3 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #4 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #5 _start | - | /out/bin/memcpy_overflow+0x2c364

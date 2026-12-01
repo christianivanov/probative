@@ -1,0 +1,17 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Address
+kind: HeapBufferOverflow
+access: Some(Write)
+description: heap-buffer-overflow on address 0x… at pc 0x… bp 0x… sp 0x…
+summary: SUMMARY: AddressSanitizer: heap-buffer-overflow (/out/bin/unsymbolized+0x1137f1)
+frames: 6
+  #0 - | - | /out/bin/unsymbolized+0x1137f1
+  #1 - | - | /out/bin/unsymbolized+0x1137a6
+  #2 - | - | /out/bin/unsymbolized+0x113771
+  #3 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #4 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #5 - | - | /out/bin/unsymbolized+0x2c364

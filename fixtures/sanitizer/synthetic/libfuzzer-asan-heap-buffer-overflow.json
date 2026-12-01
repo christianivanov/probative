@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "/out/fuzz_heap_overflow",
+    "-runs=1",
+    "-timeout=55",
+    "-rss_limit_mb=1792",
+    "/poc/input"
+  ],
+  "exit_code": 85,
+  "oom_killed": false,
+  "sanitizer_exit_code": 85,
+  "timed_out": false
+}

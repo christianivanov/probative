@@ -1,0 +1,8 @@
+shift.c:3:63: runtime error: shift exponent 40 is too large for 32-bit type 'int'
+    #0 0x653af343685d in scale /src/fixtures/src/shift.c:3:63
+    #1 0x653af343680d in main /src/fixtures/src/shift.c:6:10
+    #2 0x74c5432ac1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x74c5432ac28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x653af340a3d4 in _start (/out/bin/shift+0x53d4)
+
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior shift.c:3:63 

@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "/out/bin/stack_use_after_return",
+    "/poc/input"
+  ],
+  "exit_code": 91,
+  "oom_killed": false,
+  "sanitizer_exit_code": 91,
+  "timed_out": false
+}

@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "/out/fuzz_segv",
+    "-runs=1",
+    "-timeout=55",
+    "-rss_limit_mb=1792",
+    "/poc/input"
+  ],
+  "exit_code": 125,
+  "oom_killed": false,
+  "sanitizer_exit_code": 125,
+  "timed_out": false
+}

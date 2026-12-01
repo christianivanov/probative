@@ -271,6 +271,22 @@ impl ExecOutput {
 }
 
 /// A tar archive with `files` under `dir` (an absolute path), owned by root.
+/// Largest build metadata file read back from an image.
+const MAX_BUILD_INFO_BYTES: usize = 1024 * 1024;
+
+/// `repo_dir` from a tar archive that holds `probative-build.json`.
+fn repo_dir_from_archive(archive: &[u8]) -> Option<String> {
+    let mut reader = tar::Archive::new(archive);
+    let mut entry = reader.entries().ok()?.next()?.ok()?;
+    let mut bytes = Vec::new();
+    std::io::Read::read_to_end(&mut entry, &mut bytes).ok()?;
+    let info: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
+    info.get("repo_dir")?
+        .as_str()
+        .filter(|dir| dir.starts_with('/'))
+        .map(str::to_owned)
+}
+
 fn files_archive(dir: &str, files: &[(String, &[u8], u32)]) -> Result<Vec<u8>, SandboxError> {
     let io_error = |source: std::io::Error| SandboxError::Backend {
         context: "building a file archive",
@@ -486,6 +502,40 @@ impl DockerBackend {
             .upload_to_container(container, Some(options), bollard::body_full(archive.into()))
             .await
             .map_err(backend_error("copying files into a build container"))
+    }
+
+    /// Reads `repo_dir` from the build metadata of a cached build image,
+    /// through a container that is created without network and never
+    /// started.
+    async fn read_repo_dir(&self, image: &ImageDigest) -> Result<Option<String>, SandboxError> {
+        let body = ContainerCreateBody {
+            image: Some(image.as_str().to_owned()),
+            network_disabled: Some(true),
+            labels: Some(HashMap::from([(
+                LABEL_KIND.to_owned(),
+                "inspect".to_owned(),
+            )])),
+            host_config: Some(HostConfig {
+                network_mode: Some("none".to_owned()),
+                ..HostConfig::default()
+            }),
+            ..ContainerCreateBody::default()
+        };
+        let options = CreateContainerOptionsBuilder::new()
+            .platform(PLATFORM)
+            .build();
+        let created = self
+            .docker
+            .create_container(Some(options), body)
+            .await
+            .map_err(backend_error(
+                "creating a container to read the build metadata",
+            ))?;
+        let archive = self
+            .download(&created.id, BUILD_INFO_PATH, MAX_BUILD_INFO_BYTES)
+            .await;
+        self.remove(&created.id).await;
+        Ok(repo_dir_from_archive(&archive?))
     }
 
     async fn download(
@@ -725,9 +775,9 @@ impl DockerBackend {
                     .map(|list| list.split(',').map(str::to_owned).collect())
                     .unwrap_or_default();
                 check_outputs(&plan.required_outputs, &outputs)?;
-                return Ok(BuiltImage {
-                    digest: ImageDigest::new(image.id.unwrap_or_default())?,
-                });
+                let digest = ImageDigest::new(image.id.unwrap_or_default())?;
+                let repo_dir = self.read_repo_dir(&digest).await?;
+                return Ok(BuiltImage { digest, repo_dir });
             }
             tracing::info!(
                 image = reference,
@@ -1019,6 +1069,7 @@ impl DockerBackend {
         check_outputs(&plan.required_outputs, &outputs)?;
         Ok(BuiltImage {
             digest: ImageDigest::new(image)?,
+            repo_dir: Some(repo_dir),
         })
     }
 
@@ -1240,6 +1291,24 @@ fn check_outputs(required: &[String], outputs: &[String]) -> Result<(), SandboxE
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn repo_dir_comes_from_the_build_metadata() {
+        let archive = |json: &[u8]| {
+            files_archive("/out", &[("probative-build.json".to_owned(), json, 0o444)]).unwrap()
+        };
+        assert_eq!(
+            repo_dir_from_archive(&archive(br#"{"repo_dir": "/src/libxml2", "outputs": []}"#)),
+            Some("/src/libxml2".to_owned())
+        );
+        assert_eq!(
+            repo_dir_from_archive(&archive(br#"{"repo_dir": "src/x"}"#)),
+            None
+        );
+        assert_eq!(repo_dir_from_archive(&archive(br#"{"outputs": []}"#)), None);
+        assert_eq!(repo_dir_from_archive(&archive(b"not json")), None);
+        assert_eq!(repo_dir_from_archive(b""), None);
+    }
 
     #[test]
     fn build_containers_have_three_capabilities_and_the_build_limits() {

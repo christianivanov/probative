@@ -1,0 +1,16 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Undefined
+kind: NullDeref
+access: None
+description: member access within null pointer of type 'const struct config'
+summary: SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior null_pointer_ub.c:7:68
+frames: 5
+  #0 is_verbose | /src/fixtures/src/null_pointer_ub.c:7:68 | -
+  #1 main | /src/fixtures/src/null_pointer_ub.c:11:10 | -
+  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #4 _start | - | /out/bin/null_pointer_ub+0x53d4

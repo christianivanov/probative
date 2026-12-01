@@ -1,5 +1,5 @@
 =================================================================
-==1==ERROR: AddressSanitizer: heap-use-after-free on address 0x631000034800 at pc 0x000000662072 bp 0x7ffd71c8e1b0 sp 0x7ffd71c8e1a8
+==1==ERROR: AddressSanitizer: heap-use-after-free on address 0x631000034800 at pc 0x000000662072 bp 0x7ffc1459efd0 sp 0x7ffc1459efc8
 READ of size 2 at 0x631000034800 thread T0
     #0 0x662071 in operator() /usr/local/bin/../include/c++/v1/__algorithm/comp.h:60:67
     #1 0x662071 in __lower_bound<std::__1::__less<unsigned short, int> &, unsigned short *, int> /usr/local/bin/../include/c++/v1/__algorithm/lower_bound.h:34:13
@@ -17,7 +17,7 @@ READ of size 2 at 0x631000034800 thread T0
     #13 0x42a382 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6
     #14 0x42fc2c in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9
     #15 0x459162 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
-    #16 0x71d87ffa4082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 1878e6b475720c7c51969e69ab2d276fae6d1dee)
+    #16 0x79ab24e02082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 1878e6b475720c7c51969e69ab2d276fae6d1dee)
     #17 0x42054d in _start (/out/affdicfuzzer+0x42054d)
 
 0x631000034800 is located 49152 bytes inside of 65936-byte region [0x631000028800,0x631000038990)
@@ -32,7 +32,7 @@ freed by thread T0 here:
     #7 0x42a382 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6
     #8 0x42fc2c in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9
     #9 0x459162 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
-    #10 0x71d87ffa4082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 1878e6b475720c7c51969e69ab2d276fae6d1dee)
+    #10 0x79ab24e02082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 1878e6b475720c7c51969e69ab2d276fae6d1dee)
 
 previously allocated by thread T0 here:
     #0 0x56abfd in operator new(unsigned long) /src/llvm-project/compiler-rt/lib/asan/asan_new_delete.cpp:95:3
@@ -45,7 +45,7 @@ previously allocated by thread T0 here:
     #7 0x42a382 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6
     #8 0x42fc2c in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9
     #9 0x459162 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
-    #10 0x71d87ffa4082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 1878e6b475720c7c51969e69ab2d276fae6d1dee)
+    #10 0x79ab24e02082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 1878e6b475720c7c51969e69ab2d276fae6d1dee)
 
 SUMMARY: AddressSanitizer: heap-use-after-free /usr/local/bin/../include/c++/v1/__algorithm/comp.h:60:67 in operator()
 Shadow bytes around the buggy address:
@@ -80,5 +80,3 @@ Shadow byte legend (one shadow byte represents 8 application bytes):
   Left alloca redzone:     ca
   Right alloca redzone:    cb
 ==1==ABORTING
-AddressSanitizer:DEADLYSIGNAL
-AddressSanitizer: nested bug in the same thread, aborting.

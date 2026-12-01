@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "/out/bin/segv_unknown_address",
+    "/poc/input"
+  ],
+  "exit_code": 118,
+  "oom_killed": false,
+  "sanitizer_exit_code": 118,
+  "timed_out": false
+}

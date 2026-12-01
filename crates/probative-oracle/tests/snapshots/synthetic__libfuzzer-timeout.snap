@@ -1,0 +1,6 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 0
+libfuzzer_event: Some(Timeout)
+report: none

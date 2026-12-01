@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "/out/broker_fuzz_test_config",
+    "-runs=1",
+    "-timeout=55",
+    "-rss_limit_mb=1792",
+    "/poc/testcase"
+  ],
+  "exit_code": 86,
+  "sanitizer_exit_code": 86,
+  "timed_out": false,
+  "oom_killed": false
+}

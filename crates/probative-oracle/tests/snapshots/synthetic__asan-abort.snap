@@ -1,0 +1,21 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Address
+kind: Other("ABRT")
+access: None
+description: ABRT on unknown address 0x… (pc 0x… bp 0x… sp 0x… T0)
+summary: SUMMARY: AddressSanitizer: ABRT (/lib/x86_64-linux-gnu/libc.so.6+0x9ebec) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09) in pthread_kill
+frames: 10
+  #0 pthread_kill | - | /lib/x86_64-linux-gnu/libc.so.6+0x9ebec
+  #1 raise | - | /lib/x86_64-linux-gnu/libc.so.6+0x4527d
+  #2 abort | - | /lib/x86_64-linux-gnu/libc.so.6+0x288fe
+  #3 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2881a
+  #4 __assert_fail | - | /lib/x86_64-linux-gnu/libc.so.6+0x3b516
+  #5 check_length | /src/fixtures/src/abort.c:4:49 | -
+  #6 main | /src/fixtures/src/abort.c:7:3 | -
+  #7 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #8 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #9 _start | - | /out/bin/abort+0x2c374

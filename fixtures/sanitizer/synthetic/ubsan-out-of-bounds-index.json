@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "/out/bin/out_of_bounds_index",
+    "/poc/input"
+  ],
+  "exit_code": 90,
+  "oom_killed": false,
+  "sanitizer_exit_code": 90,
+  "timed_out": false
+}

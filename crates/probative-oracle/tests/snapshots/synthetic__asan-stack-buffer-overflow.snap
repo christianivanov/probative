@@ -1,0 +1,16 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Address
+kind: StackBufferOverflow
+access: Some(Write)
+description: stack-buffer-overflow on address 0x… at pc 0x… bp 0x… sp 0x…
+summary: SUMMARY: AddressSanitizer: stack-buffer-overflow /src/fixtures/src/stack_buffer_overflow.c:6:13 in fill
+frames: 5
+  #0 fill | /src/fixtures/src/stack_buffer_overflow.c:6:13 | -
+  #1 main | /src/fixtures/src/stack_buffer_overflow.c:10:3 | -
+  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #4 _start | - | /out/bin/stack_buffer_overflow+0x2c364

@@ -148,6 +148,11 @@ pub enum BuildPlan {
 pub struct BuiltImage {
     /// The image digest.
     pub digest: ImageDigest,
+    /// Where the project's source was when it was built, such as
+    /// `/src/libxml2`: from `/out/probative-build.json` for builds from
+    /// source, or the working directory of a prebuilt image. The oracle uses
+    /// it to tell project frames from dependency frames.
+    pub repo_dir: Option<String>,
 }
 
 /// A run image: a build image plus the PoC under [`POC_DIR`], read-only.
@@ -456,9 +461,11 @@ mod tests {
             match plan {
                 BuildPlan::Prebuilt { image } => Ok(BuiltImage {
                     digest: ImageDigest::new(image.digest())?,
+                    repo_dir: None,
                 }),
                 BuildPlan::Steps(plan) => Ok(BuiltImage {
                     digest: ImageDigest::new(format!("sha256:{}", plan.cache_key))?,
+                    repo_dir: Some("/src/example".to_owned()),
                 }),
             }
         }

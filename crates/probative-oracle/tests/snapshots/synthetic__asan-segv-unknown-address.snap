@@ -1,0 +1,16 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Address
+kind: SegvUnknownAddress
+access: Some(Read)
+description: SEGV on unknown address 0x… (pc 0x… bp 0x… sp 0x… T0)
+summary: SUMMARY: AddressSanitizer: SEGV /src/fixtures/src/segv_unknown_address.c:4:57 in read_at
+frames: 5
+  #0 read_at | /src/fixtures/src/segv_unknown_address.c:4:57 | -
+  #1 main | /src/fixtures/src/segv_unknown_address.c:7:10 | -
+  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
+  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
+  #4 _start | - | /out/bin/segv_unknown_address+0x2c364

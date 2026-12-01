@@ -123,3 +123,25 @@ fn manifest_schema_accepts_valid_and_rejects_invalid_examples() {
 fn verdict_schema_accepts_valid_and_rejects_invalid_examples() {
     check_examples("verdict.schema.json", "verdicts");
 }
+
+/// T2.10: every `probative init` template, filled with example values,
+/// validates against the manifest schema.
+#[test]
+fn init_templates_validate_once_filled() {
+    use probative_core::template::{POC_TYPES, RECIPES, fill_with_examples, template};
+    let validator = load_schema("manifest.schema.json");
+    for recipe in RECIPES {
+        for poc_type in POC_TYPES {
+            let filled = fill_with_examples(&template(recipe, poc_type).unwrap());
+            let value: Value = toml::from_str(&filled).unwrap();
+            let errors: Vec<String> = validator
+                .iter_errors(&value)
+                .map(|e| format!("{} {e}", e.instance_path()))
+                .collect();
+            assert!(
+                errors.is_empty(),
+                "{recipe}/{poc_type}: {errors:?}\n{filled}"
+            );
+        }
+    }
+}

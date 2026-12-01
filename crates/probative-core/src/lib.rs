@@ -5,6 +5,7 @@
 //! - [`config`]: the operator's `config.toml`, with defaults and validation.
 //! - [`domain`]: sanitizers, bug kinds, access types and PoC languages.
 //! - [`manifest`]: the `probative.toml` model and its validation rules.
+//! - [`template`]: commented manifest templates for `probative init`.
 //! - [`random`]: randomness from the operating system.
 //! - [`load_manifest`]: loading a manifest from disk against the allowlist and
 //!   size limits, reading the PoC exactly once.
@@ -16,6 +17,7 @@ mod load;
 pub mod manifest;
 pub mod random;
 mod run;
+pub mod template;
 pub mod values;
 
 pub use config::{

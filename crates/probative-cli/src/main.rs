@@ -72,6 +72,19 @@ enum Command {
     /// The verdict signing key.
     #[command(subcommand)]
     Keys(KeysCommand),
+    /// Print or write a commented probative.toml template with the fields
+    /// the recipe and PoC type need. Runs nothing.
+    Init {
+        /// oss_fuzz, arvo or manual.
+        #[arg(long, default_value = "oss_fuzz")]
+        recipe: String,
+        /// fuzz_input, cli, harness or network.
+        #[arg(long = "type", default_value = "fuzz_input")]
+        poc_type: String,
+        /// Write the template to this new file instead of printing it.
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -234,6 +247,27 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
             );
             Ok(ExitCode::SUCCESS)
         }
+        Command::Init {
+            recipe,
+            poc_type,
+            out,
+        } => {
+            let text = probative_core::template::template(&recipe, &poc_type)?;
+            match out {
+                Some(path) => {
+                    use std::io::Write as _;
+                    let mut file = std::fs::OpenOptions::new()
+                        .write(true)
+                        .create_new(true)
+                        .open(&path)
+                        .map_err(|e| anyhow::anyhow!("cannot create {}: {e}", path.display()))?;
+                    file.write_all(text.as_bytes())?;
+                    output::progress(&format!("wrote {}", path.display()));
+                }
+                None => output::text(&text),
+            }
+            Ok(ExitCode::SUCCESS)
+        }
         Command::Recipes(RecipesCommand::List) => {
             let path = probative_core::config_path()?;
             let loaded = probative_core::load_config(&path)?;
@@ -347,5 +381,10 @@ mod tests {
             Command::Keys(KeysCommand::Init { force: true })
         ));
         assert!(Cli::try_parse_from(["probative", "keys", "show"]).is_ok());
+        let cli = Cli::try_parse_from(["probative", "init", "--recipe", "arvo", "--type", "cli"])
+            .unwrap();
+        assert!(
+            matches!(cli.command, Command::Init { ref recipe, ref poc_type, out: None } if recipe == "arvo" && poc_type == "cli")
+        );
     }
 }

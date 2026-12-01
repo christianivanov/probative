@@ -170,3 +170,29 @@ fn a_verdict_from_one_machine_checks_on_another() {
     assert_eq!(code, Some(5), "{out}");
     assert!(out.contains("INVALID"), "{out}");
 }
+
+#[test]
+fn init_prints_or_writes_a_template_and_never_overwrites() {
+    let dir = tempfile::tempdir().unwrap();
+    let (code, out) = probative(dir.path(), &["init", "--recipe", "manual", "--type", "cli"]);
+    assert_eq!(code, Some(0), "{out}");
+    assert!(
+        out.contains("recipe = \"manual\"") && out.contains("binary = \"<binary>\""),
+        "{out}"
+    );
+    let file = dir.path().join("probative.toml");
+    let path = file.to_str().unwrap();
+    let (code, out) = probative(dir.path(), &["init", "--type", "network", "--out", path]);
+    assert_eq!(code, Some(0), "{out}");
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(
+        text.contains("type = \"network\"") && text.contains("{port}"),
+        "{text}"
+    );
+    let (code, out) = probative(dir.path(), &["init", "--out", path]);
+    assert_eq!(code, Some(1), "{out}");
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
+    let (code, out) = probative(dir.path(), &["init", "--recipe", "docker"]);
+    assert_eq!(code, Some(1), "{out}");
+    assert!(out.contains("unknown recipe"), "{out}");
+}

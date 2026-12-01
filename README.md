@@ -286,13 +286,14 @@ One crash can be noise. Requiring the same deduplication signature in at least t
 
 <br>
 
-Yes, from source, for fuzzer inputs, CLI invocations, C/C++ harnesses and loopback network PoCs. `probative keys init` creates your signing key. `probative verify --manifest probative.toml` builds the affected commit with any of the three recipes, runs the PoC three times in the sandbox, lets the oracle decide, and signs and stores the verdict; its exit code is 0 for `reproduced`, 10 for `not_reproduced` and 20 for `inconclusive`. `probative check verdict.json` verifies a verdict's signature and says whether you trust its key. `probative recipes list` shows the build recipes you can use and where each one comes from. `probative doctor` reads your configuration and checks the host, the Docker daemon (Linux x86_64 containers, seccomp, rootless mode, CPUs and memory), the network the builds will use and the base images. It never pulls an image or starts a container.
+Yes, from source, for fuzzer inputs, CLI invocations, C/C++ harnesses and loopback network PoCs. There are no binary releases yet. `probative keys init` creates your signing key. `probative init --recipe <recipe> --type <type>` prints a commented manifest template to fill in. `probative verify --manifest probative.toml` builds the affected commit with any of the three recipes, runs the PoC three times in the sandbox, lets the oracle decide, and signs and stores the verdict; its exit code is 0 for `reproduced`, 10 for `not_reproduced` and 20 for `inconclusive`, and `--markdown` prints a summary to paste into an issue or advisory. `probative check verdict.json` verifies a verdict's signature and says whether you trust its key, and `--rerun --manifest probative.toml` reproduces it from scratch. `probative eval eval/` runs a directory of evaluation cases and writes a report like the one in [docs/BENCHMARK.md](docs/BENCHMARK.md). `probative recipes list` shows the build recipes you can use and where each one comes from. `probative doctor` reads your configuration and checks the host, the Docker daemon (Linux x86_64 containers, seccomp, rootless mode, CPUs and memory), the network the builds will use and the base images. It never pulls an image or starts a container.
 
 ```sh
 cargo install --locked --git https://github.com/christianivanov/probative probative-cli
 probative doctor
 probative keys init
-probative verify --manifest probative.toml
+probative init --recipe arvo --type fuzz_input > probative.toml   # then fill it in
+probative verify --manifest probative.toml --markdown
 probative check ~/.local/share/probative/verdicts/<id>.json
 ```
 

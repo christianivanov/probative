@@ -7,7 +7,7 @@
 //!   again.
 //! - The signed bytes are the JCS (RFC 8785) serialization of the verdict
 //!   without its `signature` field; the signature is Ed25519 ([`keys`]).
-//! - [`check()`] verifies a verdict file's shape and signature,
+//! - [`check()`] verifies a verdict file against the schema and its signature,
 //!   and says whether the key is trusted.
 //! - [`markdown::summary`] renders a verdict for an issue or an advisory.
 //! - [`Store`] keeps verdicts on disk and finds duplicates by signature.
@@ -27,3 +27,6 @@ pub use verdict::{
     BuildFacts, PocFacts, SCHEMA_VERSION, SignedVerdict, UnsignedVerdict, VerdictContext,
     VerdictError,
 };
+
+/// The verdict JSON Schema (`docs/verdict.schema.json`), compiled in.
+pub const VERDICT_SCHEMA: &str = include_str!("../../../docs/verdict.schema.json");

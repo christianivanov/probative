@@ -21,6 +21,9 @@ allow = [
     "Zlib",
     "Unicode-3.0",
     "MPL-2.0",
+    # MIT without the attribution clause; approved by the maintainer on
+    # 2026-12-01 (borrow-or-share, through jsonschema).
+    "MIT-0",
 ]
 confidence-threshold = 0.93
 unused-allowed-license = "allow"

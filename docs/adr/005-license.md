@@ -12,7 +12,7 @@ Probative is a self-hosted tool that is also meant to be run as a network servic
 - Probative is licensed under the **GNU Affero General Public License v3.0 only** (`AGPL-3.0-only`).
 - Contributions require agreeing to a **Contributor License Agreement** ([CLA.md](../../CLA.md)), adapted from the Apache Individual CLA. Contributors keep the copyright to their work.
 - The CLA allows the maintainer to relicense contributions, including under commercial terms, while the project remains available under AGPL-3.0-only.
-- Third-party dependencies must use licenses compatible with AGPL-3.0-only. The allow list is enforced by `cargo-deny` in CI ([`deny.toml`](../../deny.toml)): MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unicode-3.0 and MPL-2.0.
+- Third-party dependencies must use licenses compatible with AGPL-3.0-only. The allow list is enforced by `cargo-deny` in CI ([`deny.toml`](../../deny.toml)): MIT, MIT-0, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unicode-3.0 and MPL-2.0.
 
 ## Alternatives considered
 

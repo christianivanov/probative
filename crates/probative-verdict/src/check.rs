@@ -1,4 +1,4 @@
-//! Checking a verdict file: shape, signature and trust (section 11).
+//! Checking a verdict file: schema, signature and trust (section 11).
 //!
 //! The check needs nothing but the file: the public key is in the verdict.
 //! Whether that key is trusted is a separate question, answered by the
@@ -9,6 +9,7 @@ use base64::engine::general_purpose::STANDARD;
 use ed25519_dalek::{Signature, VerifyingKey};
 use serde_json::Value;
 
+use crate::VERDICT_SCHEMA;
 use crate::keys::key_id;
 use crate::verdict::SCHEMA_VERSION;
 
@@ -24,6 +25,9 @@ pub enum CheckError {
     /// The file is not JSON.
     #[error("the file is not JSON: {0}")]
     NotJson(serde_json::Error),
+    /// The schema compiled into Probative does not compile (a bug).
+    #[error("the verdict schema does not compile: {0}")]
+    Schema(String),
 }
 
 /// Top-level fields every verdict has (`docs/verdict.schema.json`).
@@ -45,8 +49,8 @@ const REQUIRED_FIELDS: [&str; 15] = [
     "signature",
 ];
 
-/// Whether the value has the shape of a verdict this version reads: the
-/// full schema is checked in Probative's tests, not at run time.
+/// Whether the value has the shape of a verdict this version reads, before
+/// the full schema, so the most common problems get a clear message.
 fn shape_problem(verdict: &Value) -> Option<String> {
     let Some(map) = verdict.as_object() else {
         return Some("it is not a JSON object".to_owned());
@@ -148,6 +152,21 @@ pub fn check(bytes: &[u8], trust: &TrustList) -> Result<Checked, CheckError> {
     };
 
     if let Some(problem) = shape_problem(&verdict) {
+        return Ok(invalid(verdict, problem));
+    }
+    let schema: Value =
+        serde_json::from_str(VERDICT_SCHEMA).map_err(|e| CheckError::Schema(e.to_string()))?;
+    let validator = jsonschema::draft202012::options()
+        .should_validate_formats(true)
+        .build(&schema)
+        .map_err(|e| CheckError::Schema(e.to_string()))?;
+    let schema_problem = validator.iter_errors(&verdict).next().map(|error| {
+        format!(
+            "it does not match the verdict schema at {}: {error}",
+            error.instance_path()
+        )
+    });
+    if let Some(problem) = schema_problem {
         return Ok(invalid(verdict, problem));
     }
 

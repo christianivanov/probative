@@ -11,6 +11,7 @@ publish.workspace = true
 [dependencies]
 base64.workspace = true
 ed25519-dalek.workspace = true
+jsonschema.workspace = true
 probative-core.workspace = true
 probative-oracle.workspace = true
 serde.workspace = true
@@ -23,7 +24,6 @@ uuid.workspace = true
 
 [dev-dependencies]
 insta.workspace = true
-jsonschema.workspace = true
 tempfile.workspace = true
 
 [lints]

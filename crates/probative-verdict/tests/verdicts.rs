@@ -232,6 +232,32 @@ fn verdicts_follow_the_schema_for_every_outcome() {
 }
 
 #[test]
+fn a_signed_verdict_outside_the_schema_is_invalid() {
+    use ed25519_dalek::Signer as _;
+    // Signed correctly, but with an outcome detail the schema does not allow.
+    let verdict = UnsignedVerdict::new(context(), &decision("clean-exit-0"), None, vec![])
+        .unwrap()
+        .sign(&key(5))
+        .unwrap();
+    let mut value = verdict.value().clone();
+    value["runs"][0]["event"] = "exploded".into();
+    let mut unsigned = value.clone();
+    unsigned.as_object_mut().unwrap().remove("signature");
+    let bytes = serde_jcs::to_vec(&unsigned).unwrap();
+    let signature = key(5).sign(&bytes);
+    use base64::Engine as _;
+    value["signature"]["value"] = base64::engine::general_purpose::STANDARD
+        .encode(signature.to_bytes())
+        .into();
+    let checked = check(&serde_json::to_vec(&value).unwrap(), &TrustList::default()).unwrap();
+    assert!(!checked.valid);
+    assert!(
+        checked.problem.unwrap().contains("schema"),
+        "schema problem expected"
+    );
+}
+
+#[test]
 fn malformed_files_are_rejected() {
     assert!(check(b"not json", &TrustList::default()).is_err());
     let checked = check(b"{}", &TrustList::default()).unwrap();

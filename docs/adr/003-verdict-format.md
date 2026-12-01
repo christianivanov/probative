@@ -18,7 +18,7 @@ A verdict is evidence that other people rely on: a maintainer, the reporter, or 
 ### Amendment (2026-12-01)
 
 - Each run records `sanitizer_exit_code`, the secret exit code its sanitizer runtime was given ([threat model C22](../THREAT_MODEL.md#c22-sanitizer-reports-are-bound-to-a-secret-exit-code)), so a reader can see that every counted report came with the matching exit status. Added before any verdict was published, so `schema_version` stays `0.1`.
-- `probative check` also checks that the file has the shape of a `0.1` verdict (the required fields, the schema version and a known outcome) before verifying the signature; the full JSON Schema is checked in Probative's tests and by anyone with a JSON Schema validator. The operator's own key counts as trusted alongside `[trust] keys`.
+- `probative check` also validates the verdict against the JSON Schema compiled into Probative, after a quick check of its shape (the required fields, the schema version and a known outcome), and treats a verdict that does not match as invalid even if its signature verifies. The operator's own key counts as trusted alongside `[trust] keys`.
 - The private key is stored as the base64 of its 32-byte seed in `<config>/keys/ed25519.key` (mode 0600, directory 0700). Verdicts are stored in the data directory (`PROBATIVE_DATA`, or the platform's data directory) with an append-only index for deduplication.
 
 ## Alternatives considered

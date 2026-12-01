@@ -67,9 +67,9 @@ Each threat links to the [controls](#controls) that mitigate it. Threats with a 
 
 | ID | Threat | Vector | Assets | Mitigated by |
 | --- | --- | --- | --- | --- |
-| T1 | **Sandbox escape** | A PoC that exploits the kernel or the container runtime | A1, A2, A4 | [C1](#c1-no-network-in-the-run-zone), [C2](#c2-least-privilege-containers), [C3](#c3-read-only-run-filesystem), [C4](#c4-resource-limits-for-runs), [C17](#c17-hardened-deployment) |
+| T1 | **Sandbox escape** | A PoC that exploits the kernel or the container runtime | A1, A2, A4 | [C1](#c1-no-network-in-the-run-zone), [C2](#c2-least-privilege-containers), [C3](#c3-read-only-run-filesystem), [C4](#c4-resource-limits-for-runs), [C17](#c17-hardened-deployment), [C23](#c23-harness-pocs-compile-in-isolation) |
 | T2 | **Malicious build scripts** | A repository, commit or dependency controlled by the reporter | A1, A4 | [C6](#c6-repository-allowlist-and-pinned-commits), [C7](#c7-isolated-build-zone), [C8](#c8-recipes-are-trusted-configuration), [C21](#c21-commits-must-be-reachable-from-upstream-branches-or-tags); see [Q3](#q3-network-access-during-builds) |
-| T3 | **Exfiltration from the PoC** | The PoC opens network connections or writes data somewhere it can be collected | A4, A1 | [C1](#c1-no-network-in-the-run-zone), [C3](#c3-read-only-run-filesystem), [C5](#c5-clean-execution-environment), [C7](#c7-isolated-build-zone) |
+| T3 | **Exfiltration from the PoC** | The PoC opens network connections or writes data somewhere it can be collected | A4, A1 | [C1](#c1-no-network-in-the-run-zone), [C3](#c3-read-only-run-filesystem), [C5](#c5-clean-execution-environment), [C7](#c7-isolated-build-zone), [C23](#c23-harness-pocs-compile-in-isolation) |
 | T4 | **Prompt injection** | Instructions hidden in the report text | A3, A4 | [C15](#c15-llm-outside-the-verdict-path), [C11](#c11-deterministic-oracle-and-unforgeable-decisions) |
 | T5 | **Verdict forgery** | Editing a verdict JSON, or presenting it as signed by someone else | A3 | [C12](#c12-signed-canonical-verdicts), [C13](#c13-signing-key-protection) |
 | T6 | **Build cache poisoning** | A tampered build image reused for a later case | A3 | [C9](#c9-content-addressed-build-cache), [C8](#c8-recipes-are-trusted-configuration) |
@@ -262,6 +262,16 @@ A program can print text that looks exactly like a sanitizer report, for example
 - An imitation that guesses the code has a 1 in 46 chance per run; `reproduced` needs at least two matching runs out of three, so a blind guess succeeds about 0.14 % of the time, and only if the program's exit status is under the PoC's control at all.
 - **Limits.** Code that runs inside the process can read its own environment and learn the code. A `harness` PoC is such code, so it has weaker guarantees: the oracle also requires the innermost frame outside the sanitizer runtime to be in project code, and the verdict records the PoC type. A tampered build image is out of reach of this control; images are pinned by digest ([C8](#c8-recipes-are-trusted-configuration)). Network peers never matter, because only the target's output is read ([C19](#c19-network-pocs-share-only-loopback)).
 - **Enforced in:** `probative-sandbox` (drawing the code and setting the options) and `probative-oracle` (the exit-code rule). **Tested by:** unit tests of the range and of the environment; opt-in Docker tests in which five ARVO cases, the Exiv2 `cli` case and every synthetic fixture with a bug exit with their run's code after their report; and oracle tests in which a real report quoted by a program without bugs, a real report with another secret code, and an echoed report followed by a real one never reproduce.
+
+### C23: Harness PoCs compile in isolation
+
+A `harness` PoC is reporter-written C or C++ source, so compiling it is running untrusted input through the compiler, and the result runs inside the target process.
+
+- The harness is compiled in its own container, created from the project's build image after the build: no network (`network_mode = none`), every capability dropped, `no-new-privileges`, the default seccomp profile, the build limits, and no Docker socket or mounts. It never shares a container with the project build, which has network access.
+- Probative builds the compiler command itself: `clang` or `clang++`, the sanitizer flags, the recipe's `[harness]` flags and the harness file. A recipe may only give `-I<path>`, `-D<NAME>[=<value>]`, `-std=<standard>`, library paths, `-L<path>` and `-l<name>`: no plugins, linker options or arbitrary flags. Headers and libraries under `/src` are copied to `/out/harness` at the end of the trusted build, since build images keep only `/out`.
+- A compile error is reported as `inconclusive`, `build_failed` with the detail `harness_compile_failed`, never as a tool error.
+- The compiled harness runs in the normal run container ([C1](#c1-no-network-in-the-run-zone) to [C5](#c5-clean-execution-environment)) and, because it runs inside the target process, under the stricter oracle rule of [C22](#c22-sanitizer-reports-are-bound-to-a-secret-exit-code).
+- **Enforced in:** `probative-sandbox` (`compile_harness`) and `probative-build` (`[harness]` validation and the compile command). **Tested by:** unit tests of the allowed flags, the compile command and the copied paths, and an opt-in Docker test in which a C and a C++ harness against a synthetic library reproduce and a harness that does not compile is a build failure.
 
 ## Open questions
 

@@ -39,7 +39,9 @@ use futures_util::StreamExt;
 use probative_core::config::BuildLimits;
 use probative_core::{GitSha, PinnedImage, RepoUrl, Sha256};
 
-use crate::backend::{BuiltImage, ImageDigest, SandboxError, TailBuffer};
+use crate::backend::{
+    BuiltImage, HARNESS_SOURCE_DIR, HarnessPlan, ImageDigest, SandboxError, TailBuffer,
+};
 use crate::docker_backend::{
     DockerBackend, LABEL_KIND, MIB, NOFILE, PLATFORM, backend_error, to_i64,
 };
@@ -57,6 +59,7 @@ pub(crate) const BUILD_CAPABILITIES: [&str; 3] = ["CHOWN", "DAC_OVERRIDE", "FOWN
 const PROJECT_IMAGE_REPO: &str = "probative-project";
 const BUILD_IMAGE_REPO: &str = "probative-build";
 const TREE_IMAGE_REPO: &str = "probative-tree";
+const HARNESS_IMAGE_REPO: &str = "probative-harness";
 /// Label with the layout of a build image: how its labels and files are
 /// organized. A cached image with another layout is rebuilt, never reused.
 const LABEL_LAYOUT: &str = "dev.probative.layout";
@@ -658,6 +661,89 @@ impl DockerBackend {
         Ok(id)
     }
 
+    /// Compiles a harness PoC against a build image, without network or
+    /// capabilities, and caches the result by its inputs.
+    pub(crate) async fn compile_harness_image(
+        &self,
+        build: &BuiltImage,
+        harness: &HarnessPlan,
+        limits: &BuildLimits,
+    ) -> Result<BuiltImage, SandboxError> {
+        if harness.source_name.is_empty()
+            || harness.source_name.contains(['/', '\\', '\0'])
+            || harness.source_name.starts_with('.')
+        {
+            return Err(SandboxError::Invalid(
+                "the harness source name must be a plain file name".to_owned(),
+            ));
+        }
+        let key = Sha256::of(
+            format!(
+                "{}\n{}\n{}\n{}",
+                build.digest,
+                Sha256::of(&harness.source),
+                harness.source_name,
+                harness.argv.join("\u{1f}")
+            )
+            .as_bytes(),
+        );
+        let tag = &key.as_str()[..32];
+        let reference = format!("{HARNESS_IMAGE_REPO}:{tag}");
+        if let Some(image) = self.inspect_image(&reference).await? {
+            return Ok(BuiltImage {
+                digest: ImageDigest::new(image.id.unwrap_or_default())?,
+                repo_dir: build.repo_dir.clone(),
+            });
+        }
+        let image = self
+            .inspect_image(build.digest.as_str())
+            .await?
+            .ok_or_else(|| SandboxError::ImageNotFound(build.digest.to_string()))?;
+        let state = ImageState::from_inspect(image)?;
+        let mut host_config = build_host_config(limits)?;
+        host_config.network_mode = Some("none".to_owned());
+        host_config.cap_add = None;
+        let dir = HARNESS_SOURCE_DIR.trim_start_matches('/');
+        let files = files_archive(
+            &format!("/{dir}"),
+            &[(harness.source_name.clone(), &harness.source, 0o444)],
+        )?;
+        let deadline = Instant::now() + Duration::from_secs(limits.wall_minutes.saturating_mul(60));
+        let container_image = self
+            .run_step_with(
+                &state,
+                &harness.argv,
+                &[],
+                host_config,
+                Some(files),
+                deadline,
+                "compiling the harness",
+            )
+            .await?;
+        // Tag the committed image for the cache.
+        let tagged = self
+            .tag_image(&container_image, HARNESS_IMAGE_REPO, tag)
+            .await;
+        if let Err(e) = tagged {
+            tracing::debug!(error = %e, "could not tag the harness image");
+        }
+        Ok(BuiltImage {
+            digest: ImageDigest::new(container_image)?,
+            repo_dir: build.repo_dir.clone(),
+        })
+    }
+
+    async fn tag_image(&self, image: &str, repo: &str, tag: &str) -> Result<(), SandboxError> {
+        let options = bollard::query_parameters::TagImageOptionsBuilder::new()
+            .repo(repo)
+            .tag(tag)
+            .build();
+        self.docker
+            .tag_image(image, Some(options))
+            .await
+            .map_err(backend_error("tagging the harness image"))
+    }
+
     /// Fetches `dir` of `repo` at `commit` with a sparse, blobless checkout,
     /// and caches the result as an image.
     pub(crate) async fn fetch_tree_files(
@@ -881,17 +967,49 @@ impl DockerBackend {
         deadline: Instant,
         stage: &str,
     ) -> Result<String, SandboxError> {
+        self.run_step_with(
+            state,
+            argv,
+            env,
+            build_host_config(limits)?,
+            None,
+            deadline,
+            stage,
+        )
+        .await
+    }
+
+    /// Runs `argv` in a fresh container from `state` with `host_config`,
+    /// after copying `files` (a tar archive) into it, and commits the result.
+    #[allow(clippy::too_many_arguments)]
+    async fn run_step_with(
+        &self,
+        state: &ImageState,
+        argv: &[String],
+        env: &[(String, String)],
+        host_config: HostConfig,
+        files: Option<Vec<u8>>,
+        deadline: Instant,
+        stage: &str,
+    ) -> Result<String, SandboxError> {
         let (program, args) = argv
             .split_first()
             .ok_or_else(|| SandboxError::Invalid("an empty build command".to_owned()))?;
-        let mut body = state.body(build_host_config(limits)?, "build-step");
+        let isolated = host_config.network_mode.as_deref() == Some("none");
+        let mut body = state.body(host_config, "build-step");
         body.entrypoint = Some(vec![program.clone()]);
         body.cmd = Some(args.to_vec());
         body.env = Some(state.env_strings(env));
         body.attach_stdout = Some(true);
         body.attach_stderr = Some(true);
+        if isolated {
+            body.network_disabled = Some(true);
+        }
         let id = self.create(body).await?;
         let result = async {
+            if let Some(files) = files {
+                self.upload(&id, files).await?;
+            }
             let attach = AttachContainerOptionsBuilder::new()
                 .stream(true)
                 .stdout(true)

@@ -224,11 +224,10 @@ fn exec_for(
                 &poc.bytes,
             )?)
         }
-        PocSpec::Harness { .. } | PocSpec::Network { .. } => {
-            Err(VerifyError::Tool(anyhow::anyhow!(
-                "harness and network PoCs come in the Verdict phase; this version runs fuzz_input and cli PoCs"
-            )))
-        }
+        PocSpec::Harness { .. } => Ok(probative_build::manual::harness_exec()?),
+        PocSpec::Network { .. } => Err(VerifyError::Tool(anyhow::anyhow!(
+            "network PoCs are not supported yet; this version runs fuzz_input, cli and harness PoCs"
+        ))),
     }
 }
 
@@ -311,6 +310,52 @@ async fn side(
             )));
         }
         Err(e) => return Err(e.into()),
+    };
+    // A harness PoC is compiled against the build, in its own container
+    // without network. A compile error is the PoC's, not the project's.
+    let built = match &loaded.manifest.poc {
+        PocSpec::Harness { lang, .. } => {
+            let recipe = prepared.manual.as_ref().ok_or_else(|| {
+                VerifyError::Policy(
+                    "harness PoCs need a manual recipe with a [harness] section".to_owned(),
+                )
+            })?;
+            let plan = probative_build::manual::harness_plan(
+                recipe,
+                *lang,
+                loaded.manifest.build.sanitizer,
+                &loaded.poc,
+            )
+            .map_err(build_error)?;
+            progress("compiling the harness PoC without network");
+            match backend
+                .compile_harness(&built, &plan, &config.limits.build)
+                .await
+            {
+                Ok(image) => image,
+                Err(SandboxError::BuildFailed { log_tail, .. }) => {
+                    tracing::debug!(
+                        log = %String::from_utf8_lossy(&log_tail),
+                        "the harness did not compile"
+                    );
+                    let decision = decide(
+                        Runs::BuildFailed {
+                            detail: Some("harness_compile_failed"),
+                        },
+                        claim,
+                        options,
+                    );
+                    return Ok(SideResult {
+                        decision,
+                        build_image_digest: None,
+                        base_image_digest,
+                        run_image_digest: None,
+                    });
+                }
+                Err(e) => return Err(e.into()),
+            }
+        }
+        _ => built,
     };
     let image = backend.make_run_image(&built, &loaded.poc).await?;
     let exec = exec_for(loaded, prepared.manual.as_ref(), &image, config)?;

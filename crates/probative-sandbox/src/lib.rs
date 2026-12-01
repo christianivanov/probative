@@ -17,8 +17,8 @@ mod docker_build;
 pub mod plan;
 
 pub use backend::{
-    BuildPlan, BuiltImage, ExecSpec, ImageDigest, POC_DIR, RunImage, SANITIZER_EXIT_CODES,
-    SandboxBackend, SandboxError, sanitizer_exit_code,
+    BuildPlan, BuiltImage, ExecSpec, HARNESS_BINARY, HARNESS_SOURCE_DIR, HarnessPlan, ImageDigest,
+    POC_DIR, RunImage, SANITIZER_EXIT_CODES, SandboxBackend, SandboxError, sanitizer_exit_code,
 };
 pub use docker_backend::DockerBackend;
 

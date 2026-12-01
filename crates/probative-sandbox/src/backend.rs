@@ -143,6 +143,36 @@ pub enum BuildPlan {
     Steps(Box<StepsPlan>),
 }
 
+/// Directory of a harness PoC's source in the container that compiles it.
+pub const HARNESS_SOURCE_DIR: &str = "/probative-harness";
+/// The compiled harness in its image.
+pub const HARNESS_BINARY: &str = "/out/probative-harness";
+
+/// How to compile a `harness` PoC: reporter-written code, so it is compiled
+/// in its own container from the build image, without network and without
+/// capabilities, never in the project's build (section 8.5).
+#[derive(Clone, PartialEq, Eq)]
+pub struct HarnessPlan {
+    /// The source file name, without directories (`poc.c`).
+    pub source_name: String,
+    /// The source.
+    pub source: Vec<u8>,
+    /// The compiler command in exec form, which reads the source from
+    /// [`HARNESS_SOURCE_DIR`] and writes [`HARNESS_BINARY`].
+    pub argv: Vec<String>,
+}
+
+impl std::fmt::Debug for HarnessPlan {
+    /// Shows the size of the source, never its contents (the PoC).
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HarnessPlan")
+            .field("source_name", &self.source_name)
+            .field("source_len", &self.source.len())
+            .field("argv", &self.argv)
+            .finish()
+    }
+}
+
 /// A build image: the instrumented project, before the PoC is added.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BuiltImage {
@@ -286,6 +316,17 @@ pub trait SandboxBackend: Send + Sync {
     async fn ensure_build_image(
         &self,
         plan: &BuildPlan,
+        limits: &BuildLimits,
+    ) -> Result<BuiltImage, SandboxError>;
+
+    /// Compiles a harness PoC against `build` in an isolated container (no
+    /// network, no capabilities, the build limits) and returns the build
+    /// image plus [`HARNESS_BINARY`]. A compile error is
+    /// [`SandboxError::BuildFailed`].
+    async fn compile_harness(
+        &self,
+        build: &BuiltImage,
+        harness: &HarnessPlan,
         limits: &BuildLimits,
     ) -> Result<BuiltImage, SandboxError>;
 
@@ -468,6 +509,15 @@ mod tests {
                     repo_dir: Some("/src/example".to_owned()),
                 }),
             }
+        }
+
+        async fn compile_harness(
+            &self,
+            build: &BuiltImage,
+            _harness: &HarnessPlan,
+            _limits: &BuildLimits,
+        ) -> Result<BuiltImage, SandboxError> {
+            Ok(build.clone())
         }
 
         async fn make_run_image(

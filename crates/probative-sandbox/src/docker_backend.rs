@@ -29,8 +29,8 @@ use tokio::io::AsyncWriteExt;
 
 use crate::RunRecord;
 use crate::backend::{
-    BuildPlan, BuiltImage, ExecSpec, ImageDigest, POC_DIR, RunImage, SandboxBackend, SandboxError,
-    TailBuffer, sanitizer_exit_code,
+    BuildPlan, BuiltImage, ExecSpec, HarnessPlan, ImageDigest, POC_DIR, RunImage, SandboxBackend,
+    SandboxError, TailBuffer, sanitizer_exit_code,
 };
 use crate::docker::DockerHost;
 use crate::plan::TreeFile;
@@ -486,6 +486,15 @@ impl SandboxBackend for DockerBackend {
         limits: &BuildLimits,
     ) -> Result<Vec<TreeFile>, SandboxError> {
         self.fetch_tree_files(tool, repo, commit, dir, limits).await
+    }
+
+    async fn compile_harness(
+        &self,
+        build: &BuiltImage,
+        harness: &HarnessPlan,
+        limits: &BuildLimits,
+    ) -> Result<BuiltImage, SandboxError> {
+        self.compile_harness_image(build, harness, limits).await
     }
 
     async fn make_run_image(

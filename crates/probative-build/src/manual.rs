@@ -98,7 +98,25 @@ pub struct ManualRecipe {
     pub steps: Vec<String>,
     /// Binaries a PoC may run, by name, and where the build leaves them.
     pub binaries: BTreeMap<String, String>,
+    /// How `harness` PoCs compile against the project, if the recipe allows
+    /// them.
+    pub harness: Option<HarnessFlags>,
 }
+
+/// The `[harness]` section of a recipe: compiler and linker flags for
+/// harness PoCs. Paths under `/src` are copied into the build image under
+/// [`HARNESS_DIR`] after the build, because build images keep only `/out`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct HarnessFlags {
+    /// `-I<path>`, `-D<NAME>[=<value>]` and `-std=<standard>` flags.
+    pub cflags: Vec<String>,
+    /// Library files (absolute paths), `-L<path>` and `-l<name>` flags.
+    pub libs: Vec<String>,
+}
+
+/// Where a recipe's harness headers and libraries are kept in the build
+/// image: `/src/x` becomes `/out/harness/src/x`.
+pub const HARNESS_DIR: &str = "/out/harness";
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -112,15 +130,13 @@ struct RawRecipe {
     env: BTreeMap<String, String>,
     steps: Vec<String>,
     binaries: BTreeMap<String, String>,
-    /// Harness PoCs (Phase 2): read so that recipes can already declare it.
+    /// Harness PoCs.
     #[serde(default)]
-    #[allow(dead_code)]
     harness: Option<RawHarness>,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-#[allow(dead_code)]
 struct RawHarness {
     #[serde(default)]
     cflags: Vec<String>,
@@ -175,6 +191,104 @@ fn is_safe_path(path: &str) -> bool {
             .split('/')
             .skip(1)
             .all(|part| !part.is_empty() && part != "." && part != "..")
+}
+
+/// `-I<path>`, `-D<NAME>[=<value>]` or `-std=<standard>`.
+fn is_harness_cflag(flag: &str) -> bool {
+    let simple = |v: &str| {
+        !v.is_empty()
+            && v.len() <= 128
+            && v.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_.+-".contains(&b))
+    };
+    if let Some(path) = flag.strip_prefix("-I") {
+        return is_safe_path(path);
+    }
+    if let Some(define) = flag.strip_prefix("-D") {
+        let (name, value) = define.split_once('=').unwrap_or((define, "x"));
+        return simple(name)
+            && !name.starts_with(|c: char| c.is_ascii_digit())
+            && (value.is_empty() || simple(value));
+    }
+    flag.strip_prefix("-std=").is_some_and(simple)
+}
+
+/// An absolute library path, `-L<path>` or `-l<name>`.
+fn is_harness_lib(flag: &str) -> bool {
+    if let Some(path) = flag.strip_prefix("-L") {
+        return is_safe_path(path);
+    }
+    if let Some(name) = flag.strip_prefix("-l") {
+        return !name.is_empty()
+            && name.len() <= 128
+            && name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_.+-".contains(&b));
+    }
+    is_safe_path(flag)
+}
+
+/// The path a harness flag refers to, if any.
+fn harness_path(flag: &str) -> Option<&str> {
+    let path = flag
+        .strip_prefix("-I")
+        .or_else(|| flag.strip_prefix("-L"))
+        .unwrap_or(flag);
+    path.starts_with('/').then_some(path)
+}
+
+/// A flag with its path under `/src` moved to [`HARNESS_DIR`].
+fn harness_flag_in_image(flag: &str) -> String {
+    match harness_path(flag) {
+        Some(path) if path.starts_with(&format!("{SOURCE_ROOT}/")) => {
+            flag.replacen(path, &format!("{HARNESS_DIR}{path}"), 1)
+        }
+        _ => flag.to_owned(),
+    }
+}
+
+/// The compile command of a harness PoC: the language's compiler, the
+/// sanitizer flags, the recipe's flags, the harness and the libraries.
+pub fn harness_plan(
+    recipe: &ManualRecipe,
+    lang: probative_core::Lang,
+    sanitizer: Sanitizer,
+    poc: &probative_core::PocBundle,
+) -> Result<probative_sandbox::HarnessPlan, BuildError> {
+    let flags = recipe.harness.as_ref().ok_or_else(|| {
+        BuildError::RecipePolicy(format!(
+            "the recipe {} has no [harness] section, so it does not accept harness PoCs",
+            recipe.name
+        ))
+    })?;
+    let compiler = match lang {
+        probative_core::Lang::C => "clang",
+        probative_core::Lang::Cpp => "clang++",
+    };
+    let mut argv = vec![compiler.to_owned()];
+    argv.extend(sanitizer_flags(sanitizer).split(' ').map(str::to_owned));
+    argv.extend(flags.cflags.iter().map(|f| harness_flag_in_image(f)));
+    argv.push("-o".to_owned());
+    argv.push(probative_sandbox::HARNESS_BINARY.to_owned());
+    argv.push(format!(
+        "{}/{}",
+        probative_sandbox::HARNESS_SOURCE_DIR,
+        poc.file_name
+    ));
+    argv.extend(flags.libs.iter().map(|f| harness_flag_in_image(f)));
+    Ok(probative_sandbox::HarnessPlan {
+        source_name: poc.file_name.clone(),
+        source: poc.bytes.clone(),
+        argv,
+    })
+}
+
+/// The execution of a compiled harness: no arguments, with the symbolizer.
+pub fn harness_exec() -> Result<probative_sandbox::ExecSpec, BuildError> {
+    Ok(probative_sandbox::ExecSpec::new(
+        vec![probative_sandbox::HARNESS_BINARY.to_owned()],
+        Some(SYMBOLIZER.to_owned()),
+    )?)
 }
 
 /// Parses and validates a recipe file.
@@ -248,6 +362,34 @@ pub fn parse_recipe(
             ));
         }
     }
+    let harness = match raw.harness {
+        None => None,
+        Some(h) => {
+            if let Some(bad) = h.cflags.iter().find(|f| !is_harness_cflag(f)) {
+                return Err(invalid(
+                    name,
+                    format!(
+                        "harness cflag {bad:?}: only -I<path>, -D<NAME>[=<value>] and -std=<standard> are allowed"
+                    ),
+                ));
+            }
+            if let Some(bad) = h.libs.iter().find(|f| !is_harness_lib(f)) {
+                return Err(invalid(
+                    name,
+                    format!(
+                        "harness lib {bad:?}: only absolute library paths, -L<path> and -l<name> are allowed"
+                    ),
+                ));
+            }
+            if h.cflags.len() + h.libs.len() > 64 {
+                return Err(invalid(name, "the harness has more than 64 flags"));
+            }
+            Some(HarnessFlags {
+                cflags: h.cflags,
+                libs: h.libs,
+            })
+        }
+    };
     Ok(ManualRecipe {
         name: raw.name,
         source,
@@ -259,6 +401,7 @@ pub fn parse_recipe(
         env: raw.env,
         steps: raw.steps,
         binaries: raw.binaries,
+        harness,
     })
 }
 
@@ -486,6 +629,25 @@ pub fn plan(build: &ManualBuild<'_>) -> Result<BuildPlan, BuildError> {
         script.push_str(&format!("cp -L {} {BIN_DIR}/{binary}\n", quote(path)));
     }
     script.push_str(&format!("cp -L {SYSTEM_SYMBOLIZER} {SYMBOLIZER}\n"));
+    // Headers and libraries for harness PoCs: build images keep only /out.
+    if let Some(harness) = &recipe.harness {
+        for path in harness
+            .cflags
+            .iter()
+            .chain(&harness.libs)
+            .filter_map(|f| harness_path(f))
+            .filter(|p| p.starts_with(&format!("{SOURCE_ROOT}/")))
+        {
+            let target = format!("{HARNESS_DIR}{path}");
+            let parent = target.rsplit_once('/').map_or(HARNESS_DIR, |(dir, _)| dir);
+            script.push_str(&format!(
+                "mkdir -p {} && cp -RL {} {}\n",
+                quote(parent),
+                quote(path),
+                quote(&target)
+            ));
+        }
+    }
 
     let flags = sanitizer_flags(build.sanitizer);
     let compile_env: Vec<(String, String)> = ["CFLAGS", "CXXFLAGS", "LDFLAGS"]
@@ -583,6 +745,98 @@ example = "/src/example/build/example"
 
     fn recipe(text: &str) -> Result<ManualRecipe, BuildError> {
         parse_recipe(text.as_bytes(), "example-cli", RecipeSource::Builtin, None)
+    }
+
+    const HARNESS: &str = "\n[harness]\ncflags = [\"-I/src/example/include\", \"-DEXAMPLE_FUZZ=1\", \"-std=c11\"]\nlibs = [\"/src/example/build/libexample.a\", \"-L/usr/lib/x86_64-linux-gnu\", \"-lz\"]\n";
+
+    #[test]
+    fn harness_flags_are_restricted() {
+        let r = recipe(&format!("{RECIPE}{HARNESS}")).unwrap();
+        let h = r.harness.unwrap();
+        assert_eq!(h.cflags.len(), 3);
+        assert_eq!(h.libs.len(), 3);
+        assert!(recipe(RECIPE).unwrap().harness.is_none());
+        for bad_cflag in [
+            "-fplugin=/x.so",
+            "-I../x",
+            "-Iinclude",
+            "-D1X",
+            "-DX=$(id)",
+            "-include/x.h",
+            "-B/x",
+        ] {
+            let text = format!("{RECIPE}\n[harness]\ncflags = [{bad_cflag:?}]\n");
+            assert!(recipe(&text).is_err(), "{bad_cflag}");
+        }
+        for bad_lib in ["-Wl,-rpath,/x", "libx.a", "-l", "-l$(x)", "/x/../y.a", "-L"] {
+            let text = format!("{RECIPE}\n[harness]\nlibs = [{bad_lib:?}]\n");
+            assert!(recipe(&text).is_err(), "{bad_lib}");
+        }
+    }
+
+    #[test]
+    fn harness_plans_compile_against_the_copied_headers_and_libraries() {
+        let r = recipe(&format!("{RECIPE}{HARNESS}")).unwrap();
+        let poc = probative_core::PocBundle {
+            file_name: "poc.cpp".into(),
+            bytes: b"int main() {}".to_vec(),
+            sha256: Sha256::of(b"int main() {}"),
+        };
+        let plan = harness_plan(&r, probative_core::Lang::Cpp, Sanitizer::Address, &poc).unwrap();
+        assert_eq!(
+            plan.argv,
+            [
+                "clang++",
+                "-fsanitize=address",
+                "-fno-omit-frame-pointer",
+                "-g",
+                "-O1",
+                "-I/out/harness/src/example/include",
+                "-DEXAMPLE_FUZZ=1",
+                "-std=c11",
+                "-o",
+                "/out/probative-harness",
+                "/probative-harness/poc.cpp",
+                "/out/harness/src/example/build/libexample.a",
+                "-L/usr/lib/x86_64-linux-gnu",
+                "-lz",
+            ]
+        );
+        assert_eq!(plan.source, poc.bytes);
+        assert!(!format!("{plan:?}").contains("int main"));
+        let c = harness_plan(&r, probative_core::Lang::C, Sanitizer::Undefined, &poc).unwrap();
+        assert_eq!(c.argv[0], "clang");
+        assert!(
+            c.argv
+                .contains(&"-fno-sanitize-recover=undefined".to_owned())
+        );
+        let without = recipe(RECIPE).unwrap();
+        assert!(matches!(
+            harness_plan(&without, probative_core::Lang::C, Sanitizer::Address, &poc),
+            Err(BuildError::RecipePolicy(_))
+        ));
+        assert_eq!(harness_exec().unwrap().argv(), ["/out/probative-harness"]);
+    }
+
+    #[test]
+    fn the_build_keeps_harness_paths_under_src() {
+        let r = recipe(&format!("{RECIPE}{HARNESS}")).unwrap();
+        let repo = RepoUrl::new("https://github.com/example/example").unwrap();
+        let commit = GitSha::new("0123456789abcdef0123456789abcdef01234567").unwrap();
+        let BuildPlan::Steps(plan) = plan(&ManualBuild {
+            recipe: &r,
+            repo_url: &repo,
+            commit: &commit,
+            sanitizer: Sanitizer::Address,
+            operator_allowed: false,
+        })
+        .unwrap() else {
+            panic!("a manual recipe builds from source");
+        };
+        let script = &plan.compile.argv[2];
+        assert!(script.contains("mkdir -p '/out/harness/src/example' && cp -RL '/src/example/include' '/out/harness/src/example/include'"), "{script}");
+        assert!(script.contains("cp -RL '/src/example/build/libexample.a' '/out/harness/src/example/build/libexample.a'"), "{script}");
+        assert!(!script.contains("/out/harness/usr"), "{script}");
     }
 
     #[test]

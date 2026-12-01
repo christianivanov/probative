@@ -6,7 +6,7 @@
 //! or `<file>:<line>:<column>: runtime error: …` (an undefined-behavior
 //! check). Only the first stack after the header counts: the `freed by` and
 //! `previously allocated by` stacks that follow it are ignored. Frames come
-//! out as printed; [`crate::frames`] classifies and normalizes them.
+//! out as printed; [`crate::frames`](mod@crate::frames) classifies and normalizes them.
 //!
 //! The sanitizer runtime exits right after its report, so a genuine run has
 //! exactly one header. [`count_reports`] lets the oracle distrust a run with

@@ -8,7 +8,7 @@
 //! The `Decision` type itself, with private fields and no `Deserialize`, is
 //! added together with the decision table.
 //!
-//! - [`frames`]: frame normalization, classification and dedup signatures.
+//! - [`frames`](mod@frames): frame normalization, classification and dedup signatures.
 //! - [`parse`]: the parser of AddressSanitizer and UndefinedBehaviorSanitizer
 //!   reports and libFuzzer events.
 

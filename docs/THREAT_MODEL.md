@@ -224,15 +224,15 @@ Each control names where it will be enforced and how it will be tested.
 
 ### C19: Network PoCs share only loopback
 
-Design for PoCs of type `network` (approved; implemented in the Verdict phase):
+PoCs of type `network` run next to the project's binary instead of inside it:
 
-- The target container (the project's binary) is created with no network, which gives it its own network namespace with only a loopback interface and no external routes. The PoC runs in a second container that joins that namespace, so the two share `127.0.0.1` and nothing else.
+- Two run containers share one network namespace and nothing else. The one that starts first owns it and is created with no network, so the namespace has only a loopback interface and no route out; the other joins it (`network_mode = container:<owner>`). A server PoC starts first, and the target joins once the PoC prints `PROBATIVE-READY` (within 30 seconds, or the run counts as timed out); with a client PoC the target starts first and the PoC joins it. The two share `127.0.0.1` and nothing else.
 - Both containers have every setting of [C2](#c2-least-privilege-containers) to [C5](#c5-clean-execution-environment), and separate process and filesystem namespaces: the PoC cannot see, signal or modify the target process.
-- A C or C++ PoC is compiled like a harness, in a build container without network and separate from the project build, because it is untrusted code. Harness PoCs are compiled the same way.
-- A Python PoC runs on a CPython 3 image pinned by digest in the configuration, with only the standard library. Nothing is installed, since the run has no network. The script is added through a derived image ([ADR-007](adr/007-poc-injection-derived-image.md)) and run with `python3 -I`, and the peer container keeps every setting above. An interpreter gives the PoC no capability that a compiled PoC lacks. Harness PoCs cannot be Python.
-- Probative sets the loopback port, and a server PoC signals that it is ready by printing `PROBATIVE-READY`.
-- Only the target container's output is analyzed. The PoC's output is counted and discarded, so it cannot fake a sanitizer report.
-- **Enforced in:** `probative-sandbox`. **Tested by:** containment tests in which a network PoC tries to reach `1.1.1.1:443` and resolve a name, tries to see or signal the target process, and prints a fake sanitizer report. All three must fail or be ignored, each with a C peer and with a Python peer.
+- A C or C++ PoC is compiled like a harness ([C23](#c23-harness-pocs-compile-in-isolation)), in a container without network and separate from the project build, because it is untrusted code; it gets no sanitizer and no project flags.
+- A Python PoC runs on a CPython 3 image pinned by digest (the configuration's `[network] python_image`, by default `python:3.13-slim` pinned in Probative), with only the standard library. Nothing is installed, since the run has no network. The script is added through a derived image ([ADR-007](adr/007-poc-injection-derived-image.md)) and run with `python3 -I`, and the peer container keeps every setting above. An interpreter gives the PoC no capability that a compiled PoC lacks. Harness PoCs cannot be Python.
+- Probative chooses a random loopback port for each case, puts it in `{port}` of the target's arguments and in `PROBATIVE_PORT` of the PoC; `PROBATIVE_*` variables are the only ones Probative adds to a run.
+- Only the target container's output is analyzed. The PoC's output is never read, except for a server's readiness line, so it cannot fake a sanitizer report.
+- **Enforced in:** `probative-sandbox` (`run_pair`) and `probative-cli`. **Tested by:** containment tests in which a client PoC in Python and one in C, and a server PoC in Python, try to reach `1.1.1.1:443` and resolve a name, list the processes they can see, `kill(-1, SIGKILL)` and print fake sanitizer reports: the network fails, each sees only its own process, the target finishes normally and no fake report reaches the analyzed output; a server that never prints its readiness line gives a timed-out run. An opt-in Docker test reproduces a synthetic client bug with a server PoC in C and one in Python.
 
 ### C20: Signed releases
 

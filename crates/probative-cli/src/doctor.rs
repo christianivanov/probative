@@ -636,9 +636,17 @@ mod tests {
     #[test]
     fn base_images_are_the_oss_fuzz_ones_and_the_python_image() {
         let mut config = Config::defaults(Path::new("."));
+        // The default Python image first, then the OSS-Fuzz builders.
         let images = base_images(&config);
-        assert_eq!(images.len(), 3);
-        assert!(images.iter().all(|(image, on_demand)| *on_demand
+        assert_eq!(images.len(), 4);
+        assert_eq!(
+            images[0],
+            (
+                probative_core::config::DEFAULT_PYTHON_IMAGE.to_owned(),
+                false
+            )
+        );
+        assert!(images[1..].iter().all(|(image, on_demand)| *on_demand
             && image.starts_with("gcr.io/oss-fuzz-base/base-builder@sha256:")));
         let image = format!("python:3.13-slim@sha256:{}", "c".repeat(64));
         config.network.python_image =

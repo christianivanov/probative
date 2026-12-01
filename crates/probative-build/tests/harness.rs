@@ -4,7 +4,10 @@
 //! C harness and a C++ harness are compiled against it without network, run
 //! three times each in the sandbox and decided by the oracle with the rules
 //! for in-process PoCs. Both must reproduce. A harness that does not compile
-//! is a build failure.
+//! is a build failure. The same build also runs the network PoCs of T2.11: a
+//! server in C (compiled without network) and one in Python (on the pinned
+//! CPython image) send a record to the library's `synth-fetch` client over
+//! loopback, and both reproduce its bug.
 //!
 //! It needs Docker, the pinned OSS-Fuzz base-builder image, network for apt,
 //! and an explicit opt-in:
@@ -53,10 +56,12 @@ steps = [
     'clang $CFLAGS -Iinclude -c synth.c -o synth.o && ar rcs libsynth.a synth.o',
     'clang++ $CXXFLAGS -Iinclude -c synthpp.cpp -o synthpp.o && ar rcs libsynthpp.a synthpp.o',
     'clang $CFLAGS -Iinclude cli.c libsynth.a -o synth-cli',
+    'clang $CFLAGS -Iinclude fetch.c libsynth.a -o synth-fetch',
 ]
 
 [binaries]
 synth-cli = "/src/synthetic/synth-cli"
+synth-fetch = "/src/synthetic/synth-fetch"
 
 [harness]
 cflags = ["-I/src/synthetic/include"]
@@ -81,7 +86,7 @@ fn file(name: &str, path: &Path) -> FileEntry {
 
 /// The commit `SETUP` creates. Its author, dates and files are fixed, so the
 /// hash only changes if a file in `fixtures/synthetic/harness/lib` does.
-const COMMIT: &str = "904e80afd1edc3b332e26356a698d8ffcc402ce3";
+const COMMIT: &str = "4277869d3a859408e971a666273a1f302fd9fcdb";
 
 fn commit() -> GitSha {
     GitSha::new(COMMIT).unwrap()
@@ -148,7 +153,7 @@ async fn c_and_cpp_harnesses_reproduce_against_a_manual_recipe() {
         clone,
         ImageStep::Copy {
             dest: "/srv/synthetic-src/".into(),
-            files: ["synth.c", "synthpp.cpp", "cli.c"]
+            files: ["synth.c", "synthpp.cpp", "cli.c", "fetch.c"]
                 .iter()
                 .map(|n| file(n, &lib.join(n)))
                 .collect(),
@@ -246,6 +251,89 @@ async fn c_and_cpp_harnesses_reproduce_against_a_manual_recipe() {
             .find(|f| f.class != probative_oracle::FrameClass::Runtime)
             .unwrap();
         assert_eq!(top.function, function, "{name}");
+    }
+
+    // Network PoCs: servers that the target's client connects to.
+    let python = backend
+        .ensure_build_image(
+            &BuildPlan::Prebuilt {
+                image: probative_core::PinnedImage::new(
+                    probative_core::config::DEFAULT_PYTHON_IMAGE,
+                )
+                .unwrap(),
+            },
+            &limits,
+        )
+        .await
+        .unwrap();
+    let network = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/synthetic/network");
+    for (name, lang) in [
+        ("server.c", probative_core::PeerLang::C),
+        ("server.py", probative_core::PeerLang::Python),
+    ] {
+        let bytes = std::fs::read(network.join(name)).unwrap();
+        let poc = PocBundle {
+            file_name: name.to_owned(),
+            sha256: Sha256::of(&bytes),
+            bytes,
+        };
+        let port = probative_build::cli::network_port().unwrap();
+        let (peer_image, argv) =
+            match probative_build::cli::network_peer_compile(lang, name, &poc.bytes) {
+                Some(plan) => (
+                    backend
+                        .compile_harness(&built, &plan, &limits)
+                        .await
+                        .unwrap(),
+                    vec![probative_sandbox::HARNESS_BINARY.to_owned()],
+                ),
+                None => (
+                    python.clone(),
+                    vec!["python3".into(), "-I".into(), format!("/poc/{name}")],
+                ),
+            };
+        let peer = probative_sandbox::PeerSpec {
+            image: backend.make_run_image(&peer_image, &poc).await.unwrap(),
+            exec: probative_sandbox::ExecSpec::new(argv, None)
+                .unwrap()
+                .with_env(probative_sandbox::PORT_VARIABLE, &port.to_string())
+                .unwrap(),
+            server: true,
+        };
+        let target = backend.make_run_image(&built, &poc).await.unwrap();
+        let exec = probative_build::cli::network_target_exec(
+            recipe,
+            "synth-fetch",
+            &["{port}".to_owned()],
+            port,
+        )
+        .unwrap();
+        let mut runs = Vec::new();
+        for _ in 0..3 {
+            let record = backend
+                .run_pair(&target, &exec, &peer, &RunLimits::default())
+                .await
+                .unwrap();
+            runs.push(SanitizerOracle.analyze(&record, &build_info));
+        }
+        let decision = decide(
+            Runs::Completed(&runs),
+            &ClaimedBug::default(),
+            DecideOptions::default(),
+        );
+        let finding = decision.finding().unwrap();
+        println!(
+            "{name}: {:?} {:?} {:?}",
+            decision.outcome(),
+            finding.kind,
+            finding.access
+        );
+        assert_eq!(decision.outcome(), Outcome::Reproduced, "{name}");
+        assert_eq!(
+            (&finding.kind, finding.access),
+            (&BugKind::HeapBufferOverflow, Some(Access::Write)),
+            "{name}"
+        );
     }
 
     // A harness that does not compile is a build failure, not a tool error.

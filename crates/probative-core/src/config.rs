@@ -167,12 +167,26 @@ pub struct BuildLimits {
     pub pids: u64,
 }
 
+/// The default image of Python peers: CPython 3.13.18 (`python:3.13-slim`),
+/// pinned by digest on 2026-12-01.
+pub const DEFAULT_PYTHON_IMAGE: &str =
+    "python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7";
+
 /// Network PoC settings (`[network]`).
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NetworkConfig {
-    /// The image Python peers run on: CPython 3 with only the standard library.
-    /// Network PoCs in Python are refused until it is set.
+    /// The image Python peers run on: CPython 3 with only the standard
+    /// library, pinned by digest. [`DEFAULT_PYTHON_IMAGE`] unless the
+    /// operator sets another.
     pub python_image: Option<PinnedImage>,
+}
+
+impl Default for NetworkConfig {
+    fn default() -> Self {
+        Self {
+            python_image: PinnedImage::new(DEFAULT_PYTHON_IMAGE).ok(),
+        }
+    }
 }
 
 /// LLM settings for `extract` (`[llm]`, Phase 3).
@@ -344,7 +358,7 @@ impl Config {
             },
             limits,
             network: NetworkConfig {
-                python_image: raw.network.python_image,
+                python_image: raw.network.python_image.or(defaults.network.python_image),
             },
             recipes_dir,
             dependency_dirs,
@@ -653,7 +667,14 @@ mod tests {
         assert_eq!(config.recipes_dir, dir().join("recipes"));
         assert_eq!(config.oss_fuzz.repo.as_str(), DEFAULT_OSS_FUZZ_REPO);
         assert_eq!(config.oss_fuzz.commit.as_str(), DEFAULT_OSS_FUZZ_COMMIT);
-        assert_eq!(config.network.python_image, None);
+        assert_eq!(
+            config
+                .network
+                .python_image
+                .as_ref()
+                .map(PinnedImage::as_str),
+            Some(DEFAULT_PYTHON_IMAGE)
+        );
     }
 
     #[test]

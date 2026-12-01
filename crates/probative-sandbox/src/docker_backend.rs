@@ -29,8 +29,8 @@ use tokio::io::AsyncWriteExt;
 
 use crate::RunRecord;
 use crate::backend::{
-    BuildPlan, BuiltImage, ExecSpec, HarnessPlan, ImageDigest, POC_DIR, RunImage, SandboxBackend,
-    SandboxError, TailBuffer, sanitizer_exit_code,
+    BuildPlan, BuiltImage, ExecSpec, HarnessPlan, ImageDigest, PEER_READY, POC_DIR, PeerSpec,
+    RunImage, SandboxBackend, SandboxError, TailBuffer, sanitizer_exit_code,
 };
 use crate::docker::DockerHost;
 use crate::plan::TreeFile;
@@ -189,6 +189,25 @@ fn run_container_body(
     })
 }
 
+/// Makes a run container share another one's network namespace instead of
+/// having its own: the namespace has only a loopback interface, because its
+/// owner was created with `network_mode = none`.
+fn join_namespace(body: &mut ContainerCreateBody, owner: &str) {
+    body.network_disabled = None;
+    if let Some(host) = body.host_config.as_mut() {
+        host.network_mode = Some(format!("container:{owner}"));
+    }
+}
+
+/// How long a server PoC may take to print its readiness line, at most.
+const PEER_READY_TIMEOUT: Duration = Duration::from_secs(30);
+/// Checks for a running target before a client PoC starts.
+const PEER_START_ATTEMPTS: u32 = 100;
+/// Interval between those checks.
+const PEER_START_INTERVAL: Duration = Duration::from_millis(100);
+/// Largest readiness output read from a server PoC.
+const PEER_READY_MAX_BYTES: usize = 64 * 1024;
+
 impl DockerBackend {
     /// A backend on an existing connection.
     pub fn new(host: &DockerHost) -> Self {
@@ -263,6 +282,72 @@ impl DockerBackend {
             digest: ImageDigest::new(inspected.id.unwrap_or_default())?,
             repo_dir,
         })
+    }
+
+    async fn create_run_container(
+        &self,
+        body: ContainerCreateBody,
+        image: &RunImage,
+    ) -> Result<String, SandboxError> {
+        let options = CreateContainerOptionsBuilder::new()
+            .platform(PLATFORM)
+            .build();
+        Ok(self
+            .docker
+            .create_container(Some(options), body)
+            .await
+            .map_err(|e| match e {
+                BollardError::DockerResponseServerError {
+                    status_code: 404, ..
+                } => SandboxError::ImageNotFound(image.digest.to_string()),
+                e => backend_error("creating a run container")(e),
+            })?
+            .id)
+    }
+
+    /// Starts a server PoC and reads its standard output until the line
+    /// [`PEER_READY`], the end of its output, or the readiness timeout.
+    async fn start_and_wait_ready(
+        &self,
+        id: &str,
+        limits: &RunLimits,
+    ) -> Result<bool, SandboxError> {
+        let attach = AttachContainerOptionsBuilder::new()
+            .stream(true)
+            .stdout(true)
+            .stderr(false)
+            .stdin(false)
+            .logs(false)
+            .build();
+        let mut output = self
+            .docker
+            .attach_container(id, Some(attach))
+            .await
+            .map_err(backend_error("attaching to the network PoC"))?
+            .output;
+        self.docker
+            .start_container(id, None)
+            .await
+            .map_err(backend_error("starting the network PoC"))?;
+        let timeout = PEER_READY_TIMEOUT.min(Duration::from_secs(limits.wall_seconds));
+        let search = async {
+            let mut seen: Vec<u8> = Vec::new();
+            while let Some(Ok(chunk)) = output.next().await {
+                seen.extend_from_slice(&chunk.into_bytes());
+                if seen
+                    .split(|&b| b == b'\n')
+                    .any(|line| line.strip_suffix(b"\r").unwrap_or(line) == PEER_READY.as_bytes())
+                {
+                    return true;
+                }
+                if seen.len() > PEER_READY_MAX_BYTES {
+                    let keep = seen.len() - PEER_READY.len() - 2;
+                    seen.drain(..keep);
+                }
+            }
+            false
+        };
+        Ok(tokio::time::timeout(timeout, search).await.unwrap_or(false))
     }
 
     pub(crate) async fn remove(&self, id: &str) {
@@ -514,6 +599,95 @@ impl SandboxBackend for DockerBackend {
             poc_sha256: poc.sha256.clone(),
             poc_path: format!("{POC_DIR}/{}", poc.file_name),
         })
+    }
+
+    async fn run_pair(
+        &self,
+        image: &RunImage,
+        exec: &ExecSpec,
+        peer: &PeerSpec,
+        limits: &RunLimits,
+    ) -> Result<RunRecord, SandboxError> {
+        let target_code = sanitizer_exit_code()?;
+        let mut target_body = run_container_body(image, exec, limits, target_code)?;
+        let mut peer_body =
+            run_container_body(&peer.image, &peer.exec, limits, sanitizer_exit_code()?)?;
+        peer_body.labels = Some(HashMap::from([(LABEL_KIND.to_owned(), "peer".to_owned())]));
+        // The peer's output is never read, except a server's readiness line.
+        peer_body.attach_stdout = Some(peer.server);
+        peer_body.attach_stderr = Some(false);
+        peer_body.attach_stdin = Some(false);
+        peer_body.open_stdin = Some(false);
+        peer_body.stdin_once = Some(false);
+        let started = Instant::now();
+
+        if peer.server {
+            // The server PoC owns the network namespace (loopback only) and
+            // the target joins it once the PoC is listening.
+            let peer_id = self.create_run_container(peer_body, &peer.image).await?;
+            let result = async {
+                if !self.start_and_wait_ready(&peer_id, limits).await? {
+                    tracing::info!("the network PoC did not print {PEER_READY} in time");
+                    return Ok(RunRecord {
+                        exit_code: None,
+                        wall_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
+                        oom_killed: false,
+                        timed_out: true,
+                        stderr_tail: Vec::new(),
+                        stderr_truncated: false,
+                        stdout_bytes: 0,
+                        sanitizer_exit_code: target_code,
+                    });
+                }
+                join_namespace(&mut target_body, &peer_id);
+                let target_id = self.create_run_container(target_body, image).await?;
+                let record = self
+                    .run_created(&target_id, exec, limits, target_code)
+                    .await;
+                self.remove(&target_id).await;
+                record
+            }
+            .await;
+            self.remove(&peer_id).await;
+            return result;
+        }
+
+        // A client PoC joins the target's namespace once the target runs.
+        let target_id = self.create_run_container(target_body, image).await?;
+        join_namespace(&mut peer_body, &target_id);
+        let peer_id = match self.create_run_container(peer_body, &peer.image).await {
+            Ok(id) => id,
+            Err(e) => {
+                self.remove(&target_id).await;
+                return Err(e);
+            }
+        };
+        let start_peer = async {
+            for _ in 0..PEER_START_ATTEMPTS {
+                tokio::time::sleep(PEER_START_INTERVAL).await;
+                let running = self
+                    .docker
+                    .inspect_container(&target_id, None)
+                    .await
+                    .ok()
+                    .and_then(|c| c.state)
+                    .and_then(|s| s.running)
+                    .unwrap_or(false);
+                if running {
+                    if let Err(e) = self.docker.start_container(&peer_id, None).await {
+                        tracing::debug!(error = %e, "the network PoC did not start");
+                    }
+                    return;
+                }
+            }
+        };
+        let (record, ()) = tokio::join!(
+            self.run_created(&target_id, exec, limits, target_code),
+            start_peer
+        );
+        self.remove(&peer_id).await;
+        self.remove(&target_id).await;
+        record
     }
 
     async fn remove_image(&self, digest: &ImageDigest) -> Result<(), SandboxError> {

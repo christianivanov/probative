@@ -173,6 +173,25 @@ impl std::fmt::Debug for HarnessPlan {
     }
 }
 
+/// The line a server PoC prints on its standard output when it is ready.
+pub const PEER_READY: &str = "PROBATIVE-READY";
+/// The variable that holds the loopback port of a network PoC.
+pub const PORT_VARIABLE: &str = "PROBATIVE_PORT";
+
+/// The PoC side of a network run (section 8.5): a second container that
+/// shares only the target's loopback interface.
+#[derive(Debug, Clone)]
+pub struct PeerSpec {
+    /// The image the PoC runs in.
+    pub image: RunImage,
+    /// How it runs, with [`PORT_VARIABLE`] set.
+    pub exec: ExecSpec,
+    /// Whether the PoC is a server: it starts first and must print
+    /// [`PEER_READY`] on its standard output before the target starts.
+    /// Otherwise the target starts first and the PoC connects to it.
+    pub server: bool,
+}
+
 /// A build image: the instrumented project, before the PoC is added.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BuiltImage {
@@ -209,6 +228,9 @@ pub struct ExecSpec {
     /// Bytes written to the program's standard input, which is then closed.
     /// Without them, the program has no standard input.
     stdin: Option<Vec<u8>>,
+    /// Extra variables set by Probative itself, only `PROBATIVE_*` names
+    /// (the loopback port of a network PoC).
+    env: Vec<(String, String)>,
 }
 
 impl std::fmt::Debug for ExecSpec {
@@ -218,6 +240,7 @@ impl std::fmt::Debug for ExecSpec {
             .field("argv", &self.argv)
             .field("symbolizer", &self.symbolizer)
             .field("stdin_len", &self.stdin.as_ref().map(Vec::len))
+            .field("env", &self.env)
             .finish()
     }
 }
@@ -252,7 +275,27 @@ impl ExecSpec {
             argv,
             symbolizer,
             stdin: None,
+            env: Vec::new(),
         })
+    }
+
+    /// The same execution with the variable `name` set to `value`. Only
+    /// names that start with `PROBATIVE_` are accepted: the run environment
+    /// is otherwise fixed.
+    pub fn with_env(mut self, name: &str, value: &str) -> Result<Self, SandboxError> {
+        let valid_name = name.starts_with("PROBATIVE_")
+            && name.len() <= 64
+            && name
+                .bytes()
+                .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_');
+        if !valid_name || value.contains('\0') || value.len() > MAX_ARG_BYTES {
+            return Err(SandboxError::Invalid(format!(
+                "{name:?} is not a variable Probative sets"
+            )));
+        }
+        self.env.retain(|(n, _)| n != name);
+        self.env.push((name.to_owned(), value.to_owned()));
+        Ok(self)
     }
 
     /// The same execution, with `bytes` on its standard input.
@@ -287,6 +330,7 @@ impl ExecSpec {
         if let Some(path) = &self.symbolizer {
             env.push(format!("ASAN_SYMBOLIZER_PATH={path}"));
         }
+        env.extend(self.env.iter().map(|(n, v)| format!("{n}={v}")));
         env
     }
 }
@@ -337,6 +381,19 @@ pub trait SandboxBackend: Send + Sync {
         build: &BuiltImage,
         poc: &PocBundle,
     ) -> Result<RunImage, SandboxError>;
+
+    /// Runs a network PoC: `peer` and the target `exec` in two hardened
+    /// containers that share only a loopback interface, with separate
+    /// process and file system namespaces. Only the target's output is
+    /// recorded; the peer's is discarded. A server peer that does not print
+    /// [`PEER_READY`] in time gives a run that timed out.
+    async fn run_pair(
+        &self,
+        image: &RunImage,
+        exec: &ExecSpec,
+        peer: &PeerSpec,
+        limits: &RunLimits,
+    ) -> Result<RunRecord, SandboxError>;
 
     /// Removes an image this backend made or pulled, to free space between
     /// evaluation cases. A missing image is not an error.
@@ -433,6 +490,28 @@ mod tests {
             !debug.contains("secret") && debug.contains("stdin_len: Some(16)"),
             "{debug}"
         );
+    }
+
+    #[test]
+    fn only_probative_variables_can_be_added() {
+        let exec = ExecSpec::new(vec!["/out/bin/x".into()], None)
+            .unwrap()
+            .with_env("PROBATIVE_PORT", "40123")
+            .unwrap()
+            .with_env("PROBATIVE_PORT", "40124")
+            .unwrap();
+        assert_eq!(exec.environment(90).last().unwrap(), "PROBATIVE_PORT=40124");
+        assert_eq!(exec.environment(90).len(), 3);
+        for name in [
+            "LD_PRELOAD",
+            "PATH",
+            "probative_port",
+            "PROBATIVE-PORT",
+            "ASAN_OPTIONS",
+        ] {
+            let base = ExecSpec::new(vec!["/out/bin/x".into()], None).unwrap();
+            assert!(base.with_env(name, "1").is_err(), "{name}");
+        }
     }
 
     #[test]
@@ -539,6 +618,16 @@ mod tests {
 
         async fn remove_image(&self, _digest: &ImageDigest) -> Result<(), SandboxError> {
             Ok(())
+        }
+
+        async fn run_pair(
+            &self,
+            _image: &RunImage,
+            _exec: &ExecSpec,
+            _peer: &PeerSpec,
+            _limits: &RunLimits,
+        ) -> Result<RunRecord, SandboxError> {
+            Ok(self.record.clone())
         }
 
         async fn run(

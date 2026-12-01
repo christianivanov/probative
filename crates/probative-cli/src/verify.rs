@@ -226,7 +226,7 @@ fn exec_for(
         }
         PocSpec::Harness { .. } => Ok(probative_build::manual::harness_exec()?),
         PocSpec::Network { .. } => Err(VerifyError::Tool(anyhow::anyhow!(
-            "network PoCs are not supported yet; this version runs fuzz_input, cli and harness PoCs"
+            "network PoCs run as a pair, not as a single execution"
         ))),
     }
 }
@@ -358,7 +358,50 @@ async fn side(
         _ => built,
     };
     let image = backend.make_run_image(&built, &loaded.poc).await?;
-    let exec = exec_for(loaded, prepared.manual.as_ref(), &image, config)?;
+    // A network PoC runs as a peer of the project's binary (section 8.5).
+    let (exec, peer) = match &loaded.manifest.poc {
+        PocSpec::Network {
+            role,
+            lang,
+            binary,
+            argv,
+            ..
+        } => {
+            let recipe = prepared.manual.as_ref().ok_or_else(|| {
+                VerifyError::Policy(
+                    "network PoCs need a manual recipe that declares the binary".to_owned(),
+                )
+            })?;
+            let port = probative_build::cli::network_port().map_err(build_error)?;
+            let exec = probative_build::cli::network_target_exec(recipe, binary, argv, port)
+                .map_err(build_error)?;
+            let peer =
+                match network_peer(backend, loaded, config, &built, *lang, port, progress).await? {
+                    Ok(peer) => peer,
+                    Err(detail) => {
+                        let decision = decide(
+                            Runs::BuildFailed {
+                                detail: Some(detail),
+                            },
+                            claim,
+                            options,
+                        );
+                        return Ok(SideResult {
+                            decision,
+                            build_image_digest: None,
+                            base_image_digest,
+                            run_image_digest: None,
+                        });
+                    }
+                };
+            let server = matches!(role, probative_core::NetRole::Server);
+            (exec, Some(probative_sandbox::PeerSpec { server, ..peer }))
+        }
+        _ => (
+            exec_for(loaded, prepared.manual.as_ref(), &image, config)?,
+            None,
+        ),
+    };
     let build_info = BuildInfo {
         repo_dir: built.repo_dir.clone(),
         dependency_dirs: config.dependency_dirs.clone(),
@@ -366,7 +409,14 @@ async fn side(
     let mut analyses = Vec::with_capacity(RUNS);
     for n in 1..=RUNS {
         progress(&format!("run {n} of {RUNS} on the {label}"));
-        let record = backend.run(&image, &exec, &config.limits.run).await?;
+        let record = match &peer {
+            Some(peer) => {
+                backend
+                    .run_pair(&image, &exec, peer, &config.limits.run)
+                    .await?
+            }
+            None => backend.run(&image, &exec, &config.limits.run).await?,
+        };
         tracing::debug!(
             run = n,
             stderr = %String::from_utf8_lossy(&record.stderr_tail),
@@ -380,6 +430,65 @@ async fn side(
         base_image_digest,
         run_image_digest: Some(image.digest.to_string()),
     })
+}
+
+/// Prepares the peer of a network PoC: a Python script on the pinned
+/// CPython image, or a C or C++ program compiled without network from the
+/// build image. `Ok(Err(detail))` is a PoC that does not compile.
+async fn network_peer(
+    backend: &DockerBackend,
+    loaded: &LoadedManifest,
+    config: &Config,
+    built: &BuiltImage,
+    lang: probative_core::PeerLang,
+    port: u16,
+    progress: &dyn Fn(&str),
+) -> Result<Result<probative_sandbox::PeerSpec, &'static str>, VerifyError> {
+    let poc = &loaded.poc;
+    let (peer_image, argv) =
+        match probative_build::cli::network_peer_compile(lang, &poc.file_name, &poc.bytes) {
+            None => {
+                let python = config.network.python_image.clone().ok_or_else(|| {
+                    VerifyError::Policy(
+                        "Python network PoCs need [network] python_image in the configuration"
+                            .to_owned(),
+                    )
+                })?;
+                let image = backend
+                    .ensure_build_image(
+                        &BuildPlan::Prebuilt { image: python },
+                        &config.limits.build,
+                    )
+                    .await?;
+                let path = format!("{}/{}", probative_sandbox::POC_DIR, poc.file_name);
+                (image, vec!["python3".to_owned(), "-I".to_owned(), path])
+            }
+            Some(plan) => {
+                progress("compiling the network PoC without network");
+                match backend
+                    .compile_harness(built, &plan, &config.limits.build)
+                    .await
+                {
+                    Ok(image) => (image, vec![probative_sandbox::HARNESS_BINARY.to_owned()]),
+                    Err(SandboxError::BuildFailed { log_tail, .. }) => {
+                        tracing::debug!(
+                            log = %String::from_utf8_lossy(&log_tail),
+                            "the network PoC did not compile"
+                        );
+                        return Ok(Err("peer_compile_failed"));
+                    }
+                    Err(e) => return Err(e.into()),
+                }
+            }
+        };
+    let image = backend.make_run_image(&peer_image, poc).await?;
+    let exec =
+        ExecSpec::new(argv, None)?.with_env(probative_sandbox::PORT_VARIABLE, &port.to_string())?;
+    Ok(Ok(probative_sandbox::PeerSpec {
+        image,
+        exec,
+        server: false,
+    }))
 }
 
 fn build_facts(loaded: &LoadedManifest, config: &Config) -> Result<BuildFacts, VerifyError> {

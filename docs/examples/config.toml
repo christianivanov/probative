@@ -42,8 +42,8 @@ max_bytes = 10485760        # 10 MiB
 
 [network]
 # Image for network PoCs written in Python: CPython 3 with only the standard
-# library, always pinned by digest. Python peers are refused until it is set.
-# python_image = "python:3.13-slim@sha256:<64 hex characters>"
+# library, always pinned by digest.
+# python_image = "python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7"
 
 [recipes]
 # The operator's local recipe directory: an absolute path, or one relative to

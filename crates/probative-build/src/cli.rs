@@ -39,6 +39,65 @@ pub fn cli_exec(
     })
 }
 
+/// The placeholder of a network PoC's loopback port in `argv`.
+pub const PORT_PLACEHOLDER: &str = "{port}";
+
+/// The target of a network PoC: a binary declared in the recipe, with
+/// `{port}` replaced by the loopback port Probative chose.
+pub fn network_target_exec(
+    recipe: &ManualRecipe,
+    binary: &str,
+    argv: &[String],
+    port: u16,
+) -> Result<ExecSpec, BuildError> {
+    if !is_plain_name(binary) || !recipe.binaries.contains_key(binary) {
+        return Err(BuildError::CliBinary {
+            binary: binary.chars().take(80).collect(),
+            recipe: recipe.name.clone(),
+        });
+    }
+    let mut full = vec![format!("{BIN_DIR}/{binary}")];
+    full.extend(
+        argv.iter()
+            .map(|arg| arg.replace(PORT_PLACEHOLDER, &port.to_string())),
+    );
+    Ok(ExecSpec::new(full, Some(SYMBOLIZER.to_owned()))?)
+}
+
+/// How a C or C++ network PoC is compiled: no sanitizer and no project
+/// flags, since it is the peer, not the target. Its source is the PoC file.
+pub fn network_peer_compile(
+    lang: probative_core::PeerLang,
+    source_name: &str,
+    source: &[u8],
+) -> Option<probative_sandbox::HarnessPlan> {
+    let compiler = match lang {
+        probative_core::PeerLang::C => "clang",
+        probative_core::PeerLang::Cpp => "clang++",
+        probative_core::PeerLang::Python => return None,
+    };
+    Some(probative_sandbox::HarnessPlan {
+        source_name: source_name.to_owned(),
+        source: source.to_vec(),
+        argv: vec![
+            compiler.to_owned(),
+            "-O1".to_owned(),
+            "-g".to_owned(),
+            "-o".to_owned(),
+            probative_sandbox::HARNESS_BINARY.to_owned(),
+            format!("{}/{source_name}", probative_sandbox::HARNESS_SOURCE_DIR),
+        ],
+    })
+}
+
+/// A random high port for one network run. The namespace is private to the
+/// run, so any free port works; a random one keeps PoCs from hard-coding it.
+pub fn network_port() -> Result<u16, BuildError> {
+    let [a, b] =
+        probative_core::random::os_random::<2>().map_err(|e| BuildError::Network(e.to_string()))?;
+    Ok(20_000 + u16::from_be_bytes([a, b]) % 40_000)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -54,6 +113,32 @@ steps = ["make"]
 xmllint = "/src/example/xmllint"
 "#;
         parse_recipe(text.as_bytes(), "example-cli", RecipeSource::Local, None).unwrap()
+    }
+
+    #[test]
+    fn network_targets_get_the_port() {
+        let args = vec![
+            "--port".to_owned(),
+            "{port}".to_owned(),
+            "http://127.0.0.1:{port}/".to_owned(),
+        ];
+        let exec = network_target_exec(&recipe(), "xmllint", &args, 40123).unwrap();
+        assert_eq!(
+            exec.argv(),
+            [
+                "/out/bin/xmllint",
+                "--port",
+                "40123",
+                "http://127.0.0.1:40123/"
+            ]
+        );
+        assert!(network_target_exec(&recipe(), "curl", &args, 1).is_err());
+        let port = network_port().unwrap();
+        assert!((20_000..60_000).contains(&port));
+        let plan = network_peer_compile(probative_core::PeerLang::Cpp, "server.cpp", b"x").unwrap();
+        assert_eq!(plan.argv[0], "clang++");
+        assert_eq!(plan.argv.last().unwrap(), "/probative-harness/server.cpp");
+        assert!(network_peer_compile(probative_core::PeerLang::Python, "s.py", b"x").is_none());
     }
 
     #[test]

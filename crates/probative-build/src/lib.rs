@@ -71,6 +71,9 @@ pub enum BuildError {
         #[source]
         source: std::io::Error,
     },
+    /// Preparing a network run failed.
+    #[error("network PoC: {0}")]
+    Network(String),
     /// A `cli` PoC names a binary the recipe does not declare.
     #[error("recipe {recipe} declares no binary named {binary:?}")]
     CliBinary {

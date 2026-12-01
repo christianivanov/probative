@@ -30,7 +30,7 @@
 </p>
 
 > [!IMPORTANT]
-> **Probative is pre-release.** `probative verify` builds the affected commit, runs the PoC three times in the sandbox, lets the oracle decide and signs the verdict, and `probative check` verifies it; the output above is illustrative. Harness and network PoCs, the public benchmark and signed releases are still to come, and commands, file formats and outputs may change. Watch the repository to follow along, and see the [roadmap](#roadmap) for progress.
+> **Probative is pre-release.** `probative verify` builds the affected commit, runs the PoC three times in the sandbox, lets the oracle decide and signs the verdict, and `probative check` verifies it; the output above is illustrative. The public benchmark and signed releases are still to come, and commands, file formats and outputs may change. Watch the repository to follow along, and see the [roadmap](#roadmap) for progress.
 
 **Probative is a self-hosted verifier for the people who receive vulnerability reports:** open-source maintainers and product security teams.
 
@@ -286,7 +286,7 @@ One crash can be noise. Requiring the same deduplication signature in at least t
 
 <br>
 
-Yes, from source, for fuzzer inputs and CLI PoCs. `probative keys init` creates your signing key. `probative verify --manifest probative.toml` builds the affected commit with any of the three recipes, runs the PoC three times in the sandbox, lets the oracle decide, and signs and stores the verdict; its exit code is 0 for `reproduced`, 10 for `not_reproduced` and 20 for `inconclusive`. `probative check verdict.json` verifies a verdict's signature and says whether you trust its key. `probative recipes list` shows the build recipes you can use and where each one comes from. `probative doctor` reads your configuration and checks the host, the Docker daemon (Linux x86_64 containers, seccomp, rootless mode, CPUs and memory), the network the builds will use and the base images. It never pulls an image or starts a container.
+Yes, from source, for fuzzer inputs, CLI invocations, C/C++ harnesses and loopback network PoCs. `probative keys init` creates your signing key. `probative verify --manifest probative.toml` builds the affected commit with any of the three recipes, runs the PoC three times in the sandbox, lets the oracle decide, and signs and stores the verdict; its exit code is 0 for `reproduced`, 10 for `not_reproduced` and 20 for `inconclusive`. `probative check verdict.json` verifies a verdict's signature and says whether you trust its key. `probative recipes list` shows the build recipes you can use and where each one comes from. `probative doctor` reads your configuration and checks the host, the Docker daemon (Linux x86_64 containers, seccomp, rootless mode, CPUs and memory), the network the builds will use and the base images. It never pulls an image or starts a container.
 
 ```sh
 cargo install --locked --git https://github.com/christianivanov/probative probative-cli

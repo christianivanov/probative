@@ -516,6 +516,23 @@ impl SandboxBackend for DockerBackend {
         })
     }
 
+    async fn remove_image(&self, digest: &ImageDigest) -> Result<(), SandboxError> {
+        let options = bollard::query_parameters::RemoveImageOptionsBuilder::new()
+            .force(true)
+            .build();
+        match self
+            .docker
+            .remove_image(digest.as_str(), Some(options), None)
+            .await
+        {
+            Ok(_)
+            | Err(BollardError::DockerResponseServerError {
+                status_code: 404, ..
+            }) => Ok(()),
+            Err(e) => Err(backend_error("removing an image")(e)),
+        }
+    }
+
     async fn run(
         &self,
         image: &RunImage,

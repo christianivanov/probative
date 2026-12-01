@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://gitlab.freedesktop.org/freetype/freetype"
+commit = "3bd79cc257499f1850a1bace21f3ae371e3b40f0"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42490980"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "ftfuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "cff_parser_run"
+file = "cffparse.c"

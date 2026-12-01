@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/eclipse/mosquitto"
+commit = "be688e883b734fc421e1dc1931a349b4d9afea49"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42520883"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "broker_fuzz_test_config"
+
+[claim]
+kind = "other"
+function = "mosquitto__free"
+file = "memory_mosq.c"

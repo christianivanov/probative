@@ -6,6 +6,7 @@
 
 mod check;
 mod doctor;
+mod eval;
 mod output;
 mod verify;
 
@@ -72,6 +73,23 @@ enum Command {
     /// The verdict signing key.
     #[command(subcommand)]
     Keys(KeysCommand),
+    /// Run every case of an evaluation directory (a probative.toml, its PoC
+    /// and an expected.toml per case) and report the results. Exits with 1 if
+    /// any case is reproduced without expecting it.
+    Eval {
+        /// The directory of cases.
+        dir: PathBuf,
+        /// Write the Markdown report here; an existing file keeps everything
+        /// outside its results markers.
+        #[arg(long)]
+        report: Option<PathBuf>,
+        /// Only cases whose directory name contains this text.
+        #[arg(long)]
+        filter: Option<String>,
+        /// Remove each case's images when it finishes.
+        #[arg(long)]
+        prune_images: bool,
+    },
     /// Print or write a commented probative.toml template with the fields
     /// the recipe and PoC type need. Runs nothing.
     Init {
@@ -246,6 +264,38 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
                 created,
             );
             Ok(ExitCode::SUCCESS)
+        }
+        Command::Eval {
+            dir,
+            report,
+            filter,
+            prune_images,
+        } => {
+            let path = probative_core::config_path()?;
+            let loaded = probative_core::load_config(&path)?;
+            let results = eval::eval(
+                &dir,
+                filter.as_deref(),
+                prune_images,
+                &loaded.config,
+                &loaded.path,
+                &output::progress,
+            )
+            .await?;
+            let text = eval::report(&results);
+            match report {
+                Some(path) => {
+                    eval::write_report(&path, &text)?;
+                    output::progress(&format!("wrote {}", path.display()));
+                }
+                None => output::text(&text),
+            }
+            let false_reproduced = results.iter().filter(|r| r.false_reproduced()).count();
+            Ok(if false_reproduced > 0 {
+                ExitCode::from(EXIT_TOOL_ERROR)
+            } else {
+                ExitCode::SUCCESS
+            })
         }
         Command::Init {
             recipe,

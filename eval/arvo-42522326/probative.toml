@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/p11-glue/p11-kit"
+commit = "7fe7e5d95d9197e7f52aab314468d424acc6ac88"
+fix_commit = "80d25c5ec55243f5d74ec109cd8cbe54352ea9a8"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42522326"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "rpc_fuzzer"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "base_C_MessageEncryptInit"
+file = "virtual.c"

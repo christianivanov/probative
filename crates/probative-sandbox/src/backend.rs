@@ -338,6 +338,10 @@ pub trait SandboxBackend: Send + Sync {
         poc: &PocBundle,
     ) -> Result<RunImage, SandboxError>;
 
+    /// Removes an image this backend made or pulled, to free space between
+    /// evaluation cases. A missing image is not an error.
+    async fn remove_image(&self, digest: &ImageDigest) -> Result<(), SandboxError>;
+
     /// Runs `exec` once in a fresh, hardened sandbox and removes it.
     async fn run(
         &self,
@@ -531,6 +535,10 @@ mod tests {
                 poc_sha256: poc.sha256.clone(),
                 poc_path: format!("{POC_DIR}/{}", poc.file_name),
             })
+        }
+
+        async fn remove_image(&self, _digest: &ImageDigest) -> Result<(), SandboxError> {
+            Ok(())
         }
 
         async fn run(

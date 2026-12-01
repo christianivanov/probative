@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/p11-glue/p11-kit"
+commit = "7fe7e5d95d9197e7f52aab314468d424acc6ac88"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42522326"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "rpc_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "p11_rpc_buffer_get_byte_array"
+file = "rpc-message.c"

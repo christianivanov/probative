@@ -1,0 +1,3 @@
+# ARVO testcases declare no license: eval/fetch.sh copies them out of their
+# pinned images, and they are never committed.
+*/poc/testcase

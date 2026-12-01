@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/hunspell/hunspell"
+commit = "82b92126325d91446abfe340b7d4fcd44c6f6bbe"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42521899"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "affdicfuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "HashMgr::add_word"
+file = "hashmgr.cxx"

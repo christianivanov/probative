@@ -498,6 +498,8 @@ pub struct Evaluation {
     pub decision: Decision,
     /// The fix commit and its control, if the fix ran.
     pub fix: Option<(GitSha, FixControl)>,
+    /// Every image the evaluation built, pulled or derived, for pruning.
+    pub images: Vec<String>,
 }
 
 /// Loads the manifest, applying the policy refusals.
@@ -543,6 +545,11 @@ pub async fn evaluate(
         progress,
     )
     .await?;
+    let mut images: Vec<String> = [&vulnerable.build_image_digest, &vulnerable.run_image_digest]
+        .into_iter()
+        .flatten()
+        .cloned()
+        .collect();
     let fix = match (
         &target.fix_commit,
         args.no_fix,
@@ -559,6 +566,11 @@ pub async fn evaluate(
                 progress,
             )
             .await?;
+            images.extend(
+                [fixed.build_image_digest, fixed.run_image_digest]
+                    .into_iter()
+                    .flatten(),
+            );
             Some((
                 fix_commit.clone(),
                 fix_control(&vulnerable.decision, &fixed.decision),
@@ -588,6 +600,7 @@ pub async fn evaluate(
         context,
         decision: vulnerable.decision,
         fix,
+        images,
     })
 }
 

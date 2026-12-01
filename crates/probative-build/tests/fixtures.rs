@@ -235,6 +235,8 @@ async fn build_image() -> BuiltImage {
         while let Some(Ok(line)) = stream.next().await {
             print!("{line}");
         }
+        let remove = RemoveContainerOptionsBuilder::new().force(true).build();
+        let _ = docker.remove_container(&id, Some(remove)).await;
         panic!("the fixture build failed with {code}");
     }
     let commit = CommitContainerOptionsBuilder::new()

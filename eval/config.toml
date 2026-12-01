@@ -1,0 +1,17 @@
+# Configuration for the evaluation cases in this directory:
+#
+#   eval/fetch.sh
+#   PROBATIVE_CONFIG=eval/config.toml probative eval eval/ --report docs/BENCHMARK.md --prune-images
+#
+# Every repository of a case is allowlisted. ARVO cases only pull prebuilt
+# images, pinned by digest in Probative's reviewed table; nothing is built
+# from these repositories.
+
+[allowlist]
+repos = [
+    "https://github.com/eclipse/mosquitto",
+    "https://github.com/hunspell/hunspell",
+    "https://github.com/p11-glue/p11-kit",
+    "https://github.com/samtools/htslib",
+    "https://gitlab.freedesktop.org/freetype/freetype",
+]

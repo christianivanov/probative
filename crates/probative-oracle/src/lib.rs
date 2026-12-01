@@ -5,20 +5,36 @@
 //! turn the results of three runs into a decision. It is the only code that can
 //! create a decision.
 //!
-//! The `Decision` type itself, with private fields and no `Deserialize`, is
-//! added together with the decision table.
+//! The flow for one verification:
+//!
+//! 1. [`Oracle::analyze`] reads each run ([`SanitizerOracle`] for C and C++
+//!    sanitizers): the first report, its frames, its signature, or a
+//!    libFuzzer event. A report only counts if the process exited with the
+//!    run's secret sanitizer exit code and printed exactly one report.
+//! 2. [`decide`] applies the decision table to the runs and returns a
+//!    [`Decision`], which nothing else can create: its fields are private and
+//!    it does not implement `Deserialize`.
+//! 3. [`fix_control`] compares the decisions for the affected commit and the
+//!    fix.
 //!
 //! - [`frames`](mod@frames): frame normalization, classification and dedup signatures.
 //! - [`parse`]: the parser of AddressSanitizer and UndefinedBehaviorSanitizer
 //!   reports and libFuzzer events.
 
+mod analyze;
+mod assess;
+mod decide;
 pub mod frames;
 pub mod parse;
+
+pub use analyze::{BuildInfo, Oracle, RunAnalysis, SanitizerOracle, UntrustedReport};
+pub use assess::{FixControl, claim_match, fix_control, severity};
+pub use decide::{DecideOptions, Decision, RunSummary, Runs, SeverityHint, decide};
 
 pub use frames::{ClassifyContext, classify, frames, normalize_function, signature};
 pub use parse::{RawFrame, Report, count_reports, libfuzzer_event, parse_report};
 
-use probative_core::{Access, BugKind, Sanitizer, Sha256};
+use probative_core::{Access, BugKind, Sanitizer};
 use serde::{Deserialize, Serialize};
 
 /// Where a stack frame's code comes from.
@@ -79,17 +95,6 @@ pub enum LibFuzzerEvent {
     DeadlySignal,
 }
 
-/// What the oracle found in one run.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct RunAnalysis {
-    /// The sanitizer finding, if any.
-    pub finding: Option<SanitizerFinding>,
-    /// The dedup signature, if the finding has project frames.
-    pub signature: Option<Sha256>,
-    /// A libFuzzer event, if there was no sanitizer report.
-    pub event: Option<LibFuzzerEvent>,
-}
-
 /// The outcome of a verification.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -120,6 +125,21 @@ pub enum InconclusiveReason {
     Timeout,
     /// A run hit a memory or process limit without a finding.
     ResourceLimit,
+}
+
+impl InconclusiveReason {
+    /// The name used in verdicts, such as `build_failed`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::BuildFailed => "build_failed",
+            Self::Flaky => "flaky",
+            Self::CrashInDependency => "crash_in_dependency",
+            Self::NoSanitizerReport => "no_sanitizer_report",
+            Self::Unsymbolized => "unsymbolized",
+            Self::Timeout => "timeout",
+            Self::ResourceLimit => "resource_limit",
+        }
+    }
 }
 
 /// How the finding compares to what the report claims.

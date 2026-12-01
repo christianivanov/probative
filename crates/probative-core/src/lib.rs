@@ -15,6 +15,7 @@ pub mod error;
 mod load;
 pub mod manifest;
 pub mod random;
+mod run;
 pub mod values;
 
 pub use config::{Config, ConfigError, LoadedConfig, config_path, load_config};
@@ -26,4 +27,5 @@ pub use load::{
 pub use manifest::{
     BuildSpec, ClaimedBug, Manifest, PocSpec, Provenance, Recipe, SCHEMA_VERSION, Target,
 };
+pub use run::RunRecord;
 pub use values::{GitSha, PinnedImage, RelPath, RepoUrl, Sha256};

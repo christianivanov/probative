@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/WizardMac/ReadStat"
+commit = "a8e6705453f0e610a698a4d98b3dfa3087cf4b28"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42496638"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_format_sav"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "readstat_convert"
+file = "readstat_convert.c"

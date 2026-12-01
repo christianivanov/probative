@@ -16,8 +16,10 @@ const CLAIM_FRAMES: usize = 3;
 ///
 /// `matches` needs at least one claimed field and every claimed field to
 /// match: the kind and the access exactly, the function (normalized like
-/// frames) and the file (by file name) with one of the first three project
-/// frames. `different` is a reproduced finding where some claimed field does
+/// frames, and allowed to leave out leading namespaces or classes, so
+/// `Reader::OnSymbol` matches `wabt::Reader::OnSymbol` but `OnSymbol2` and
+/// `Symbol` do not) and the file (by file name) with one of the first three
+/// project frames. `different` is a reproduced finding where some claimed field does
 /// not match. Anything else, including any outcome but `reproduced`, is
 /// `unknown`.
 pub fn claim_match(
@@ -47,7 +49,7 @@ pub fn claim_match(
         .is_none_or(|access| finding.access == Some(access));
     let function_ok = claim.function.as_deref().is_none_or(|function| {
         let wanted = normalize_function(function);
-        top.iter().any(|f| f.function == wanted)
+        top.iter().any(|f| same_function(&f.function, &wanted))
     });
     let file_ok = claim.file.as_deref().is_none_or(|file| {
         let wanted = file_name(file);
@@ -59,6 +61,15 @@ pub fn claim_match(
     } else {
         ClaimMatch::Different
     }
+}
+
+/// `frame` is `claimed`, or `claimed` with leading `::` components left out.
+fn same_function(frame: &str, claimed: &str) -> bool {
+    !claimed.is_empty()
+        && (frame == claimed
+            || frame
+                .strip_suffix(claimed)
+                .is_some_and(|prefix| prefix.ends_with("::")))
 }
 
 fn file_name(path: &str) -> &str {
@@ -208,6 +219,34 @@ mod tests {
             claim_match(Outcome::Reproduced, Some(&f), &caller),
             ClaimMatch::Matches
         );
+    }
+
+    #[test]
+    fn claimed_functions_may_leave_out_namespaces() {
+        // Frames are normalized: the anonymous namespace is gone.
+        let f = project_bug("wabt::BinaryReaderIR::OnFunctionSymbol");
+        for (claimed, expected) in [
+            ("BinaryReaderIR::OnFunctionSymbol", ClaimMatch::Matches),
+            ("OnFunctionSymbol", ClaimMatch::Matches),
+            (
+                "wabt::BinaryReaderIR::OnFunctionSymbol",
+                ClaimMatch::Matches,
+            ),
+            ("FunctionSymbol", ClaimMatch::Different),
+            ("IR::OnFunctionSymbol", ClaimMatch::Different),
+            (
+                "other::BinaryReaderIR::OnFunctionSymbol",
+                ClaimMatch::Different,
+            ),
+        ] {
+            let c = claim(None, None, Some(claimed), None);
+            assert_eq!(
+                claim_match(Outcome::Reproduced, Some(&f), &c),
+                expected,
+                "{claimed}"
+            );
+        }
+        assert!(!same_function("a::b", ""));
     }
 
     #[test]

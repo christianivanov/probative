@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use probative_build::BuildError;
 use probative_build::arvo::{self, Variant};
 use probative_build::cli::cli_exec;
-use probative_build::fuzz::fuzz_input_exec;
+use probative_build::fuzz::{SYMBOLIZER, fuzz_input_exec_with};
 use probative_build::manual::{self, ManualBuild, ManualRecipe, RecipeStore};
 use probative_build::oss_fuzz::{self, OssFuzzBuild};
 use probative_core::config::Config;
@@ -130,6 +130,12 @@ fn build_error(error: BuildError) -> VerifyError {
 struct Prepared {
     plan: BuildPlan,
     manual: Option<ManualRecipe>,
+    /// The project's source directory when the recipe knows it, as the ARVO
+    /// table does; otherwise the build image's own record is used.
+    repo_dir: Option<String>,
+    /// The image's `llvm-symbolizer` for fuzz targets, when the recipe says
+    /// it is not `/out/llvm-symbolizer`.
+    symbolizer: Option<String>,
 }
 
 async fn prepare(
@@ -147,6 +153,8 @@ async fn prepare(
             Ok(Prepared {
                 plan: case.build_plan(variant),
                 manual: None,
+                repo_dir: Some(case.repo_dir.clone()),
+                symbolizer: Some(case.symbolizer.clone()),
             })
         }
         Recipe::OssFuzz {
@@ -170,7 +178,12 @@ async fn prepare(
             let plan = oss_fuzz::plan(backend, &build, &config.limits.build)
                 .await
                 .map_err(build_error)?;
-            Ok(Prepared { plan, manual: None })
+            Ok(Prepared {
+                plan,
+                manual: None,
+                repo_dir: None,
+                symbolizer: None,
+            })
         }
         Recipe::Manual { name } => {
             let store = RecipeStore::load(&config.recipes_dir).map_err(build_error)?;
@@ -186,6 +199,8 @@ async fn prepare(
             Ok(Prepared {
                 plan,
                 manual: Some(recipe),
+                repo_dir: None,
+                symbolizer: None,
             })
         }
     }
@@ -193,16 +208,17 @@ async fn prepare(
 
 fn exec_for(
     loaded: &LoadedManifest,
-    manual: Option<&ManualRecipe>,
+    prepared: &Prepared,
     image: &RunImage,
     config: &Config,
 ) -> Result<ExecSpec, VerifyError> {
     let poc: &PocBundle = &loaded.poc;
     match &loaded.manifest.poc {
-        PocSpec::FuzzInput { fuzz_target, .. } => Ok(fuzz_input_exec(
+        PocSpec::FuzzInput { fuzz_target, .. } => Ok(fuzz_input_exec_with(
             fuzz_target,
             &image.poc_path,
             &config.limits.run,
+            prepared.symbolizer.as_deref().unwrap_or(SYMBOLIZER),
         )?),
         PocSpec::Cli {
             binary,
@@ -210,7 +226,7 @@ fn exec_for(
             stdin,
             ..
         } => {
-            let recipe = manual.ok_or_else(|| {
+            let recipe = prepared.manual.as_ref().ok_or_else(|| {
                 VerifyError::Tool(anyhow::anyhow!(
                     "cli PoCs need a manual recipe that declares the binary {binary:?}"
                 ))
@@ -397,13 +413,10 @@ async fn side(
             let server = matches!(role, probative_core::NetRole::Server);
             (exec, Some(probative_sandbox::PeerSpec { server, ..peer }))
         }
-        _ => (
-            exec_for(loaded, prepared.manual.as_ref(), &image, config)?,
-            None,
-        ),
+        _ => (exec_for(loaded, &prepared, &image, config)?, None),
     };
     let build_info = BuildInfo {
-        repo_dir: built.repo_dir.clone(),
+        repo_dir: prepared.repo_dir.clone().or_else(|| built.repo_dir.clone()),
         dependency_dirs: config.dependency_dirs.clone(),
     };
     let mut analyses = Vec::with_capacity(RUNS);

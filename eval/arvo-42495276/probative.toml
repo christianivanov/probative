@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://skia.googlesource.com/skcms"
+commit = "c8a56c57ab7c5547ad29e2112ccf02e8dd91ce91"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42495276"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "iccprofile_atf"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "read_mft_common"
+file = "skcms.cc"

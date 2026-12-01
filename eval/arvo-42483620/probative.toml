@@ -1,0 +1,19 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/WebAssembly/wabt"
+commit = "c74e612ff9d95d6afd1bbfb6d9656655aa6d70ed"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42483620"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "wasm2wat_fuzzer"
+
+[claim]
+function = "BinaryReaderIR::OnFunctionSymbol"
+file = "binary-reader-ir.cc"

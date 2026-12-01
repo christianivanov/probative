@@ -199,8 +199,9 @@ pub struct BuiltImage {
     pub digest: ImageDigest,
     /// Where the project's source was when it was built, such as
     /// `/src/libxml2`: from `/out/probative-build.json` for builds from
-    /// source, or the working directory of a prebuilt image. The oracle uses
-    /// it to tell project frames from dependency frames.
+    /// source, and `None` for prebuilt images, whose recipe knows it (the
+    /// ARVO table). The oracle uses it to tell project frames from dependency
+    /// frames.
     pub repo_dir: Option<String>,
 }
 

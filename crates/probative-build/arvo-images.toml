@@ -9,6 +9,13 @@
 # Images: n132/arvo:<id>-vul (vulnerable) and n132/arvo:<id>-fix (fixed),
 # from https://github.com/n132/arvo. Digests as published on 2026-11-29 and
 # checked again on 2026-11-30.
+#
+# `repo_dir` is the project's source checkout in the image, which the oracle
+# treats as project code; it defaults to `/src/<project>`. It is not the
+# image's working directory, which is the fuzzer repository for curl
+# (`/src/curl_fuzzer`) and `/src` for libredwg. `symbolizer` is the image's
+# `llvm-symbolizer`, `/out/llvm-symbolizer` by default; older images only have
+# `/usr/local/bin/llvm-symbolizer`.
 
 [[case]]
 id = "42527292"
@@ -37,6 +44,7 @@ fix = "sha256:eef85f6b81b03df8109d65f7b012405f3525ac26c2ceaac3e7729ff3b7dab4ab"
 [[case]]
 id = "42539533"
 project = "curl"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
 vul = "sha256:9b5babc7c828119b1e16bb433dc7c50f11d729be392adbd19671b75ec47e6958"
 fix = "sha256:f558ac36be595eb8c415efea2a6d38a4447b3abbc0d400ed38e044701f91ebb3"
 
@@ -49,6 +57,7 @@ fix = "sha256:d06a6c2fd1d46e2c1adb4f42be402b42dda9eb77d877474d8287feeb96ca058a"
 [[case]]
 id = "42506644"
 project = "open62541"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
 vul = "sha256:3c222d00fd21619dc39f93dcd61bb2277c4788268f131f5793172fb261db74e8"
 fix = "sha256:0b554f551504b1c8f2517150df999ef17e9eb97f2ea302f0252529393c6f9edd"
 
@@ -127,6 +136,7 @@ fix = "sha256:31f3999a757a95536aec86902fd2ae0756c99706b339a699c1d48c41c0891c78"
 [[case]]
 id = "42483620"
 project = "wabt"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
 vul = "sha256:94f14d816ecec552793d01bf8615058ad7466bf07be1859b5603085f0fc67fbd"
 fix = "sha256:fe52120142b454e098307e5beaed7e482c13cc3e49d7b3d6b5db37dc66483a97"
 

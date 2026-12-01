@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://gitlab.freedesktop.org/freetype/freetype"
 commit = "3bd79cc257499f1850a1bace21f3ae371e3b40f0"
+fix_commit = "01658be6fbda2ff17616158ae5df5dc240a4347c"
 
 [build]
 recipe = "arvo"

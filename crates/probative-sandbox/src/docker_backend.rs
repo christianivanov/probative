@@ -271,16 +271,12 @@ impl DockerBackend {
                 platform.1.unwrap_or("unknown")
             )));
         }
-        // A prebuilt image's working directory is the project's source, as
-        // in ARVO images (`/src/<project>`).
-        let repo_dir = inspected
-            .config
-            .as_ref()
-            .and_then(|c| c.working_dir.clone())
-            .filter(|dir| dir.starts_with("/src/"));
+        // A prebuilt image's working directory is not reliably the project's
+        // source (ARVO's curl images work in `/src/curl_fuzzer`), so the
+        // recipe that chose the image says where the source is.
         Ok(BuiltImage {
             digest: ImageDigest::new(inspected.id.unwrap_or_default())?,
-            repo_dir,
+            repo_dir: None,
         })
     }
 

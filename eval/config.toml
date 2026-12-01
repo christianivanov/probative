@@ -1,5 +1,10 @@
 # Configuration for the evaluation cases in this directory:
 #
+#   eval/run.sh
+#
+# which fetches the testcases, runs the cases and removes the images one ARVO
+# image at a time, and resumes from eval/results.jsonl. Or, in one go:
+#
 #   eval/fetch.sh
 #   PROBATIVE_CONFIG=eval/config.toml probative eval eval/ --report docs/BENCHMARK.md --prune-images
 #
@@ -9,9 +14,24 @@
 
 [allowlist]
 repos = [
+    "https://chromium.googlesource.com/chromiumos/third_party/tpm2",
+    "https://github.com/LibreDWG/libredwg",
+    "https://github.com/OpenSC/OpenSC",
+    "https://github.com/WebAssembly/wabt",
+    "https://github.com/WizardMac/ReadStat",
+    "https://github.com/curl/curl",
     "https://github.com/eclipse/mosquitto",
+    "https://github.com/fluent/fluent-bit",
+    "https://github.com/google/libultrahdr",
     "https://github.com/hunspell/hunspell",
+    "https://github.com/lpereira/lwan",
+    "https://github.com/mm2/Little-CMS",
+    "https://github.com/oatpp/oatpp",
+    "https://github.com/open62541/open62541",
     "https://github.com/p11-glue/p11-kit",
+    "https://github.com/qpdf/qpdf",
     "https://github.com/samtools/htslib",
     "https://gitlab.freedesktop.org/freetype/freetype",
+    "https://gitlab.gnome.org/GNOME/libxml2",
+    "https://skia.googlesource.com/skcms",
 ]

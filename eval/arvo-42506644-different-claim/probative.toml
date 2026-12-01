@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/open62541/open62541"
+commit = "b916bd061121852f7025f3610ae0074f8d597f7f"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42506644"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_binary_decode"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "deleteMembers_noInit"

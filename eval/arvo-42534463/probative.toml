@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/mm2/Little-CMS"
+commit = "1c667a762c4272ec970a2dd6f945836c52f35720"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42534463"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "cmsIT8_load_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "SetDataFormat"
+file = "cmscgats.c"

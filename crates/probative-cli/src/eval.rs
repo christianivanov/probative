@@ -6,6 +6,11 @@
 //! `expected.toml`. Cases run one at a time; nothing is signed or stored.
 //! The run fails (exit code 1) if any case is `reproduced` without expecting
 //! it: that is the number the project promises to keep at zero.
+//!
+//! With a results file (`--results`), every finished case is saved as one
+//! JSON line, and a later run skips the cases already there whose
+//! `expected.toml` has not changed. A long evaluation can then run in batches
+//! and resume after an interruption, and the report covers every saved case.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -15,7 +20,7 @@ use probative_core::config::Config;
 use probative_oracle::Outcome;
 use probative_sandbox::docker::DockerHost;
 use probative_sandbox::{DockerBackend, ImageDigest, SandboxBackend};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::verify::{self, VerifyArgs, VerifyError};
 
@@ -27,7 +32,7 @@ pub const RESULTS_END: &str = "<!-- probative eval: results end -->";
 const Z95: f64 = 1.959_964;
 
 /// What a case expects (`expected.toml`).
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Expected {
     /// `reproduced`, `not_reproduced` or `inconclusive`.
@@ -49,8 +54,8 @@ pub struct Expected {
     pub notes: String,
 }
 
-/// The result of one case.
-#[derive(Debug, Clone, Default)]
+/// The result of one case, also one line of a results file.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CaseResult {
     /// The case's directory name.
     pub id: String,
@@ -105,8 +110,9 @@ fn outcome_name(outcome: Outcome) -> &'static str {
 }
 
 /// The case directories under `dir` that contain an `expected.toml` and
-/// whose name contains `filter`, sorted.
-pub fn cases(dir: &Path, filter: Option<&str>) -> anyhow::Result<Vec<PathBuf>> {
+/// whose name contains one of `filters` (any name if there are none),
+/// sorted.
+pub fn cases(dir: &Path, filters: &[String]) -> anyhow::Result<Vec<PathBuf>> {
     let mut found = Vec::new();
     for entry in
         std::fs::read_dir(dir).map_err(|e| anyhow::anyhow!("cannot read {}: {e}", dir.display()))?
@@ -116,7 +122,9 @@ pub fn cases(dir: &Path, filter: Option<&str>) -> anyhow::Result<Vec<PathBuf>> {
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        if path.join("expected.toml").is_file() && filter.is_none_or(|f| name.contains(f)) {
+        if path.join("expected.toml").is_file()
+            && (filters.is_empty() || filters.iter().any(|f| name.contains(f.as_str())))
+        {
             found.push(path);
         }
     }
@@ -127,12 +135,11 @@ pub fn cases(dir: &Path, filter: Option<&str>) -> anyhow::Result<Vec<PathBuf>> {
 /// Runs one case.
 async fn run_case(
     case: &Path,
-    backend: &DockerBackend,
-    prune: bool,
     config: &Config,
     config_path: &Path,
     progress: &dyn Fn(&str),
-) -> CaseResult {
+) -> (CaseResult, Vec<String>) {
+    let mut images = Vec::new();
     let id = case
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -141,14 +148,11 @@ async fn run_case(
         id: id.clone(),
         ..CaseResult::default()
     };
-    match std::fs::read_to_string(case.join("expected.toml"))
-        .map_err(anyhow::Error::from)
-        .and_then(|text| toml::from_str::<Expected>(&text).map_err(anyhow::Error::from))
-    {
+    match read_expected(case) {
         Ok(expected) => result.expected = expected,
         Err(e) => {
             result.error = Some(format!("expected.toml: {e}"));
-            return result;
+            return (result, images);
         }
     }
     let args = VerifyArgs {
@@ -177,22 +181,73 @@ async fn run_case(
                 .and_then(|(_, c)| c.fixed_by_commit());
             result.poc_type = evaluation.context.poc.kind.clone();
             result.base_image = evaluation.context.build.base_image_digest.clone();
-            if prune {
-                for image in &evaluation.images {
-                    if let Ok(digest) = ImageDigest::new(image.clone())
-                        && let Err(e) = backend.remove_image(&digest).await
-                    {
-                        tracing::warn!(error = %e, "could not remove an image after a case");
-                    }
-                }
-            }
+            images = evaluation.images;
         }
         Err(VerifyError::Policy(message)) => {
             result.error = Some(format!("refused: {}", first_line(&message)));
         }
         Err(VerifyError::Tool(e)) => result.error = Some(format!("{e:#}")),
     }
-    result
+    (result, images)
+}
+
+/// Removes images, logging what cannot be removed.
+async fn remove_images(backend: &DockerBackend, images: &[String]) {
+    for image in images {
+        if let Ok(digest) = ImageDigest::new(image.clone())
+            && let Err(e) = backend.remove_image(&digest).await
+        {
+            tracing::warn!(error = %e, "could not remove an image after a case");
+        }
+    }
+}
+
+fn read_expected(case: &Path) -> anyhow::Result<Expected> {
+    let text = std::fs::read_to_string(case.join("expected.toml"))?;
+    Ok(toml::from_str(&text)?)
+}
+
+fn case_id(case: &Path) -> String {
+    case.file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
+
+/// The results saved in a results file; an absent file holds none.
+pub fn read_results(path: &Path) -> anyhow::Result<Vec<CaseResult>> {
+    let text = match std::fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => anyhow::bail!("cannot read {}: {e}", path.display()),
+    };
+    text.lines()
+        .filter(|line| !line.trim().is_empty())
+        .enumerate()
+        .map(|(n, line)| {
+            serde_json::from_str(line)
+                .map_err(|e| anyhow::anyhow!("{} line {}: {e}", path.display(), n + 1))
+        })
+        .collect()
+}
+
+/// Replaces a results file with `results`, one JSON line each, through a
+/// temporary file so an interruption never leaves half a file.
+fn write_results(path: &Path, results: &[CaseResult]) -> anyhow::Result<()> {
+    let mut text = String::new();
+    for result in results {
+        text.push_str(&serde_json::to_string(result)?);
+        text.push('\n');
+    }
+    let tmp = path.with_extension("jsonl.tmp");
+    std::fs::write(&tmp, text)?;
+    std::fs::rename(&tmp, path)?;
+    Ok(())
+}
+
+/// Whether a saved result can stand for this case: it ran, and the case
+/// still expects the same.
+fn reusable(saved: &CaseResult, case: &Path) -> bool {
+    saved.outcome.is_some() && read_expected(case).is_ok_and(|expected| expected == saved.expected)
 }
 
 fn first_line(text: &str) -> &str {
@@ -200,18 +255,48 @@ fn first_line(text: &str) -> &str {
 }
 
 /// Runs every case. Errors in a case are recorded and the next case runs.
+///
+/// With `results_file`, cases saved there with the same expectations are not
+/// run again, each finished case is saved at once, and the returned results
+/// are every case of `dir` that has one, whatever `filters` select.
+///
+/// With `prune`, a case's images are removed once the next case that runs
+/// does not use them, so consecutive cases on the same ARVO image (such as a
+/// case and its `-different-claim` variant) pull it once; whatever is left is
+/// removed at the end.
 pub async fn eval(
     dir: &Path,
-    filter: Option<&str>,
+    filters: &[String],
     prune: bool,
+    results_file: Option<&Path>,
     config: &Config,
     config_path: &Path,
     progress: &dyn Fn(&str),
 ) -> anyhow::Result<Vec<CaseResult>> {
     let backend = DockerBackend::new(&DockerHost::connect()?);
+    let mut saved = match results_file {
+        Some(path) => read_results(path)?,
+        None => Vec::new(),
+    };
     let mut results = Vec::new();
-    for case in cases(dir, filter)? {
-        let result = run_case(&case, &backend, prune, config, config_path, progress).await;
+    let mut pending: Vec<String> = Vec::new();
+    for case in cases(dir, filters)? {
+        let id = case_id(&case);
+        if let Some(done) = saved.iter().find(|r| r.id == id)
+            && reusable(done, &case)
+        {
+            progress(&format!("{id}: already in the results file"));
+            continue;
+        }
+        let (result, images) = run_case(&case, config, config_path, progress).await;
+        if prune {
+            let unused: Vec<String> = pending
+                .drain(..)
+                .filter(|image| !images.contains(image))
+                .collect();
+            remove_images(&backend, &unused).await;
+            pending = images;
+        }
         progress(&format!(
             "{}: {} ({})",
             result.id,
@@ -222,9 +307,27 @@ pub async fn eval(
                 "NOT as expected"
             }
         ));
+        if let Some(path) = results_file {
+            saved.retain(|r| r.id != result.id);
+            saved.push(result.clone());
+            saved.sort_by(|a, b| a.id.cmp(&b.id));
+            write_results(path, &saved)?;
+        }
         results.push(result);
     }
-    Ok(results)
+    remove_images(&backend, &pending).await;
+    if results_file.is_none() {
+        return Ok(results);
+    }
+    // The report covers every case of the directory with a usable result.
+    let mut all = Vec::new();
+    for case in cases(dir, &[])? {
+        let id = case_id(&case);
+        if let Some(result) = saved.iter().find(|r| r.id == id) {
+            all.push(result.clone());
+        }
+    }
+    Ok(all)
 }
 
 /// The 95 % Wilson score interval of `k` successes in `n` trials.
@@ -496,6 +599,47 @@ mod tests {
         );
         assert!(text.contains("**FALSE REPRODUCED**"), "{text}");
         assert!(text.contains("| g | 1 of 4 |"), "{text}");
+    }
+
+    #[test]
+    fn results_files_round_trip_and_tolerate_absence() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("results.jsonl");
+        assert!(read_results(&path).unwrap().is_empty());
+        let results = vec![
+            case(Some("reproduced"), "reproduced"),
+            case(None, "not_reproduced"),
+        ];
+        write_results(&path, &results).unwrap();
+        let read = read_results(&path).unwrap();
+        assert_eq!(read.len(), 2);
+        assert_eq!(read[0].outcome.as_deref(), Some("reproduced"));
+        assert_eq!(read[1].expected.outcome, "not_reproduced");
+        std::fs::write(&path, "not json\n").unwrap();
+        assert!(read_results(&path).is_err());
+    }
+
+    #[test]
+    fn saved_results_are_reused_only_with_the_same_expectations() {
+        let dir = tempfile::tempdir().unwrap();
+        let case_dir = dir.path().join("arvo-1");
+        std::fs::create_dir(&case_dir).unwrap();
+        std::fs::write(
+            case_dir.join("expected.toml"),
+            "outcome = \"reproduced\"\ngroup = \"g\"\n",
+        )
+        .unwrap();
+        let saved = case(Some("reproduced"), "reproduced");
+        assert!(reusable(&saved, &case_dir));
+        // A case that did not run is run again.
+        assert!(!reusable(&case(None, "reproduced"), &case_dir));
+        // So is a case whose expectations changed.
+        std::fs::write(
+            case_dir.join("expected.toml"),
+            "outcome = \"inconclusive\"\n",
+        )
+        .unwrap();
+        assert!(!reusable(&saved, &case_dir));
     }
 
     #[test]

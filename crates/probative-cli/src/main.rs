@@ -83,12 +83,17 @@ enum Command {
         /// outside its results markers.
         #[arg(long)]
         report: Option<PathBuf>,
-        /// Only cases whose directory name contains this text.
+        /// Only cases whose directory name contains this text; repeat it to
+        /// select several.
         #[arg(long)]
-        filter: Option<String>,
+        filter: Vec<String>,
         /// Remove each case's images when it finishes.
         #[arg(long)]
         prune_images: bool,
+        /// Save each finished case to this JSON Lines file, skip the cases
+        /// already saved there, and report on every saved case.
+        #[arg(long)]
+        results: Option<PathBuf>,
     },
     /// Print or write a commented probative.toml template with the fields
     /// the recipe and PoC type need. Runs nothing.
@@ -270,13 +275,15 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
             report,
             filter,
             prune_images,
+            results,
         } => {
             let path = probative_core::config_path()?;
             let loaded = probative_core::load_config(&path)?;
             let results = eval::eval(
                 &dir,
-                filter.as_deref(),
+                &filter,
                 prune_images,
+                results.as_deref(),
                 &loaded.config,
                 &loaded.path,
                 &output::progress,

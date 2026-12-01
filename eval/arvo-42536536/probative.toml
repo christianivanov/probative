@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/qpdf/qpdf"
+commit = "9ed34aec10d9716c56dd6c6320f06f01cf27fea8"
+fix_commit = "6ed288040563891d521393dd6c094ea383c25f9b"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42536536"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "future_qpdf_fuzzer"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+function = "QPDF::read_xrefEntry"
+file = "QPDF.cc"

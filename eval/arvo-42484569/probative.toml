@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://chromium.googlesource.com/chromiumos/third_party/tpm2"
+commit = "1a68fe6fa860f563e8b45e3826110ceec75d61a8"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42484569"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "tpm2_execute_command_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "MemoryRemoveTrailingZeros"
+file = "MemoryLib.c"

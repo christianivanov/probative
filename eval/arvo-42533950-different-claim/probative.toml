@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://gitlab.gnome.org/GNOME/libxml2"
+commit = "d4d1f3f33d6d4a5e31511281637a857944946e65"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42533950"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "api"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "xmlFreeNs"

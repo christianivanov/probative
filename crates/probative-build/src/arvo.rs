@@ -8,9 +8,10 @@
 //!
 //! Layout of an ARVO image, as inspected for this recipe:
 //!
-//! - the libFuzzer targets are in `/out`, next to `llvm-symbolizer`, as in
-//!   every OSS-Fuzz build ([`crate::fuzz::OUT_DIR`] and
-//!   [`crate::fuzz::SYMBOLIZER`]);
+//! - the libFuzzer targets are in `/out` ([`crate::fuzz::OUT_DIR`]), usually
+//!   next to `llvm-symbolizer` ([`crate::fuzz::SYMBOLIZER`]); older images
+//!   only have `/usr/local/bin/llvm-symbolizer`, which the table names for
+//!   their cases;
 //! - the testcase is [`POC_PATH`]. Probative never runs it from there: the PoC
 //!   of a manifest is injected under `/poc`, and the run container's `/tmp` is
 //!   an empty tmpfs that hides the image's own `/tmp`;
@@ -24,6 +25,7 @@ use probative_sandbox::BuildPlan;
 use serde::Deserialize;
 
 use crate::BuildError;
+use crate::fuzz::SYMBOLIZER;
 
 /// Where the images come from.
 pub const IMAGE_REPOSITORY: &str = "n132/arvo";
@@ -50,6 +52,14 @@ pub struct ArvoCase {
     pub id: String,
     /// The OSS-Fuzz project, for reviewers.
     pub project: String,
+    /// The project's source checkout inside the image: `repo_dir` in the
+    /// table, or `/src/<project>`. The oracle classifies frames under it as
+    /// project code. It is not the image's working directory, which for some
+    /// projects is a fuzzer repository (`/src/curl_fuzzer`) or `/src` itself.
+    pub repo_dir: String,
+    /// The image's `llvm-symbolizer`: `symbolizer` in the table, or
+    /// `/out/llvm-symbolizer`.
+    pub symbolizer: String,
     /// The vulnerable image.
     pub vulnerable: PinnedImage,
     /// The fixed image.
@@ -84,6 +94,10 @@ struct RawTable {
 struct RawCase {
     id: String,
     project: String,
+    #[serde(default)]
+    repo_dir: Option<String>,
+    #[serde(default)]
+    symbolizer: Option<String>,
     vul: String,
     fix: String,
 }
@@ -91,6 +105,22 @@ struct RawCase {
 fn is_arvo_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= 20 && id.bytes().all(|b| b.is_ascii_digit())
 }
+
+/// A source directory directly under `/src`, as OSS-Fuzz projects clone
+/// them: `/src/<name>` with a plain name.
+fn is_src_dir(dir: &str) -> bool {
+    dir.strip_prefix("/src/").is_some_and(|name| {
+        !name.is_empty()
+            && name != "."
+            && name != ".."
+            && name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'+'))
+    })
+}
+
+/// Where ARVO images keep `llvm-symbolizer`.
+const SYMBOLIZERS: [&str; 2] = [SYMBOLIZER, "/usr/local/bin/llvm-symbolizer"];
 
 fn parse_table(text: &str) -> Result<Vec<ArvoCase>, BuildError> {
     let invalid = |reason: String| BuildError::ArvoTable(reason);
@@ -107,11 +137,29 @@ fn parse_table(text: &str) -> Result<Vec<ArvoCase>, BuildError> {
             PinnedImage::new(format!("{IMAGE_REPOSITORY}@{digest}"))
                 .map_err(|e| invalid(format!("case {}: {e}", case.id)))
         };
+        let repo_dir = case
+            .repo_dir
+            .unwrap_or_else(|| format!("/src/{}", case.project));
+        if !is_src_dir(&repo_dir) {
+            return Err(invalid(format!(
+                "case {}: {repo_dir:?} is not a directory directly under /src",
+                case.id
+            )));
+        }
+        let symbolizer = case.symbolizer.unwrap_or_else(|| SYMBOLIZER.to_owned());
+        if !SYMBOLIZERS.contains(&symbolizer.as_str()) {
+            return Err(invalid(format!(
+                "case {}: {symbolizer:?} is not a known symbolizer path",
+                case.id
+            )));
+        }
         cases.push(ArvoCase {
             vulnerable: pin(&case.vul)?,
             fixed: pin(&case.fix)?,
             id: case.id,
             project: case.project,
+            repo_dir,
+            symbolizer,
         });
     }
     Ok(cases)
@@ -184,6 +232,15 @@ mod tests {
     fn known_cases_resolve_to_pinned_images() {
         let case = case("42521899").unwrap();
         assert_eq!(case.project, "hunspell");
+        assert_eq!(case.repo_dir, "/src/hunspell");
+        // curl's images work in the fuzzer repository; the table says where
+        // curl itself is.
+        assert_eq!(super::case("42539533").unwrap().repo_dir, "/src/curl");
+        assert_eq!(case.symbolizer, SYMBOLIZER);
+        assert_eq!(
+            super::case("42483620").unwrap().symbolizer,
+            "/usr/local/bin/llvm-symbolizer"
+        );
         assert_eq!(
             case.build_plan(Variant::Vulnerable),
             BuildPlan::Prebuilt {
@@ -218,12 +275,22 @@ mod tests {
             )
         };
         assert!(parse_table(&entry("1", &digest)).is_ok());
+        let custom = format!("{}repo_dir = \"/src/binutils-gdb\"\n", entry("1", &digest));
+        assert_eq!(
+            parse_table(&custom).unwrap()[0].repo_dir,
+            "/src/binutils-gdb"
+        );
         for bad in [
             entry("x1", &digest),
             entry("1", "sha256:abc"),
             entry("1", "latest"),
             format!("{}{}", entry("1", &digest), entry("1", &digest)),
             format!("{}extra = 1\n", entry("1", &digest)),
+            format!("{}repo_dir = \"/src\"\n", entry("1", &digest)),
+            format!("{}repo_dir = \"/src/a/b\"\n", entry("1", &digest)),
+            format!("{}repo_dir = \"/src/..\"\n", entry("1", &digest)),
+            format!("{}repo_dir = \"/out/p\"\n", entry("1", &digest)),
+            format!("{}symbolizer = \"/poc/x\"\n", entry("1", &digest)),
         ] {
             assert!(
                 matches!(parse_table(&bad), Err(BuildError::ArvoTable(_))),

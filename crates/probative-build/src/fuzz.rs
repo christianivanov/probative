@@ -45,6 +45,17 @@ pub fn fuzz_input_exec(
     poc_path: &str,
     limits: &RunLimits,
 ) -> Result<ExecSpec, BuildError> {
+    fuzz_input_exec_with(fuzz_target, poc_path, limits, SYMBOLIZER)
+}
+
+/// [`fuzz_input_exec`] with another symbolizer, for images that keep it
+/// elsewhere (older ARVO images only have `/usr/local/bin/llvm-symbolizer`).
+pub fn fuzz_input_exec_with(
+    fuzz_target: &str,
+    poc_path: &str,
+    limits: &RunLimits,
+    symbolizer: &str,
+) -> Result<ExecSpec, BuildError> {
     if !is_plain_name(fuzz_target) {
         return Err(BuildError::FuzzTarget(
             fuzz_target.chars().take(80).collect(),
@@ -57,7 +68,7 @@ pub fn fuzz_input_exec(
         format!("-rss_limit_mb={}", libfuzzer_rss_limit_mb(limits)),
         poc_path.to_owned(),
     ];
-    Ok(ExecSpec::new(argv, Some(SYMBOLIZER.to_owned()))?)
+    Ok(ExecSpec::new(argv, Some(symbolizer.to_owned()))?)
 }
 
 #[cfg(test)]

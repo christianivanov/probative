@@ -1,0 +1,19 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/lpereira/lwan"
+commit = "2fbd55d5fc0fcefd2fa6ac748c9e5ce50ab9f424"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42536157"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "request_fuzzer"
+
+[claim]
+function = "key_value_compare"
+file = "lwan-request.c"

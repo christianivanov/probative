@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/fluent/fluent-bit"
+commit = "37c5627d0fa45bf014fb8fcbbe954930db843826"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42509845"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "flb-it-fuzz-config_random_fuzzer_OSSFUZZ"
+
+[claim]
+kind = "double-free"
+function = "read_config"
+file = "flb_cf_fluentbit.c"

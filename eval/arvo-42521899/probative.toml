@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://github.com/hunspell/hunspell"
 commit = "82b92126325d91446abfe340b7d4fcd44c6f6bbe"
+fix_commit = "c6d900cfd5d10c428008dc40f804b9d9319cec87"
 
 [build]
 recipe = "arvo"

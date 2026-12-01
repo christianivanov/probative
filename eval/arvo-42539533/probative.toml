@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "ba67f7d65a42e63eccfe0bcc87f82682d6e4cc9e"
+fix_commit = "732d093835b165e7534e09fad7ef09e0e6098566"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42539533"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "curl_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "strcpy_url"
+file = "transfer.c"

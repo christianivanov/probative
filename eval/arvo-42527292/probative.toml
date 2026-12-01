@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/LibreDWG/libredwg"
+commit = "10646ad0ed31d5291fc898d28b8c610586ef082e"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42527292"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "llvmfuzz"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "bit_TV_to_utf8_codepage"
+file = "bits.c"

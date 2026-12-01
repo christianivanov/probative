@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/OpenSC/OpenSC"
+commit = "972d3292eee44e9b4c61769365a3ec651ec18f39"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42513582"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_card"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+function = "sc_asn1_read_tag"
+file = "asn1.c"

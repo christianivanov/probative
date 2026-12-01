@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/oatpp/oatpp"
+commit = "8451ee724a0b720075494bde2fd9d223d53bef17"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "387626404"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_mapper"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "oatpp::json::Utils::escapeUtf8Char"
+file = "Utils.cpp"

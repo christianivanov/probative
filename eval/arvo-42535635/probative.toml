@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/google/libultrahdr"
+commit = "6b5acee2fb863507515398442dbc9b5fd08eba87"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42535635"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "ultrahdr_dec_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "ultrahdr::getYuv420Pixel"
+file = "gainmapmath.cpp"

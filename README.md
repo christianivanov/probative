@@ -30,7 +30,7 @@
 </p>
 
 > [!IMPORTANT]
-> **Probative does not decide or sign verdicts yet.** `probative verify` already builds the affected commit and runs the PoC three times in the sandbox, but the oracle and signed verdicts come with the next phase, so the output above is illustrative. Commands, file formats and outputs may change. Watch the repository to follow along, and see the [roadmap](#roadmap) for progress.
+> **Probative is pre-release.** `probative verify` builds the affected commit, runs the PoC three times in the sandbox, lets the oracle decide and signs the verdict, and `probative check` verifies it; the output above is illustrative. Harness and network PoCs, the public benchmark and signed releases are still to come, and commands, file formats and outputs may change. Watch the repository to follow along, and see the [roadmap](#roadmap) for progress.
 
 **Probative is a self-hosted verifier for the people who receive vulnerability reports:** open-source maintainers and product security teams.
 
@@ -224,8 +224,8 @@ $ probative check verdict.json --rerun --manifest probative.toml
 | | Phase | What it delivers |
 | :-: | --- | --- |
 | ✅ | **Design** | [Threat model](docs/THREAT_MODEL.md), [architecture decision records](docs/adr/), [manifest](docs/manifest.schema.json) and [verdict](docs/verdict.schema.json) schemas, core types, [evaluation plan](docs/EVAL_PLAN.md) |
-| ✅ | **Reproduce** | Hardened Docker sandbox; a first end-to-end reproduction with ARVO images; sanitizer builds from OSS-Fuzz, manual and operator-local recipes; a provisional `verify` that shows the raw runs |
-| ⬜ | **Verdict** | Sanitizer parser, deterministic oracle, deduplication, Ed25519 signing and `check`; harness and network PoCs; a guide to verifying verdicts without trusting their producer; a public benchmark; Markdown summaries; `probative init`; signed releases (static Linux binary, macOS, Homebrew) and a GitHub Action |
+| ✅ | **Reproduce** | Hardened Docker sandbox; a first end-to-end reproduction with ARVO images; sanitizer builds from OSS-Fuzz, manual and operator-local recipes |
+| 🚧 | **Verdict** | Sanitizer parser, deterministic oracle, deduplication, Ed25519 signing and `check`; harness and network PoCs; a guide to verifying verdicts without trusting their producer; a public benchmark; Markdown summaries; `probative init`; signed releases (static Linux binary, macOS, Homebrew) and a GitHub Action |
 | ⬜ | **Assist** | Optional LLM-assisted manifest drafting and an [MCP](https://modelcontextprotocol.io) server |
 | ⬜ | **Harden** | A Firecracker microVM backend, required before running untrusted third-party PoCs anywhere other than the operator's own machine; GitHub Security Advisories integration |
 | ⬜ | **Beyond C and C++** | New ecosystems through the same oracle interface ([ADR-008](docs/adr/008-extensibility.md)), starting with Rust, only after the benchmark is public |
@@ -286,13 +286,14 @@ One crash can be noise. Requiring the same deduplication signature in at least t
 
 <br>
 
-Partly. `probative verify --manifest probative.toml` builds the affected commit with any of the three recipes and runs the PoC three times in the sandbox, but it only shows the raw runs: the oracle that decides and the signed verdict come with the Verdict phase, so it never reports `reproduced` yet. `probative recipes list` shows the build recipes you can use and where each one comes from. `probative doctor` reads your configuration and checks the host, the Docker daemon (Linux x86_64 containers, seccomp, rootless mode, CPUs and memory), the network the builds will use and the base images. It never pulls an image or starts a container.
+Yes, from source, for fuzzer inputs and CLI PoCs. `probative keys init` creates your signing key. `probative verify --manifest probative.toml` builds the affected commit with any of the three recipes, runs the PoC three times in the sandbox, lets the oracle decide, and signs and stores the verdict; its exit code is 0 for `reproduced`, 10 for `not_reproduced` and 20 for `inconclusive`. `probative check verdict.json` verifies a verdict's signature and says whether you trust its key. `probative recipes list` shows the build recipes you can use and where each one comes from. `probative doctor` reads your configuration and checks the host, the Docker daemon (Linux x86_64 containers, seccomp, rootless mode, CPUs and memory), the network the builds will use and the base images. It never pulls an image or starts a container.
 
 ```sh
 cargo install --locked --git https://github.com/christianivanov/probative probative-cli
 probative doctor
-probative recipes list
+probative keys init
 probative verify --manifest probative.toml
+probative check ~/.local/share/probative/verdicts/<id>.json
 ```
 
 Probative only talks to Docker through a local Unix socket: `/var/run/docker.sock`, or the `unix://` path in `DOCKER_HOST`. With Colima, run `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` first. On Linux, [rootless Docker](https://docs.docker.com/engine/security/rootless/) is recommended. Builds download code and packages, so run Probative on a network you are comfortable exposing to the build scripts of the projects you verify, not next to internal services or a cloud metadata endpoint. The configuration file is optional; [docs/examples/config.toml](docs/examples/config.toml) lists every setting with its default.

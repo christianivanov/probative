@@ -1,8 +1,10 @@
 //! The `probative` command-line tool.
 //!
-//! `doctor`, `recipes list` and a provisional `verify` exist so far; the
-//! oracle, verdicts and the other commands arrive with the Verdict phase.
+//! `verify` builds, runs and decides, and signs a verdict; `check` verifies
+//! one; `keys` manages the signing key; `doctor` and `recipes list` inspect
+//! the setup.
 
+mod check;
 mod doctor;
 mod output;
 mod verify;
@@ -33,23 +35,51 @@ enum Command {
     /// Manual build recipes.
     #[command(subcommand)]
     Recipes(RecipesCommand),
-    /// Build the affected commit, run the PoC three times in the sandbox and
-    /// show the raw runs. Provisional: there is no verdict until the oracle
-    /// exists, so the exit code is always 20 (inconclusive) after the runs.
+    /// Build the affected commit, run the PoC three times in the sandbox, let
+    /// the oracle decide and sign the verdict. Exit code: 0 reproduced, 10 not
+    /// reproduced, 20 inconclusive.
     Verify {
         /// The probative.toml manifest.
         #[arg(long)]
         manifest: PathBuf,
-        /// Also write the raw report as JSON to this file (mode 0600).
+        /// Also write the verdict to this file (mode 0600).
         #[arg(long)]
         out: Option<PathBuf>,
         /// Do not build and run the fix commit.
         #[arg(long)]
         no_fix: bool,
-        /// Print the raw report as JSON instead of a summary.
+        /// Print the verdict as JSON instead of a summary.
         #[arg(long)]
         json: bool,
     },
+    /// Check a verdict: its schema, its signature and whether you trust the
+    /// key. Exit code: 0 valid and trusted, 4 valid but untrusted key, 5
+    /// invalid.
+    Check {
+        /// The verdict file.
+        verdict: PathBuf,
+        /// Also run the manifest again and compare the outcome and signature.
+        #[arg(long, requires = "manifest")]
+        rerun: bool,
+        /// The manifest the verdict was made from (with --rerun).
+        #[arg(long)]
+        manifest: Option<PathBuf>,
+    },
+    /// The verdict signing key.
+    #[command(subcommand)]
+    Keys(KeysCommand),
+}
+
+#[derive(Debug, Subcommand)]
+enum KeysCommand {
+    /// Create the signing key (keys/ed25519.key next to the configuration, mode 0600).
+    Init {
+        /// Replace an existing key.
+        #[arg(long)]
+        force: bool,
+    },
+    /// Show the public key and its id.
+    Show,
 }
 
 #[derive(Debug, Subcommand)]
@@ -63,8 +93,24 @@ enum RecipesCommand {
 const EXIT_TOOL_ERROR: u8 = 1;
 /// Exit code for a policy refusal.
 const EXIT_POLICY: u8 = 3;
-/// Exit code for `inconclusive`: every `verify` until the oracle exists.
+/// Exit code for `reproduced`, and for a valid, trusted verdict in `check`.
+const EXIT_REPRODUCED: u8 = 0;
+/// Exit code for `not_reproduced`.
+const EXIT_NOT_REPRODUCED: u8 = 10;
+/// Exit code for `inconclusive`.
 const EXIT_INCONCLUSIVE: u8 = 20;
+/// `check`: valid signature, untrusted key.
+const EXIT_UNTRUSTED: u8 = 4;
+/// `check`: invalid verdict or signature.
+const EXIT_INVALID: u8 = 5;
+
+fn outcome_exit_code(outcome: Option<&str>) -> ExitCode {
+    ExitCode::from(match outcome {
+        Some("reproduced") => EXIT_REPRODUCED,
+        Some("not_reproduced") => EXIT_NOT_REPRODUCED,
+        _ => EXIT_INCONCLUSIVE,
+    })
+}
 
 fn init_logging(verbose: u8) {
     let level = match verbose {
@@ -107,16 +153,17 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
             let loaded = probative_core::load_config(&path)?;
             let args = verify::VerifyArgs { manifest, no_fix };
             match verify::verify(&args, &loaded.config, &loaded.path, &output::progress).await {
-                Ok(report) => {
+                Ok(verified) => {
+                    let value = verified.verdict.value();
                     if let Some(out) = out {
-                        output::write_private_json(&out, &report)?;
+                        output::write_private_json(&out, value)?;
                     }
                     if json {
-                        output::json(&report)?;
+                        output::json(value)?;
                     } else {
-                        output::raw_report(&report);
+                        output::verdict_summary(value, &verified.path);
                     }
-                    Ok(ExitCode::from(EXIT_INCONCLUSIVE))
+                    Ok(outcome_exit_code(verified.verdict.field("outcome")))
                 }
                 Err(verify::VerifyError::Policy(message)) => {
                     output::refusal(&message);
@@ -124,6 +171,61 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
                 }
                 Err(verify::VerifyError::Tool(e)) => Err(e),
             }
+        }
+        Command::Check {
+            verdict,
+            rerun,
+            manifest,
+        } => {
+            let path = probative_core::config_path()?;
+            let loaded = probative_core::load_config(&path)?;
+            let own = probative_verdict::read_signing_key(&probative_core::signing_key_path(&path))
+                .ok()
+                .map(|k| k.verifying_key());
+            let trust =
+                probative_verdict::TrustList::new(&loaded.config.trusted_keys, own.as_ref());
+            let bytes = read_limited(&verdict, probative_verdict::check::MAX_VERDICT_BYTES)?;
+            let checked = probative_verdict::check(&bytes, &trust)?;
+            output::check_result(&checked);
+            let code = if !checked.valid {
+                EXIT_INVALID
+            } else if checked.trusted {
+                EXIT_REPRODUCED
+            } else {
+                EXIT_UNTRUSTED
+            };
+            if rerun && checked.valid {
+                let manifest =
+                    manifest.ok_or_else(|| anyhow::anyhow!("--rerun needs --manifest"))?;
+                match check::rerun(&checked, &manifest, &loaded.config, &loaded.path).await {
+                    Ok(true) => {}
+                    Ok(false) => return Ok(ExitCode::from(EXIT_TOOL_ERROR)),
+                    Err(verify::VerifyError::Policy(message)) => {
+                        output::refusal(&message);
+                        return Ok(ExitCode::from(EXIT_POLICY));
+                    }
+                    Err(verify::VerifyError::Tool(e)) => return Err(e),
+                }
+            }
+            Ok(ExitCode::from(code))
+        }
+        Command::Keys(command) => {
+            let path = probative_core::signing_key_path(&probative_core::config_path()?);
+            let (key, created) = match command {
+                KeysCommand::Init { force } => {
+                    (probative_verdict::write_signing_key(&path, force)?, true)
+                }
+                KeysCommand::Show => (probative_verdict::read_signing_key(&path)?, false),
+            };
+            let public = key.verifying_key();
+            output::key(
+                &path,
+                &probative_verdict::key_id(&public),
+                &probative_verdict::public_key_base64(&public),
+                &probative_verdict::trust_line(&public),
+                created,
+            );
+            Ok(ExitCode::SUCCESS)
         }
         Command::Recipes(RecipesCommand::List) => {
             let path = probative_core::config_path()?;
@@ -150,6 +252,22 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
             })
         }
     }
+}
+
+/// Reads a file of at most `max` bytes.
+fn read_limited(path: &std::path::Path, max: usize) -> anyhow::Result<Vec<u8>> {
+    use std::io::Read as _;
+    let file = std::fs::File::open(path)
+        .map_err(|e| anyhow::anyhow!("cannot read {}: {e}", path.display()))?;
+    let mut bytes = Vec::new();
+    file.take(u64::try_from(max).unwrap_or(u64::MAX) + 1)
+        .read_to_end(&mut bytes)?;
+    anyhow::ensure!(
+        bytes.len() <= max,
+        "{} is too large to be a verdict",
+        path.display()
+    );
+    Ok(bytes)
 }
 
 #[cfg(test)]
@@ -192,5 +310,24 @@ mod tests {
             }
         ));
         assert!(Cli::try_parse_from(["probative", "verify"]).is_err());
+        assert!(Cli::try_parse_from(["probative", "check", "v.json"]).is_ok());
+        assert!(Cli::try_parse_from(["probative", "check", "v.json", "--rerun"]).is_err());
+        assert!(
+            Cli::try_parse_from([
+                "probative",
+                "check",
+                "v.json",
+                "--rerun",
+                "--manifest",
+                "p.toml"
+            ])
+            .is_ok()
+        );
+        let cli = Cli::try_parse_from(["probative", "keys", "init", "--force"]).unwrap();
+        assert!(matches!(
+            cli.command,
+            Command::Keys(KeysCommand::Init { force: true })
+        ));
+        assert!(Cli::try_parse_from(["probative", "keys", "show"]).is_ok());
     }
 }

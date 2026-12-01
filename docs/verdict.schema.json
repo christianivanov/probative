@@ -304,9 +304,15 @@
     "run": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["exit_code", "wall_ms", "oom_killed", "timed_out", "signature", "event"],
+      "required": ["exit_code", "sanitizer_exit_code", "wall_ms", "oom_killed", "timed_out", "signature", "event"],
       "properties": {
         "exit_code": { "type": ["integer", "null"] },
+        "sanitizer_exit_code": {
+          "description": "The secret exit code the sanitizer runtime was given for this run. A sanitizer report only counts if exit_code equals it (threat model C22).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
         "wall_ms": { "type": "integer", "minimum": 0 },
         "oom_killed": { "type": "boolean" },
         "timed_out": { "type": "boolean" },

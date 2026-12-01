@@ -1,12 +1,12 @@
-//! `probative verify`, before the oracle exists: build, run the PoC three
-//! times and report the raw runs.
+//! `probative verify`: build, run the PoC three times, let the oracle decide,
+//! and sign and store the verdict (section 4 of the design).
 //!
-//! The flow follows the design (section 4): load the configuration and the
-//! manifest, check the allowlist, build with the manifest's recipe, derive
-//! the run image with the PoC, run it three times and, with a `fix_commit`,
-//! do the same on the fix. No decision is taken: the result is always
-//! reported as provisional, and the exit code is `inconclusive` (20), never
-//! `reproduced`.
+//! The flow: load the configuration and the manifest, check the allowlist,
+//! build with the manifest's recipe, derive the run image with the PoC, run
+//! it three times, analyze each run and apply the decision table. If the
+//! affected commit reproduces and the manifest has a `fix_commit`, the same
+//! happens on the fix. The verdict is signed with the operator's key and
+//! stored. `verify` never calls a model.
 //!
 //! Policy refusals say exactly which line to add to the configuration, and
 //! Probative never adds it.
@@ -23,22 +23,22 @@ use probative_core::config::Config;
 use probative_core::{
     GitSha, LoadedManifest, ManifestError, PocBundle, PocSpec, Recipe, RepoUrl, load_manifest,
 };
-use probative_oracle::parse_report;
+use probative_oracle::{
+    BuildInfo, DecideOptions, Decision, FixControl, Oracle, Outcome, Runs, SanitizerOracle, decide,
+    fix_control,
+};
 use probative_sandbox::docker::DockerHost;
 use probative_sandbox::{
-    BuildPlan, BuiltImage, DockerBackend, ExecSpec, RunImage, RunRecord, SandboxBackend,
-    SandboxError,
+    BuildPlan, BuiltImage, DockerBackend, ExecSpec, RunImage, SandboxBackend, SandboxError,
 };
-use serde::Serialize;
+use probative_verdict::{
+    BuildFacts, PocFacts, SignedVerdict, Store, UnsignedVerdict, VerdictContext,
+};
 
 /// Runs per build, as in the decision table.
 pub const RUNS: usize = 3;
-/// The name of this provisional output format.
-pub const FORMAT: &str = "probative-raw-runs/0";
-/// Frames of each ASan stack shown in the report.
-const SHOWN_FRAMES: usize = 5;
 
-/// Why `verify` stopped without running.
+/// Why `verify` stopped without a verdict.
 #[derive(Debug)]
 pub enum VerifyError {
     /// A policy refusal (exit code 3), with what the operator can do.
@@ -50,177 +50,6 @@ pub enum VerifyError {
 impl<E: Into<anyhow::Error>> From<E> for VerifyError {
     fn from(error: E) -> Self {
         Self::Tool(error.into())
-    }
-}
-
-/// The provisional report of `verify`. Not a verdict: nothing in it is
-/// signed, and it takes no decision.
-#[derive(Debug, Serialize)]
-pub struct RawReport {
-    /// [`FORMAT`].
-    pub format: &'static str,
-    /// Always `true`: this is not a verdict.
-    pub provisional: bool,
-    /// The Probative version.
-    pub probative_version: &'static str,
-    /// SHA-256 of the manifest file.
-    pub manifest_sha256: String,
-    /// The repository.
-    pub repo_url: String,
-    /// The recipe, as in the verdict's `build` object.
-    pub recipe: RecipeInfo,
-    /// The sanitizer.
-    pub sanitizer: &'static str,
-    /// The PoC.
-    pub poc: PocInfo,
-    /// The affected commit.
-    pub vulnerable: Side,
-    /// The fix commit, when the manifest has one and `--no-fix` is not given.
-    pub fix: Option<Side>,
-}
-
-/// The recipe of a report.
-#[derive(Debug, Serialize)]
-pub struct RecipeInfo {
-    /// `arvo`, `oss_fuzz` or `manual`.
-    pub kind: &'static str,
-    /// The ARVO id.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub arvo_id: Option<String>,
-    /// The OSS-Fuzz project.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub oss_fuzz_project: Option<String>,
-    /// The OSS-Fuzz commit.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub oss_fuzz_commit: Option<String>,
-    /// The manual recipe's name.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub manual: Option<String>,
-    /// `builtin` or `local`.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub recipe_source: Option<&'static str>,
-    /// SHA-256 of the manual recipe file.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub recipe_sha256: Option<String>,
-}
-
-/// The PoC of a report.
-#[derive(Debug, Serialize)]
-pub struct PocInfo {
-    /// `fuzz_input` or `cli`.
-    #[serde(rename = "type")]
-    pub kind: &'static str,
-    /// SHA-256 of the PoC.
-    pub sha256: String,
-    /// The fuzz target.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub fuzz_target: Option<String>,
-    /// The binary.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub binary: Option<String>,
-    /// The arguments, with `{poc}` unreplaced.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub argv: Option<Vec<String>>,
-    /// Whether the PoC goes to the standard input.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub stdin: Option<bool>,
-}
-
-/// One commit: its build and its runs.
-#[derive(Debug, Serialize)]
-pub struct Side {
-    /// The commit.
-    pub commit: String,
-    /// The build image digest, if the build succeeded.
-    pub build_image_digest: Option<String>,
-    /// The run image digest, if the build succeeded.
-    pub run_image_digest: Option<String>,
-    /// Why the build failed, if it did.
-    pub build_failed: Option<BuildFailure>,
-    /// The runs, empty if the build failed.
-    pub runs: Vec<RawRun>,
-}
-
-/// A failed build: an `inconclusive` (`build_failed`) outcome, not a tool
-/// error.
-#[derive(Debug, Serialize)]
-pub struct BuildFailure {
-    /// What the build was doing.
-    pub stage: String,
-    /// What went wrong.
-    pub detail: String,
-    /// Whether it ran out of time.
-    pub timed_out: bool,
-}
-
-/// One run, as the sandbox recorded it.
-#[derive(Debug, Serialize)]
-pub struct RawRun {
-    /// The exit code, if the process exited.
-    pub exit_code: Option<i64>,
-    /// Wall-clock time.
-    pub wall_ms: u64,
-    /// Killed for memory.
-    pub oom_killed: bool,
-    /// Killed at the time limit.
-    pub timed_out: bool,
-    /// Whether stderr was longer than the kept tail.
-    pub stderr_truncated: bool,
-    /// Bytes written to stdout.
-    pub stdout_bytes: u64,
-    /// The AddressSanitizer report found in stderr, if any.
-    pub asan: Option<AsanSummary>,
-    /// The end of stderr. It may echo the PoC.
-    pub stderr_tail: String,
-}
-
-/// The first AddressSanitizer report of a run, unclassified.
-#[derive(Debug, Serialize)]
-pub struct AsanSummary {
-    /// The bug kind.
-    pub kind: String,
-    /// `read` or `write`, when ASan says.
-    pub access: Option<&'static str>,
-    /// The first frames of the stack: `function file:line`.
-    pub frames: Vec<String>,
-    /// The `SUMMARY:` line.
-    pub summary_line: Option<String>,
-}
-
-impl RawRun {
-    fn from_record(record: &RunRecord) -> Self {
-        let asan = parse_report(&record.stderr_tail).map(|report| AsanSummary {
-            kind: report.kind.to_string(),
-            access: report.access.map(|a| match a {
-                probative_core::Access::Read => "read",
-                probative_core::Access::Write => "write",
-            }),
-            frames: report
-                .frames
-                .iter()
-                .take(SHOWN_FRAMES)
-                .map(|f| {
-                    let function = f.function.as_deref().unwrap_or("??");
-                    match (&f.file, f.line, &f.module) {
-                        (Some(file), Some(line), _) => format!("{function} {file}:{line}"),
-                        (Some(file), None, _) => format!("{function} {file}"),
-                        (None, _, Some(module)) => format!("{function} ({module})"),
-                        (None, _, None) => function.to_owned(),
-                    }
-                })
-                .collect(),
-            summary_line: report.summary_line,
-        });
-        Self {
-            exit_code: record.exit_code,
-            wall_ms: record.wall_ms,
-            oom_killed: record.oom_killed,
-            timed_out: record.timed_out,
-            stderr_truncated: record.stderr_truncated,
-            stdout_bytes: record.stdout_bytes,
-            asan,
-            stderr_tail: String::from_utf8_lossy(&record.stderr_tail).into_owned(),
-        }
     }
 }
 
@@ -403,7 +232,28 @@ fn exec_for(
     }
 }
 
-/// Builds `commit` and runs the PoC three times.
+/// The oracle's decision on one commit, and the images behind it.
+pub struct SideResult {
+    /// The decision.
+    pub decision: Decision,
+    /// The build image, if the build succeeded.
+    pub build_image_digest: Option<String>,
+    /// The pinned base image of the recipe.
+    pub base_image_digest: String,
+    /// The run image, if the build succeeded.
+    pub run_image_digest: Option<String>,
+}
+
+/// The pinned image a plan starts from.
+fn base_image_digest(plan: &BuildPlan) -> String {
+    match plan {
+        BuildPlan::Prebuilt { image } => image.digest().to_owned(),
+        BuildPlan::Steps(steps) => steps.base.digest().to_owned(),
+    }
+}
+
+/// Builds `commit`, runs the PoC three times and decides.
+#[allow(clippy::too_many_arguments)]
 async fn side(
     backend: &DockerBackend,
     loaded: &LoadedManifest,
@@ -412,34 +262,44 @@ async fn side(
     commit: &GitSha,
     variant: Variant,
     progress: &dyn Fn(&str),
-) -> Result<Side, VerifyError> {
+) -> Result<SideResult, VerifyError> {
     let label = match variant {
         Variant::Vulnerable => "affected commit",
         Variant::Fixed => "fix commit",
     };
     progress(&format!("building the {label} {}", &commit.as_str()[..12]));
     let prepared = prepare(backend, loaded, config, commit, variant).await?;
+    let base_image_digest = base_image_digest(&prepared.plan);
+    let claim = &loaded.manifest.claim;
+    let options = DecideOptions {
+        in_process_poc: matches!(loaded.manifest.poc, PocSpec::Harness { .. }),
+    };
     let built: BuiltImage = match backend
         .ensure_build_image(&prepared.plan, &config.limits.build)
         .await
     {
         Ok(image) => image,
         Err(SandboxError::BuildFailed {
-            stage,
-            detail,
-            timed_out,
-            ..
+            stage, timed_out, ..
         }) => {
-            return Ok(Side {
-                commit: commit.as_str().to_owned(),
+            tracing::info!(%stage, timed_out, "the build failed");
+            let detail = if timed_out {
+                "build_timeout".to_owned()
+            } else {
+                format!("failed while {stage}")
+            };
+            let decision = decide(
+                Runs::BuildFailed {
+                    detail: Some(&detail),
+                },
+                claim,
+                options,
+            );
+            return Ok(SideResult {
+                decision,
                 build_image_digest: None,
+                base_image_digest,
                 run_image_digest: None,
-                build_failed: Some(BuildFailure {
-                    stage,
-                    detail,
-                    timed_out,
-                }),
-                runs: Vec::new(),
             });
         }
         Err(SandboxError::CommitNotReachable { repo_url, commit }) => {
@@ -454,107 +314,126 @@ async fn side(
     };
     let image = backend.make_run_image(&built, &loaded.poc).await?;
     let exec = exec_for(loaded, prepared.manual.as_ref(), &image, config)?;
-    let mut runs = Vec::with_capacity(RUNS);
+    let build_info = BuildInfo {
+        repo_dir: built.repo_dir.clone(),
+        dependency_dirs: config.dependency_dirs.clone(),
+    };
+    let mut analyses = Vec::with_capacity(RUNS);
     for n in 1..=RUNS {
         progress(&format!("run {n} of {RUNS} on the {label}"));
         let record = backend.run(&image, &exec, &config.limits.run).await?;
-        runs.push(RawRun::from_record(&record));
+        tracing::debug!(
+            run = n,
+            stderr = %String::from_utf8_lossy(&record.stderr_tail),
+            "run output (may echo the PoC)"
+        );
+        analyses.push(SanitizerOracle.analyze(&record, &build_info));
     }
-    Ok(Side {
-        commit: commit.as_str().to_owned(),
+    Ok(SideResult {
+        decision: decide(Runs::Completed(&analyses), claim, options),
         build_image_digest: Some(built.digest.to_string()),
+        base_image_digest,
         run_image_digest: Some(image.digest.to_string()),
-        build_failed: None,
-        runs,
     })
 }
 
-fn recipe_info(loaded: &LoadedManifest, config: &Config) -> Result<RecipeInfo, VerifyError> {
-    let empty = RecipeInfo {
-        kind: "",
-        arvo_id: None,
-        oss_fuzz_project: None,
+fn build_facts(loaded: &LoadedManifest, config: &Config) -> Result<BuildFacts, VerifyError> {
+    let mut facts = BuildFacts {
+        recipe: String::new(),
+        sanitizer: loaded.manifest.build.sanitizer,
+        build_image_digest: None,
+        base_image_digest: None,
         oss_fuzz_commit: None,
+        arvo_id: None,
         manual: None,
         recipe_source: None,
         recipe_sha256: None,
     };
-    Ok(match &loaded.manifest.build.recipe {
-        Recipe::Arvo { id } => RecipeInfo {
-            kind: "arvo",
-            arvo_id: Some(id.clone()),
-            ..empty
-        },
+    match &loaded.manifest.build.recipe {
+        Recipe::Arvo { id } => {
+            facts.recipe = "arvo".into();
+            facts.arvo_id = Some(id.clone());
+        }
         Recipe::OssFuzz {
-            project,
-            oss_fuzz_commit,
-        } => RecipeInfo {
-            kind: "oss_fuzz",
-            oss_fuzz_project: Some(project.clone()),
-            oss_fuzz_commit: Some(
+            oss_fuzz_commit, ..
+        } => {
+            facts.recipe = "oss_fuzz".into();
+            facts.oss_fuzz_commit = Some(
                 oss_fuzz_commit
                     .as_ref()
                     .unwrap_or(&config.oss_fuzz.commit)
                     .as_str()
                     .to_owned(),
-            ),
-            ..empty
-        },
+            );
+        }
         Recipe::Manual { name } => {
             let store = RecipeStore::load(&config.recipes_dir).map_err(build_error)?;
             let recipe = store.get(name).map_err(build_error)?;
-            RecipeInfo {
-                kind: "manual",
-                manual: Some(name.clone()),
-                recipe_source: Some(recipe.source.as_str()),
-                recipe_sha256: Some(recipe.sha256.as_str().to_owned()),
-                ..empty
-            }
+            facts.recipe = "manual".into();
+            facts.manual = Some(name.clone());
+            facts.recipe_source = Some(recipe.source.as_str().to_owned());
+            facts.recipe_sha256 = Some(recipe.sha256.as_str().to_owned());
         }
-    })
+    }
+    Ok(facts)
 }
 
-fn poc_info(loaded: &LoadedManifest) -> PocInfo {
-    let sha256 = loaded.poc.sha256.as_str().to_owned();
+fn poc_facts(loaded: &LoadedManifest) -> PocFacts {
+    let mut facts = PocFacts {
+        kind: String::new(),
+        sha256: loaded.poc.sha256.clone(),
+        fuzz_target: None,
+        binary: None,
+        argv: None,
+        lang: None,
+        role: None,
+    };
+    let lang = |l: probative_core::Lang| match l {
+        probative_core::Lang::C => "c",
+        probative_core::Lang::Cpp => "cpp",
+    };
     match &loaded.manifest.poc {
-        PocSpec::FuzzInput { fuzz_target, .. } => PocInfo {
-            kind: "fuzz_input",
-            sha256,
-            fuzz_target: Some(fuzz_target.clone()),
-            binary: None,
-            argv: None,
-            stdin: None,
-        },
-        PocSpec::Cli {
+        PocSpec::FuzzInput { fuzz_target, .. } => {
+            facts.kind = "fuzz_input".into();
+            facts.fuzz_target = Some(fuzz_target.clone());
+        }
+        PocSpec::Cli { binary, argv, .. } => {
+            facts.kind = "cli".into();
+            facts.binary = Some(binary.clone());
+            facts.argv = Some(argv.clone());
+        }
+        PocSpec::Harness { lang: l, .. } => {
+            facts.kind = "harness".into();
+            facts.lang = Some(lang(*l).into());
+        }
+        PocSpec::Network {
             binary,
             argv,
-            stdin,
+            lang: l,
+            role,
             ..
-        } => PocInfo {
-            kind: "cli",
-            sha256,
-            fuzz_target: None,
-            binary: Some(binary.clone()),
-            argv: Some(argv.clone()),
-            stdin: Some(*stdin),
-        },
-        PocSpec::Harness { .. } => PocInfo {
-            kind: "harness",
-            sha256,
-            fuzz_target: None,
-            binary: None,
-            argv: None,
-            stdin: None,
-        },
-        PocSpec::Network { binary, argv, .. } => PocInfo {
-            kind: "network",
-            sha256,
-            fuzz_target: None,
-            binary: Some(binary.clone()),
-            argv: Some(argv.clone()),
-            stdin: None,
-        },
+        } => {
+            facts.kind = "network".into();
+            facts.binary = Some(binary.clone());
+            facts.argv = Some(argv.clone());
+            facts.lang = Some(
+                match l {
+                    probative_core::PeerLang::C => "c",
+                    probative_core::PeerLang::Cpp => "cpp",
+                    probative_core::PeerLang::Python => "python",
+                }
+                .into(),
+            );
+            facts.role = Some(
+                match role {
+                    probative_core::NetRole::Server => "server",
+                    probative_core::NetRole::Client => "client",
+                }
+                .into(),
+            );
+        }
     }
+    facts
 }
 
 /// What `verify` was asked to do.
@@ -566,34 +445,52 @@ pub struct VerifyArgs {
     pub no_fix: bool,
 }
 
-/// Runs `verify`.
-pub async fn verify(
+/// Everything the oracle decided about a manifest, before signing.
+pub struct Evaluation {
+    /// What the verdict records besides the decisions.
+    pub context: VerdictContext,
+    /// The decision on the affected commit.
+    pub decision: Decision,
+    /// The fix commit and its control, if the fix ran.
+    pub fix: Option<(GitSha, FixControl)>,
+}
+
+/// Loads the manifest, applying the policy refusals.
+pub fn load(
     args: &VerifyArgs,
     config: &Config,
     config_path: &Path,
-    progress: &dyn Fn(&str),
-) -> Result<RawReport, VerifyError> {
-    let loaded = match load_manifest(&args.manifest, &config.load_policy()) {
-        Ok(loaded) => loaded,
-        Err(ManifestError::RepoNotAllowed(repo)) => {
-            return Err(VerifyError::Policy(repo_not_allowed(
-                &repo,
-                config,
-                config_path,
-            )));
-        }
+) -> Result<LoadedManifest, VerifyError> {
+    match load_manifest(&args.manifest, &config.load_policy()) {
+        Ok(loaded) => Ok(loaded),
+        Err(ManifestError::RepoNotAllowed(repo)) => Err(VerifyError::Policy(repo_not_allowed(
+            &repo,
+            config,
+            config_path,
+        ))),
         Err(ManifestError::PocTooLarge { max }) => {
-            return Err(VerifyError::Policy(poc_too_large(max, config_path)));
+            Err(VerifyError::Policy(poc_too_large(max, config_path)))
         }
-        Err(e) if e.is_policy_violation() => return Err(VerifyError::Policy(e.to_string())),
-        Err(e) => return Err(e.into()),
-    };
-    let recipe = recipe_info(&loaded, config)?;
+        Err(e) if e.is_policy_violation() => Err(VerifyError::Policy(e.to_string())),
+        Err(e) => Err(e.into()),
+    }
+}
+
+/// Builds, runs and decides, on the affected commit and, if it reproduces,
+/// on the fix commit. Nothing is signed or stored.
+pub async fn evaluate(
+    args: &VerifyArgs,
+    loaded: &LoadedManifest,
+    config: &Config,
+    config_path: &Path,
+    progress: &dyn Fn(&str),
+) -> Result<Evaluation, VerifyError> {
+    let mut build = build_facts(loaded, config)?;
     let backend = DockerBackend::new(&DockerHost::connect()?);
     let target = &loaded.manifest.target;
     let vulnerable = side(
         &backend,
-        &loaded,
+        loaded,
         config,
         config_path,
         &target.commit,
@@ -601,36 +498,93 @@ pub async fn verify(
         progress,
     )
     .await?;
-    let fix = match (&target.fix_commit, args.no_fix) {
-        (Some(fix_commit), false) => Some(
-            side(
+    let fix = match (
+        &target.fix_commit,
+        args.no_fix,
+        vulnerable.decision.outcome(),
+    ) {
+        (Some(fix_commit), false, Outcome::Reproduced) => {
+            let fixed = side(
                 &backend,
-                &loaded,
+                loaded,
                 config,
                 config_path,
                 fix_commit,
                 Variant::Fixed,
                 progress,
             )
-            .await?,
-        ),
+            .await?;
+            Some((
+                fix_commit.clone(),
+                fix_control(&vulnerable.decision, &fixed.decision),
+            ))
+        }
         _ => None,
     };
-    Ok(RawReport {
-        format: FORMAT,
-        provisional: true,
-        probative_version: env!("CARGO_PKG_VERSION"),
-        manifest_sha256: loaded.manifest_sha256.as_str().to_owned(),
-        repo_url: target.repo_url.as_str().to_owned(),
-        recipe,
-        sanitizer: match loaded.manifest.build.sanitizer {
-            probative_core::Sanitizer::Address => "address",
-            probative_core::Sanitizer::Undefined => "undefined",
-        },
-        poc: poc_info(&loaded),
-        vulnerable,
+    if vulnerable.build_image_digest.is_some() {
+        build.build_image_digest = vulnerable.build_image_digest.clone();
+        build.base_image_digest = Some(vulnerable.base_image_digest.clone());
+    }
+    let manifest_file = args.manifest.file_name().map_or_else(
+        || "probative.toml".to_owned(),
+        |n| n.to_string_lossy().into_owned(),
+    );
+    let context = VerdictContext {
+        manifest_sha256: loaded.manifest_sha256.clone(),
+        manifest_file,
+        repo_url: target.repo_url.clone(),
+        commit: target.commit.clone(),
+        fix_commit: target.fix_commit.clone(),
+        build,
+        poc: poc_facts(loaded),
+        run_image_digest: vulnerable.run_image_digest.clone(),
+    };
+    Ok(Evaluation {
+        context,
+        decision: vulnerable.decision,
         fix,
     })
+}
+
+/// A signed and stored verdict.
+pub struct Verified {
+    /// The verdict.
+    pub verdict: SignedVerdict,
+    /// Where the store keeps it.
+    pub path: PathBuf,
+}
+
+/// Runs `verify`: evaluate, look up duplicates, sign with the operator's
+/// key and store. The manifest's policy checks come first, then the key, so
+/// a missing key stops before any build.
+pub async fn verify(
+    args: &VerifyArgs,
+    config: &Config,
+    config_path: &Path,
+    progress: &dyn Fn(&str),
+) -> Result<Verified, VerifyError> {
+    let loaded = load(args, config, config_path)?;
+    let key = probative_verdict::read_signing_key(&probative_core::signing_key_path(config_path))?;
+    let store = Store::open(&probative_core::data_dir()?)?;
+    let evaluation = evaluate(args, &loaded, config, config_path, progress).await?;
+    let duplicates = match evaluation.decision.signature() {
+        Some(signature) => {
+            store.duplicates(evaluation.context.repo_url.as_str(), signature.as_str())?
+        }
+        None => Vec::new(),
+    };
+    let verdict = UnsignedVerdict::new(
+        evaluation.context,
+        &evaluation.decision,
+        evaluation
+            .fix
+            .as_ref()
+            .map(|(commit, control)| (commit, control)),
+        duplicates,
+    )?
+    .sign(&key)?;
+    let path = store.save(&verdict)?;
+    Ok(Verified { verdict, path })
 }
 
 #[cfg(test)]

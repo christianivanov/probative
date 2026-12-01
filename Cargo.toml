@@ -16,6 +16,8 @@ publish = false
 [workspace.dependencies]
 anyhow = "1.0"
 async-trait = "0.1"
+# Keys and signatures in verdicts and the configuration.
+base64 = "0.23"
 # Docker API. Features are chosen in the crate that uses it, after checking
 # bollard's feature list; no OpenSSL.
 bollard = { version = "0.21", default-features = false }
@@ -23,6 +25,8 @@ clap = { version = "4.6", features = ["derive"] }
 # Demangles C++ names in unsymbolized sanitizer frames.
 cpp_demangle = "0.6"
 directories = "6.0"
+# Verdict signatures (default features: precomputed tables and zeroize).
+ed25519-dalek = "3.0"
 # Only to consume the streams bollard returns; already in the tree through
 # bollard, so it adds no new code.
 futures-util = { version = "0.3", default-features = false }
@@ -35,20 +39,27 @@ proptest = "1.12"
 jsonschema = { version = "0.63", default-features = false }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+# Canonical JSON (RFC 8785) of verdicts, the bytes that are signed.
+serde_jcs = "0.4"
 sha2 = "0.11"
 tar = { version = "0.4", default-features = false }
 tempfile = "3.27"
 thiserror = "2.0"
+# RFC 3339 timestamps in UTC.
+time = { version = "0.3", features = ["formatting", "parsing"] }
 tokio = { version = "1.54", default-features = false }
 toml = "1.2"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false }
+# Verdict ids (UUID v7).
+uuid = { version = "1.29", features = ["v7"] }
 
 # Workspace crates
 probative-build = { path = "crates/probative-build" }
 probative-core = { path = "crates/probative-core" }
 probative-oracle = { path = "crates/probative-oracle" }
 probative-sandbox = { path = "crates/probative-sandbox" }
+probative-verdict = { path = "crates/probative-verdict" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

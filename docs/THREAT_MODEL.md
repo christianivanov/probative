@@ -2,7 +2,7 @@
 
 Probative exists to run code that strangers send in. This document lists what we protect, who we protect it from, how each threat is mitigated, and which risks remain open.
 
-**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: the run container settings of C1 to C5 (in `probative-sandbox`, with their containment tests), C6 (in `probative-core`), C7 and C21 (in `probative-sandbox`), C8 and C9 (in `probative-build`), the decision table and unforgeable decisions of C11 and the secret exit code of C22 (in `probative-oracle` and `probative-sandbox`), and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
+**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: the run container settings of C1 to C5 (in `probative-sandbox`, with their containment tests), C6 (in `probative-core`), C7 and C21 (in `probative-sandbox`), C8 and C9 (in `probative-build`), the decision table and unforgeable decisions of C11 and the secret exit code of C22 (in `probative-oracle` and `probative-sandbox`), signed verdicts, the store permissions and key protection of C12 and C13 (in `probative-verdict`), and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
 
 **Contents:** [System overview](#system-overview) · [Assets](#assets) · [Adversaries](#adversaries) · [Threats](#threats) · [Controls](#controls) · [Open questions](#open-questions) · [Out of scope](#out-of-scope)
 
@@ -175,12 +175,13 @@ Each control names where it will be enforced and how it will be tested.
 ### C12: Signed canonical verdicts
 
 - Verdicts are serialized as canonical JSON (RFC 8785) and signed with Ed25519. The signature covers every field except the signature itself.
-- `probative check` verifies the signature and reports whether the key is in the local trust list. `check --rerun` reproduces the case from its manifest and compares the outcome and dedup signature.
-- **Enforced in:** `probative-verdict`. **Tested by:** round-trip tests, tests where any edited field invalidates the signature, and a verdict produced on one machine and verified on another.
+- Only the oracle's `Decision` can become a verdict, and only a verdict built from one can be signed: a verdict read back from a file can be checked, never signed again.
+- `probative check` checks that the file has the shape of a verdict, verifies the signature, checks that the key id matches the public key, and reports whether the key is the operator's own or in `[trust] keys`. `check --rerun` reproduces the case from its manifest (which must have the hash the verdict records, and a manual recipe the recorded hash) and compares the outcome and dedup signature.
+- **Enforced in:** `probative-verdict`. **Tested by:** tests where any edited field invalidates the signature, schema checks of verdicts for every outcome, a CLI test in which a verdict signed with one configuration and key is checked with another (untrusted, then trusted, then edited), and an opt-in Docker test that checks and reruns a real ARVO verdict.
 
 ### C13: Signing key protection
 
-- The private key is stored at `<config>/keys/ed25519.key` with mode `0600` and never enters a container, a log line or a verdict.
+- The private key is stored at `<config>/keys/ed25519.key` with mode `0600`, in a directory of mode `0700`, and never enters a container, a log line or a verdict. It is generated from the operating system's secure random generator and written through a temporary file, and Probative refuses to read a key that other users can read.
 - `probative keys init` refuses to overwrite an existing key without `--force`, which is also how keys are rotated. Trusted public keys are listed explicitly in the configuration.
 - **Enforced in:** `probative-verdict` and `probative-cli`. **Tested by:** unit tests on file permissions and overwrite protection.
 

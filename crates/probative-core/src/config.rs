@@ -22,6 +22,9 @@ use crate::values::{GitSha, PinnedImage, RepoUrl};
 
 /// Environment variable that overrides the path of the configuration file.
 pub const CONFIG_ENV: &str = "PROBATIVE_CONFIG";
+/// Environment variable that overrides the data directory (the verdict
+/// store).
+pub const DATA_ENV: &str = "PROBATIVE_DATA";
 /// File name of the configuration inside the configuration directory.
 pub const CONFIG_FILE_NAME: &str = "config.toml";
 /// Maximum size of the configuration file: 1 MiB.
@@ -44,6 +47,9 @@ pub enum ConfigError {
     /// Neither `PROBATIVE_CONFIG` nor a home directory is available.
     #[error("cannot find a configuration directory; set {CONFIG_ENV} to the configuration file")]
     NoConfigDir,
+    /// Neither `PROBATIVE_DATA` nor a home directory is available.
+    #[error("cannot find a data directory; set {DATA_ENV} to the directory for verdicts")]
+    NoDataDir,
     /// Reading the file failed.
     #[error("cannot read {path}: {source}")]
     Io {
@@ -371,6 +377,28 @@ pub fn config_path() -> Result<PathBuf, ConfigError> {
     let platform_dir = directories::ProjectDirs::from("", "", "probative")
         .map(|dirs| dirs.config_dir().to_path_buf());
     config_path_from(std::env::var_os(CONFIG_ENV), platform_dir)
+}
+
+/// The data directory, which holds the verdict store: `PROBATIVE_DATA` if it
+/// is set and not empty, otherwise the platform's data directory (on Linux,
+/// `~/.local/share/probative`).
+pub fn data_dir() -> Result<PathBuf, ConfigError> {
+    match std::env::var_os(DATA_ENV).filter(|value| !value.is_empty()) {
+        Some(path) => Ok(PathBuf::from(path)),
+        None => directories::ProjectDirs::from("", "", "probative")
+            .map(|dirs| dirs.data_dir().to_path_buf())
+            .ok_or(ConfigError::NoDataDir),
+    }
+}
+
+/// The signing key of the configuration at `config_path`:
+/// `<config dir>/keys/ed25519.key`.
+pub fn signing_key_path(config_path: &Path) -> PathBuf {
+    let dir = match config_path.parent() {
+        Some(dir) if !dir.as_os_str().is_empty() => dir,
+        _ => Path::new("."),
+    };
+    dir.join("keys").join("ed25519.key")
 }
 
 /// [`config_path`] with its inputs made explicit, for testing.

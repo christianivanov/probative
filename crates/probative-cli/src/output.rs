@@ -102,63 +102,147 @@ pub fn write_private_json(
     Ok(())
 }
 
-/// Prints the summary of a provisional `verify`.
-pub fn raw_report(report: &crate::verify::RawReport) {
-    println!(
-        "{} ({} recipe, {})",
-        report.repo_url, report.recipe.kind, report.sanitizer
-    );
-    let sides = std::iter::once(("affected", &report.vulnerable))
-        .chain(report.fix.as_ref().map(|fix| ("fix", fix)));
-    for (label, side) in sides {
-        println!();
-        println!("{label} commit {}", side.commit);
-        if let Some(failure) = &side.build_failed {
-            let timeout = if failure.timed_out {
-                " (time limit)"
-            } else {
-                ""
-            };
-            println!(
-                "  build failed while {}{timeout}: {}",
-                failure.stage, failure.detail
-            );
-            continue;
-        }
-        println!(
-            "  build image {}",
-            side.build_image_digest.as_deref().unwrap_or("-")
-        );
-        for (n, run) in side.runs.iter().enumerate() {
-            let mut status = match run.exit_code {
-                Some(code) => format!("exit {code}"),
-                None => "no exit code".to_owned(),
-            };
-            if run.oom_killed {
-                status.push_str(", killed for memory");
-            }
-            if run.timed_out {
-                status.push_str(", time limit");
-            }
-            let finding = match &run.asan {
-                Some(asan) => format!(
-                    "{}{} at {}",
-                    asan.kind,
-                    asan.access.map(|a| format!(" {a}")).unwrap_or_default(),
-                    asan.frames
-                        .iter()
-                        .find(|f| f.contains(" /src/"))
-                        .map_or("?", String::as_str)
-                ),
-                None => "no AddressSanitizer report".to_owned(),
-            };
-            println!("  run {}: {status}, {} ms, {finding}", n + 1, run.wall_ms);
-        }
+/// Prints the human summary of a verdict (section 12 of the design).
+pub fn verdict_summary(verdict: &serde_json::Value, path: &std::path::Path) {
+    for line in verdict_lines(verdict) {
+        println!("{line}");
     }
+    println!("saved:   {}", path.display());
+}
+
+/// The lines of [`verdict_summary`], without the path.
+pub fn verdict_lines(v: &serde_json::Value) -> Vec<String> {
+    let text = |pointer: &str| v.pointer(pointer).and_then(|x| x.as_str()).unwrap_or("");
+    let mut lines = Vec::new();
+    let mut outcome = text("/outcome").to_owned();
+    if let Some(reason) = v.get("inconclusive_reason").and_then(|x| x.as_str()) {
+        outcome.push_str(&format!(" ({reason}"));
+        if let Some(detail) = v.get("inconclusive_detail").and_then(|x| x.as_str()) {
+            outcome.push_str(&format!(": {detail}"));
+        }
+        outcome.push(')');
+    }
+    lines.push(format!("outcome: {outcome}"));
+    lines.push(format!(
+        "target:  {} @ {}",
+        text("/target/repo_url"),
+        &text("/target/commit")[..text("/target/commit").len().min(12)]
+    ));
+    if let Some(finding) = v.get("finding") {
+        let access = finding
+            .get("access")
+            .and_then(|x| x.as_str())
+            .map(|a| format!(" {a}"))
+            .unwrap_or_default();
+        let frames: Vec<&str> = finding
+            .get("top_project_frames")
+            .and_then(|x| x.as_array())
+            .map(|a| a.iter().filter_map(|f| f.as_str()).take(3).collect())
+            .unwrap_or_default();
+        let at = if frames.is_empty() {
+            "no project frame".to_owned()
+        } else {
+            frames.join(" < ")
+        };
+        lines.push(format!(
+            "finding: {}{access} in {at}",
+            text("/finding/kind")
+        ));
+    }
+    if text("/outcome") == "reproduced" {
+        lines.push(format!("claim:   {}", text("/claim_match")));
+        lines.push(format!(
+            "severity hint: {} ({})",
+            text("/severity_hint/value"),
+            text("/severity_hint/rationale")
+        ));
+    }
+    if let Some(fix) = v.get("fix") {
+        let fixed = match fix.get("fixed_by_commit").and_then(|x| x.as_bool()) {
+            Some(true) => "fixed by the commit".to_owned(),
+            Some(false) => "NOT fixed: the same bug reproduces".to_owned(),
+            None => fix
+                .get("note")
+                .and_then(|x| x.as_str())
+                .unwrap_or("not judged")
+                .to_owned(),
+        };
+        lines.push(format!(
+            "fix:     {} is {}; {fixed}",
+            &text("/fix/commit")[..text("/fix/commit").len().min(12)],
+            text("/fix/outcome")
+        ));
+    }
+    if let Some(duplicates) = v.get("duplicates_of").and_then(|x| x.as_array())
+        && !duplicates.is_empty()
+    {
+        lines.push(format!(
+            "duplicates: {} earlier verdict(s) with the same signature",
+            duplicates.len()
+        ));
+    }
+    lines.push(format!(
+        "verdict: {} (key {})",
+        text("/id"),
+        text("/signature/key_id")
+    ));
+    lines.push(format!("repeat:  {}", text("/repro/command")));
+    lines
+}
+
+/// Prints the result of `check`.
+pub fn check_result(checked: &probative_verdict::Checked) {
+    if checked.valid {
+        let trust = if checked.trusted {
+            "trusted"
+        } else {
+            "NOT in your trusted keys"
+        };
+        println!(
+            "valid signature by key {} ({trust})",
+            checked.key_id().unwrap_or("?")
+        );
+        for line in verdict_lines(&checked.verdict) {
+            println!("{line}");
+        }
+    } else {
+        println!(
+            "INVALID: {}",
+            checked.problem.as_deref().unwrap_or("unknown problem")
+        );
+    }
+}
+
+/// Prints the result of `check --rerun`.
+pub fn rerun_result(same: bool, verdict: (&str, &str), rerun: (&str, &str)) {
+    if same {
+        println!("rerun:   same outcome and signature ({})", rerun.0);
+    } else {
+        println!(
+            "rerun:   DIFFERENT: the verdict says {} with signature {}, the rerun gives {} with signature {}",
+            verdict.0, verdict.1, rerun.0, rerun.1
+        );
+    }
+}
+
+/// Prints a public key and how others can trust it.
+pub fn key(
+    path: &std::path::Path,
+    key_id: &str,
+    public_key: &str,
+    trust_line: &str,
+    created: bool,
+) {
+    if created {
+        println!("created a signing key at {}", path.display());
+    } else {
+        println!("signing key: {}", path.display());
+    }
+    println!("key id:      {key_id}");
+    println!("public key:  {public_key}");
     println!();
-    println!(
-        "No verdict yet: this version runs the PoC but does not decide. Use --json for the raw runs."
-    );
+    println!("To trust verdicts signed with this key, add this entry to [trust] keys:");
+    println!("  \"{trust_line}\"");
 }
 
 /// Prints a fatal error, with its chain of causes.

@@ -18,7 +18,9 @@ pub mod random;
 mod run;
 pub mod values;
 
-pub use config::{Config, ConfigError, LoadedConfig, config_path, load_config};
+pub use config::{
+    Config, ConfigError, LoadedConfig, config_path, data_dir, load_config, signing_key_path,
+};
 pub use domain::{Access, BugKind, FoundWith, Lang, NetRole, PeerLang, Sanitizer};
 pub use error::{ManifestError, ValueError};
 pub use load::{

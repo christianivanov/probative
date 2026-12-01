@@ -1,5 +1,27 @@
-//! Verdicts for Probative.
+//! Verdicts for Probative: the signed, canonical JSON record of a
+//! verification (section 11 of the design).
 //!
-//! This crate will build verdicts from oracle decisions, serialise them as
-//! canonical JSON (RFC 8785), sign them with Ed25519, and store and deduplicate
-//! them.
+//! - [`UnsignedVerdict`] is built only from the oracle's
+//!   [`Decision`](probative_oracle::Decision), and is the only thing that can
+//!   be signed: a verdict read back from a file can be checked, never signed
+//!   again.
+//! - The signed bytes are the JCS (RFC 8785) serialization of the verdict
+//!   without its `signature` field; the signature is Ed25519 ([`keys`]).
+//! - [`check()`] verifies a verdict file's shape and signature,
+//!   and says whether the key is trusted.
+//! - [`Store`] keeps verdicts on disk and finds duplicates by signature.
+
+pub mod check;
+pub mod keys;
+mod store;
+mod verdict;
+
+pub use check::{CheckError, Checked, TrustList, check};
+pub use keys::{
+    KeyError, key_id, public_key_base64, read_signing_key, trust_line, write_signing_key,
+};
+pub use store::{IndexEntry, Store};
+pub use verdict::{
+    BuildFacts, PocFacts, SCHEMA_VERSION, SignedVerdict, UnsignedVerdict, VerdictContext,
+    VerdictError,
+};

@@ -24,14 +24,16 @@
   "run_image_digest": "sha256:acba25512100f80b56fc3ccd14c65be55d94800cda77585c5f41a887e398f9be",
   "runs": [
     {
-      "exit_code": 1,
+      "exit_code": 97,
+      "sanitizer_exit_code": 97,
       "wall_ms": 812,
       "oom_killed": false,
       "timed_out": false,
       "signature": "888dbab2d734916770c342b59b729711fb392625395e271d4989db454cd5537c"
     },
     {
-      "exit_code": 1,
+      "exit_code": 97,
+      "sanitizer_exit_code": 97,
       "wall_ms": 798,
       "oom_killed": false,
       "timed_out": false,
@@ -39,7 +41,8 @@
       "event": null
     },
     {
-      "exit_code": 1,
+      "exit_code": 97,
+      "sanitizer_exit_code": 97,
       "wall_ms": 805,
       "oom_killed": false,
       "timed_out": false,

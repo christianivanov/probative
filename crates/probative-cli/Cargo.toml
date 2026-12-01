@@ -15,6 +15,7 @@ probative-build.workspace = true
 probative-core.workspace = true
 probative-oracle.workspace = true
 probative-sandbox.workspace = true
+probative-verdict.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio = { workspace = true, features = ["rt", "macros"] }

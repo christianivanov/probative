@@ -23,6 +23,7 @@
   "runs": [
     {
       "exit_code": 0,
+      "sanitizer_exit_code": 97,
       "wall_ms": 10,
       "oom_killed": false,
       "timed_out": false,

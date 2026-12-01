@@ -1,5 +1,6 @@
-//! `probative verify` end to end with the three recipes, and the refusal of
-//! a commit that only exists in a pull request. It needs Docker, network,
+//! `probative verify` end to end with the three recipes, signed verdicts
+//! checked and rerun with `probative check`, and the refusal of a commit that
+//! only exists in a pull request. It needs Docker, network,
 //! the images and builds of the recipe tests (or the time to make them) and
 //! an explicit opt-in:
 //!
@@ -114,14 +115,21 @@ struct Run {
     report: Option<serde_json::Value>,
 }
 
+fn probative(root: &Path) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_probative"));
+    command
+        .env("PROBATIVE_CONFIG", root.join("config.toml"))
+        .env("PROBATIVE_DATA", root.join("data"));
+    command
+}
+
 fn verify(root: &Path, case: &str) -> Run {
     let out = root.join(format!("{case}.json"));
-    let output = Command::new(env!("CARGO_BIN_EXE_probative"))
+    let output = probative(root)
         .args(["verify", "--manifest"])
         .arg(root.join(case).join("probative.toml"))
         .arg("--out")
         .arg(&out)
-        .env("PROBATIVE_CONFIG", root.join("config.toml"))
         .output()
         .unwrap();
     let report = std::fs::read_to_string(&out)
@@ -130,7 +138,7 @@ fn verify(root: &Path, case: &str) -> Run {
     if let Some(report) = &report {
         use std::os::unix::fs::PermissionsExt;
         let mode = std::fs::metadata(&out).unwrap().permissions().mode();
-        assert_eq!(mode & 0o777, 0o600, "the raw report is private");
+        assert_eq!(mode & 0o777, 0o600, "the verdict is private");
         println!("{case}: {}", summary(report));
     }
     Run {
@@ -140,21 +148,26 @@ fn verify(root: &Path, case: &str) -> Run {
     }
 }
 
-fn kinds(side: &serde_json::Value) -> Vec<String> {
-    side["runs"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|run| run["asan"]["kind"].as_str().unwrap_or("none").to_owned())
-        .collect()
+fn summary(verdict: &serde_json::Value) -> String {
+    format!(
+        "{} {} {}, fix {}",
+        verdict["outcome"],
+        verdict["finding"]["kind"],
+        verdict["inconclusive_reason"],
+        verdict["fix"]
+    )
 }
 
-fn summary(report: &serde_json::Value) -> String {
-    let mut text = format!("affected {:?}", kinds(&report["vulnerable"]));
-    if !report["fix"].is_null() {
-        text.push_str(&format!(", fix {:?}", kinds(&report["fix"])));
-    }
-    text
+fn check(root: &Path, args: &[&str]) -> (Option<i32>, String) {
+    let output = probative(root).arg("check").args(args).output().unwrap();
+    (
+        output.status.code(),
+        format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        ),
+    )
 }
 
 const CONFIG: &str = r#"[allowlist]
@@ -167,6 +180,8 @@ repos = [
 
 [limits.run]
 memory_mb = 5120    # Exiv2 CVE-2026-27596 allocates about 4 GB before the read
+cpu_seconds = 240   # and each run takes 45 to 75 s of CPU, more on a busy host
+wall_seconds = 300
 
 [limits.build]
 memory_mb = 5120    # below a 6 GiB Docker VM
@@ -188,6 +203,12 @@ async fn verify_runs_the_three_recipes_and_refuses_unreviewed_commits() {
         recipes.display().to_string()
     );
     write(&root.join("config.toml"), config.as_bytes());
+    let keys = probative(root).args(["keys", "init"]).output().unwrap();
+    assert!(
+        keys.status.success(),
+        "{}",
+        String::from_utf8_lossy(&keys.stderr)
+    );
 
     // ARVO, with the fix image as the fix commit.
     write(
@@ -209,12 +230,43 @@ fuzz_target = "rpc_fuzzer"
     );
     write(&root.join("arvo/poc/testcase"), &arvo_testcase().await);
     let run = verify(root, "arvo");
-    assert_eq!(run.code, Some(20), "{}", run.stderr);
-    let report = run.report.unwrap();
-    assert_eq!(report["provisional"], true);
-    assert_eq!(report["recipe"]["arvo_id"], "42522326");
-    assert_eq!(kinds(&report["vulnerable"]), ["global-buffer-overflow"; 3]);
-    assert_eq!(kinds(&report["fix"]), ["none"; 3]);
+    assert_eq!(run.code, Some(0), "{}", run.stderr);
+    let verdict = run.report.unwrap();
+    assert_eq!(verdict["outcome"], "reproduced");
+    assert_eq!(verdict["build"]["arvo_id"], "42522326");
+    assert_eq!(verdict["finding"]["kind"], "global-buffer-overflow");
+    assert_eq!(verdict["finding"]["access"], "read");
+    assert_eq!(verdict["fix"]["outcome"], "not_reproduced");
+    assert_eq!(verdict["fix"]["fixed_by_commit"], true);
+    for run in verdict["runs"].as_array().unwrap() {
+        assert_eq!(run["exit_code"], run["sanitizer_exit_code"]);
+    }
+    // The verdict checks with the operator's own key, reruns the same, and
+    // breaks if edited.
+    let file = root.join("arvo.json");
+    let (code, out) = check(root, &[file.to_str().unwrap()]);
+    assert_eq!(code, Some(0), "{out}");
+    let manifest = root.join("arvo/probative.toml");
+    let (code, out) = check(
+        root,
+        &[
+            file.to_str().unwrap(),
+            "--rerun",
+            "--manifest",
+            manifest.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(code, Some(0), "{out}");
+    assert!(out.contains("same outcome and signature"), "{out}");
+    let tampered = root.join("tampered.json");
+    let mut edited = verdict.clone();
+    edited["finding"]["access"] = "write".into();
+    write(
+        &tampered,
+        serde_json::to_string_pretty(&edited).unwrap().as_bytes(),
+    );
+    let (code, out) = check(root, &[tampered.to_str().unwrap()]);
+    assert_eq!(code, Some(5), "{out}");
 
     // OSS-Fuzz, with a harmless input: three clean runs.
     write(
@@ -235,11 +287,11 @@ fuzz_target = "xml"
     );
     write(&root.join("oss_fuzz/poc/input"), b"probative");
     let run = verify(root, "oss_fuzz");
-    assert_eq!(run.code, Some(20), "{}", run.stderr);
-    let report = run.report.unwrap();
-    assert_eq!(kinds(&report["vulnerable"]), ["none"; 3]);
+    assert_eq!(run.code, Some(10), "{}", run.stderr);
+    let verdict = run.report.unwrap();
+    assert_eq!(verdict["outcome"], "not_reproduced");
     assert!(
-        report["vulnerable"]["runs"]
+        verdict["runs"]
             .as_array()
             .unwrap()
             .iter()
@@ -266,10 +318,11 @@ argv = ["-pp", "{poc}"]
     );
     write(&root.join("manual/poc/issue_3511_poc.eps"), &exiv2_poc());
     let run = verify(root, "manual");
-    assert_eq!(run.code, Some(20), "{}", run.stderr);
-    let report = run.report.unwrap();
-    assert_eq!(report["recipe"]["recipe_source"], "builtin");
-    assert_eq!(kinds(&report["vulnerable"]), ["heap-buffer-overflow"; 3]);
+    assert_eq!(run.code, Some(0), "{}", run.stderr);
+    let verdict = run.report.unwrap();
+    assert_eq!(verdict["build"]["recipe_source"], "builtin");
+    assert_eq!(verdict["finding"]["kind"], "heap-buffer-overflow");
+    assert_eq!(verdict["severity_hint"]["value"], "medium");
 
     // A commit only in a closed, unmerged pull request from a fork.
     write(

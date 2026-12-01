@@ -195,7 +195,7 @@ Every `verify` run produces a signed JSON verdict with the outcome, the evidence
 
 </details>
 
-Anyone can check a verdict, and optionally reproduce it from scratch:
+Anyone can check a verdict, with Probative or with [independent tools](docs/VERIFYING.md), and optionally reproduce it from scratch:
 
 ```console
 $ probative check verdict.json --rerun --manifest probative.toml

@@ -1,0 +1,89 @@
+{
+  "build": {
+    "arvo_id": "42522326",
+    "base_image_digest": "sha256:0c6e054a9f9087e4d4312bada36de7dc33429c1dc91ee88b1e5515ee04f9693a",
+    "build_image_digest": "sha256:0c6e054a9f9087e4d4312bada36de7dc33429c1dc91ee88b1e5515ee04f9693a",
+    "recipe": "arvo",
+    "sanitizer": "address"
+  },
+  "claim_match": "matches",
+  "created_at": "2026-12-01T11:26:25Z",
+  "dedup_signature": "ebb8b83931b6774524a00c20870498a3600fd7d47f55531ea7bd576e80407f9e",
+  "duplicates_of": [],
+  "finding": {
+    "access": "read",
+    "kind": "global-buffer-overflow",
+    "sanitizer": "address",
+    "summary_line": "SUMMARY: AddressSanitizer: global-buffer-overflow /src/p11-kit/p11-kit/virtual.c:3182:16 in base_C_MessageEncryptInit",
+    "top_project_frames": [
+      "base_C_MessageEncryptInit",
+      "rpc_C_MessageEncryptInit",
+      "p11_rpc_server_handle"
+    ]
+  },
+  "fix": {
+    "commit": "80d25c5ec55243f5d74ec109cd8cbe54352ea9a8",
+    "fixed_by_commit": true,
+    "outcome": "not_reproduced"
+  },
+  "id": "01a2315b-22c4-73cc-9af2-5f6884bc258a",
+  "manifest_sha256": "345436bd4277ba14f0f05f6437d422124bf76bfa4651ac0dbae3e6080cff53c6",
+  "outcome": "reproduced",
+  "poc": {
+    "fuzz_target": "rpc_fuzzer",
+    "sha256": "d944ae309f33f95ba3e6fc1b28f4165a5571bf0c195b6e6ee3640a64d0ff4d30",
+    "type": "fuzz_input"
+  },
+  "repro": {
+    "command": "probative verify --manifest probative.toml",
+    "manifest_sha256": "345436bd4277ba14f0f05f6437d422124bf76bfa4651ac0dbae3e6080cff53c6"
+  },
+  "run_image_digest": "sha256:84cffb1f12933af24eed1f5d1b8c5b4f9e1af68a480928424f7c506d77244915",
+  "runs": [
+    {
+      "event": null,
+      "exit_code": 114,
+      "oom_killed": false,
+      "sanitizer_exit_code": 114,
+      "signature": "ebb8b83931b6774524a00c20870498a3600fd7d47f55531ea7bd576e80407f9e",
+      "timed_out": false,
+      "wall_ms": 239
+    },
+    {
+      "event": null,
+      "exit_code": 119,
+      "oom_killed": false,
+      "sanitizer_exit_code": 119,
+      "signature": "ebb8b83931b6774524a00c20870498a3600fd7d47f55531ea7bd576e80407f9e",
+      "timed_out": false,
+      "wall_ms": 157
+    },
+    {
+      "event": null,
+      "exit_code": 112,
+      "oom_killed": false,
+      "sanitizer_exit_code": 112,
+      "signature": "ebb8b83931b6774524a00c20870498a3600fd7d47f55531ea7bd576e80407f9e",
+      "timed_out": false,
+      "wall_ms": 176
+    }
+  ],
+  "schema_version": "0.1",
+  "severity_hint": {
+    "rationale": "global-buffer-overflow read: out-of-bounds read",
+    "source": "heuristic",
+    "value": "medium"
+  },
+  "signature": {
+    "alg": "ed25519",
+    "key_id": "f3a526f0b21c3b8d",
+    "public_key": "IlHkJyoG5fvESkmRfT/NfP9JTnx2SYRfyfQlplbuH10=",
+    "value": "8KLMr6v01jkm+e0Z7avJfkJsh607XkAFXSjkRG38E9wKivBBlMugmap77zYhJ5YBPLaayV1s4WQ5YbSbzFX9Dg=="
+  },
+  "target": {
+    "commit": "7fe7e5d95d9197e7f52aab314468d424acc6ac88",
+    "fix_commit": "80d25c5ec55243f5d74ec109cd8cbe54352ea9a8",
+    "repo_url": "https://github.com/p11-glue/p11-kit"
+  },
+  "tool_version": "probative 0.1.0"
+}

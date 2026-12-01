@@ -81,7 +81,19 @@ fn check_examples(schema: &str, kind: &str) {
     let validator = load_schema(schema);
     let base = docs_dir().join("examples");
 
-    for path in examples(&base.join(kind).join("valid")) {
+    let signed = base.join(kind).join("signed");
+    let signed_examples = if signed.is_dir() {
+        examples(&signed)
+            .into_iter()
+            .filter(|p| p.extension().is_some_and(|e| e == "json"))
+            .collect()
+    } else {
+        Vec::new()
+    };
+    for path in examples(&base.join(kind).join("valid"))
+        .into_iter()
+        .chain(signed_examples)
+    {
         let found = errors(&validator, &load_instance(&path));
         assert!(
             found.is_empty(),

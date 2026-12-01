@@ -177,7 +177,7 @@ Each control names where it will be enforced and how it will be tested.
 - Verdicts are serialized as canonical JSON (RFC 8785) and signed with Ed25519. The signature covers every field except the signature itself.
 - Only the oracle's `Decision` can become a verdict, and only a verdict built from one can be signed: a verdict read back from a file can be checked, never signed again.
 - `probative check` checks that the file has the shape of a verdict, verifies the signature, checks that the key id matches the public key, and reports whether the key is the operator's own or in `[trust] keys`. `check --rerun` reproduces the case from its manifest (which must have the hash the verdict records, and a manual recipe the recorded hash) and compares the outcome and dedup signature.
-- **Enforced in:** `probative-verdict`. **Tested by:** tests where any edited field invalidates the signature, schema checks of verdicts for every outcome, a CLI test in which a verdict signed with one configuration and key is checked with another (untrusted, then trusted, then edited), and an opt-in Docker test that checks and reruns a real ARVO verdict.
+- **Enforced in:** `probative-verdict`. **Tested by:** tests where any edited field invalidates the signature, schema checks of verdicts for every outcome, a CLI test in which a verdict signed with one configuration and key is checked with another (untrusted, then trusted, then edited), signed example verdicts checked with `probative check` and with an independent Python verifier ([VERIFYING.md](VERIFYING.md)), and an opt-in Docker test that checks and reruns a real ARVO verdict.
 
 ### C13: Signing key protection
 

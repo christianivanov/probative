@@ -49,8 +49,12 @@ enum Command {
         #[arg(long)]
         no_fix: bool,
         /// Print the verdict as JSON instead of a summary.
-        #[arg(long)]
+        #[arg(long, conflicts_with = "markdown")]
         json: bool,
+        /// Print a Markdown summary for an issue or an advisory instead. It
+        /// never includes PoC bytes or report text.
+        #[arg(long)]
+        markdown: bool,
     },
     /// Check a verdict: its schema, its signature and whether you trust the
     /// key. Exit code: 0 valid and trusted, 4 valid but untrusted key, 5
@@ -148,6 +152,7 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
             out,
             no_fix,
             json,
+            markdown,
         } => {
             let path = probative_core::config_path()?;
             let loaded = probative_core::load_config(&path)?;
@@ -160,6 +165,8 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
                     }
                     if json {
                         output::json(value)?;
+                    } else if markdown {
+                        output::text(&probative_verdict::markdown::summary(value));
                     } else {
                         output::verdict_summary(value, &verified.path);
                     }
@@ -310,6 +317,17 @@ mod tests {
             }
         ));
         assert!(Cli::try_parse_from(["probative", "verify"]).is_err());
+        assert!(
+            Cli::try_parse_from([
+                "probative",
+                "verify",
+                "--manifest",
+                "p",
+                "--json",
+                "--markdown"
+            ])
+            .is_err()
+        );
         assert!(Cli::try_parse_from(["probative", "check", "v.json"]).is_ok());
         assert!(Cli::try_parse_from(["probative", "check", "v.json", "--rerun"]).is_err());
         assert!(

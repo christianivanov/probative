@@ -245,6 +245,11 @@ pub fn key(
     println!("  \"{trust_line}\"");
 }
 
+/// Prints text as it is on stdout.
+pub fn text(text: &str) {
+    print!("{text}");
+}
+
 /// Prints a fatal error, with its chain of causes.
 pub fn error(error: &anyhow::Error) {
     eprintln!("error: {error:#}");

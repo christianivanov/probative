@@ -176,7 +176,7 @@ Every `verify` run produces a signed JSON verdict with the outcome, the evidence
 </details>
 
 <details>
-<summary><b>Summary ready to paste into an issue or advisory</b> (planned, illustrative)</summary>
+<summary><b>Summary ready to paste into an issue or advisory</b> (<code>verify --markdown</code>, illustrative)</summary>
 
 <br>
 

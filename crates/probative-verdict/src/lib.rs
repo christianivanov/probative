@@ -9,10 +9,12 @@
 //!   without its `signature` field; the signature is Ed25519 ([`keys`]).
 //! - [`check()`] verifies a verdict file's shape and signature,
 //!   and says whether the key is trusted.
+//! - [`markdown::summary`] renders a verdict for an issue or an advisory.
 //! - [`Store`] keeps verdicts on disk and finds duplicates by signature.
 
 pub mod check;
 pub mod keys;
+pub mod markdown;
 mod store;
 mod verdict;
 

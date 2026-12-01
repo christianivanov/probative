@@ -1,0 +1,18 @@
+---
+source: crates/probative-verdict/tests/markdown.rs
+expression: text
+---
+**Probative verdict: reproduced**
+
+| | |
+| --- | --- |
+| Result | `reproduced` |
+| Target | `https://github.com/example/project` at `0123456789ab` |
+| Finding | `heap-buffer-overflow` (write) in `store_byte` ← `parse_header` ← `main` (AddressSanitizer) |
+| Runs | 3 of 3 with the same signature |
+| Report claim | matches |
+| Severity hint | high (heuristic) |
+| Fix `89abcdef0123` | removes the crash |
+| Verdict | `<id>`, signed by key `dbc298251c51321b` |
+
+Re-run with `probative verify --manifest probative.toml`, or check the signed verdict with `probative check`. Confidential until disclosure: do not post it publicly while the report is under embargo.

@@ -1,0 +1,14 @@
+---
+source: crates/probative-verdict/tests/markdown.rs
+expression: text
+---
+**Probative verdict: inconclusive**
+
+| | |
+| --- | --- |
+| Result | `inconclusive`: `timeout` |
+| Target | `https://github.com/example/project` at `0123456789ab` |
+| Runs | 3 |
+| Verdict | `<id>`, signed by key `dbc298251c51321b` |
+
+Re-run with `probative verify --manifest probative.toml`, or check the signed verdict with `probative check`. Confidential until disclosure: do not post it publicly while the report is under embargo.

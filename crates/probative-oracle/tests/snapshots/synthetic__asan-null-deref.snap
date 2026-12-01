@@ -8,9 +8,10 @@ kind: NullDeref
 access: Some(Write)
 description: SEGV on unknown address 0x… (pc 0x… bp 0x… sp 0x… T0)
 summary: SUMMARY: AddressSanitizer: SEGV /src/fixtures/src/null_deref.c:8:70 in set_next_value
+signature: 3770a3d8790de66718da6d5e6f959cc3bc2f57ec889f5506e16822987182397e
 frames: 5
-  #0 set_next_value | /src/fixtures/src/null_deref.c:8:70 | -
-  #1 main | /src/fixtures/src/null_deref.c:12:3 | -
-  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
-  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
-  #4 _start | - | /out/bin/null_deref+0x2c364
+  #0 Project set_next_value | /src/fixtures/src/null_deref.c:8:70 | - | set_next_value
+  #1 Project main | /src/fixtures/src/null_deref.c:12:3 | - | main
+  #2 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #3 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #4 Runtime _start | - | /out/bin/null_deref+0x2c364 | _start

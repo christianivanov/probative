@@ -8,9 +8,10 @@ kind: StackBufferOverflow
 access: Some(Write)
 description: stack-buffer-overflow on address 0x… at pc 0x… bp 0x… sp 0x…
 summary: SUMMARY: AddressSanitizer: stack-buffer-overflow /src/fixtures/src/stack_buffer_overflow.c:6:13 in fill
+signature: 645378f642cb5619fc6569ad0a4891594417d11822916dd15ddeb7c3e0f9c442
 frames: 5
-  #0 fill | /src/fixtures/src/stack_buffer_overflow.c:6:13 | -
-  #1 main | /src/fixtures/src/stack_buffer_overflow.c:10:3 | -
-  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
-  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
-  #4 _start | - | /out/bin/stack_buffer_overflow+0x2c364
+  #0 Project fill | /src/fixtures/src/stack_buffer_overflow.c:6:13 | - | fill
+  #1 Project main | /src/fixtures/src/stack_buffer_overflow.c:10:3 | - | main
+  #2 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #3 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #4 Runtime _start | - | /out/bin/stack_buffer_overflow+0x2c364 | _start

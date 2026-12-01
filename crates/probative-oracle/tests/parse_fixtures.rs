@@ -11,7 +11,9 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use probative_oracle::{count_reports, libfuzzer_event, parse_report};
+use probative_oracle::{
+    ClassifyContext, count_reports, frames, libfuzzer_event, parse_report, signature,
+};
 
 fn fixture_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/sanitizer")
@@ -62,7 +64,14 @@ fn redact(text: &str) -> String {
     out
 }
 
-fn render(stderr: &[u8]) -> String {
+/// The source directory recorded next to a fixture.
+fn repo_dir(txt: &Path) -> String {
+    let meta: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(txt.with_extension("json")).unwrap()).unwrap();
+    meta["repo_dir"].as_str().unwrap().to_owned()
+}
+
+fn render(stderr: &[u8], repo_dir: &str) -> String {
     let mut out = String::new();
     writeln!(out, "reports: {}", count_reports(stderr)).unwrap();
     writeln!(out, "libfuzzer_event: {:?}", libfuzzer_event(stderr)).unwrap();
@@ -80,9 +89,22 @@ fn render(stderr: &[u8]) -> String {
         report.summary_line.as_deref().map_or("-".into(), redact)
     )
     .unwrap();
+    let dependency_dirs = ["third_party", "vendor", "deps", "external"].map(str::to_owned);
+    let ctx = ClassifyContext {
+        repo_dir: Some(repo_dir),
+        dependency_dirs: &dependency_dirs,
+    };
+    let classified = frames(&report.frames, &ctx);
+    writeln!(
+        out,
+        "signature: {}",
+        signature(&report.kind, report.access, &classified)
+            .map_or("-".to_owned(), |s| s.as_str().to_owned())
+    )
+    .unwrap();
     writeln!(out, "frames: {}", report.frames.len()).unwrap();
     // Deep stacks (stack-overflow) are cut to keep snapshots readable.
-    for frame in report.frames.iter().take(12) {
+    for (frame, class) in report.frames.iter().zip(&classified).take(12) {
         let location = match (&frame.file, frame.line, frame.column) {
             (Some(file), Some(line), Some(column)) => format!("{file}:{line}:{column}"),
             (Some(file), Some(line), None) => format!("{file}:{line}"),
@@ -91,11 +113,17 @@ fn render(stderr: &[u8]) -> String {
         };
         writeln!(
             out,
-            "  #{} {} | {} | {}",
+            "  #{} {:?} {} | {} | {} | {}",
             frame.index,
+            class.class,
             frame.function.as_deref().unwrap_or("-"),
             location,
-            frame.module.as_deref().unwrap_or("-")
+            frame.module.as_deref().unwrap_or("-"),
+            if class.function.is_empty() {
+                "-"
+            } else {
+                &class.function
+            },
         )
         .unwrap();
     }
@@ -112,7 +140,7 @@ fn every_fixture_parses_as_recorded() {
     settings.bind(|| {
         for (name, path) in fixtures {
             let stderr = std::fs::read(&path).unwrap();
-            insta::assert_snapshot!(name, render(&stderr));
+            insta::assert_snapshot!(name, render(&stderr, &repo_dir(&path)));
         }
     });
 }

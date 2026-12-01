@@ -8,9 +8,10 @@ kind: DivisionByZero
 access: None
 description: division by zero
 summary: SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior division_by_zero.c:3:66
+signature: 629ae114c87af31eef544398ddbbcd0ba78c5c2235cd4336a607f48ec2c43536
 frames: 5
-  #0 average | /src/fixtures/src/division_by_zero.c:3:66 | -
-  #1 main | /src/fixtures/src/division_by_zero.c:6:10 | -
-  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
-  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
-  #4 _start | - | /out/bin/division_by_zero+0x53d4
+  #0 Project average | /src/fixtures/src/division_by_zero.c:3:66 | - | average
+  #1 Project main | /src/fixtures/src/division_by_zero.c:6:10 | - | main
+  #2 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #3 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #4 Runtime _start | - | /out/bin/division_by_zero+0x53d4 | _start

@@ -8,11 +8,14 @@
 //! The `Decision` type itself, with private fields and no `Deserialize`, is
 //! added together with the decision table.
 //!
+//! - [`frames`]: frame normalization, classification and dedup signatures.
 //! - [`parse`]: the parser of AddressSanitizer and UndefinedBehaviorSanitizer
 //!   reports and libFuzzer events.
 
+pub mod frames;
 pub mod parse;
 
+pub use frames::{ClassifyContext, classify, frames, normalize_function, signature};
 pub use parse::{RawFrame, Report, count_reports, libfuzzer_event, parse_report};
 
 use probative_core::{Access, BugKind, Sanitizer, Sha256};

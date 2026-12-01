@@ -8,9 +8,10 @@ kind: SegvUnknownAddress
 access: Some(Read)
 description: SEGV on unknown address 0x… (pc 0x… bp 0x… sp 0x… T0)
 summary: SUMMARY: AddressSanitizer: SEGV /src/fixtures/src/segv_unknown_address.c:4:57 in read_at
+signature: 4700ff861f8b4bbad47bf279cb461fa3a1c7353b3f8624145af9665c06ba5e6e
 frames: 5
-  #0 read_at | /src/fixtures/src/segv_unknown_address.c:4:57 | -
-  #1 main | /src/fixtures/src/segv_unknown_address.c:7:10 | -
-  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
-  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
-  #4 _start | - | /out/bin/segv_unknown_address+0x2c364
+  #0 Project read_at | /src/fixtures/src/segv_unknown_address.c:4:57 | - | read_at
+  #1 Project main | /src/fixtures/src/segv_unknown_address.c:7:10 | - | main
+  #2 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #3 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #4 Runtime _start | - | /out/bin/segv_unknown_address+0x2c364 | _start

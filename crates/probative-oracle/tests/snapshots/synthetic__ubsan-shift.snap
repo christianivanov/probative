@@ -8,9 +8,10 @@ kind: Shift
 access: None
 description: shift exponent 40 is too large for 32-bit type 'int'
 summary: SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior shift.c:3:63
+signature: 2f95ac73dc530ee776158ca31396b5140782cbd0a036dd3cacd7ce8fe158eeac
 frames: 5
-  #0 scale | /src/fixtures/src/shift.c:3:63 | -
-  #1 main | /src/fixtures/src/shift.c:6:10 | -
-  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
-  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
-  #4 _start | - | /out/bin/shift+0x53d4
+  #0 Project scale | /src/fixtures/src/shift.c:3:63 | - | scale
+  #1 Project main | /src/fixtures/src/shift.c:6:10 | - | main
+  #2 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #3 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #4 Runtime _start | - | /out/bin/shift+0x53d4 | _start

@@ -6,5 +6,6 @@
   "exit_code": 83,
   "oom_killed": false,
   "sanitizer_exit_code": 83,
-  "timed_out": false
+  "timed_out": false,
+  "repo_dir": "/src/fixtures"
 }

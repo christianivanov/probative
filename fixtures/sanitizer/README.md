@@ -2,7 +2,7 @@
 
 Real sanitizer output, used by the oracle's tests. Nothing here is written by hand: every file is what a program printed on stderr when it ran in Probative's sandbox, with Probative's sanitizer options and the run's secret exit code ([threat model C22](../../docs/THREAT_MODEL.md#c22-sanitizer-reports-are-bound-to-a-secret-exit-code)).
 
-Each `<name>.txt` has a `<name>.json` next to it with what the oracle needs besides stderr: the command (`argv`), the process exit code (`exit_code`), the secret code the sanitizer runtime was given (`sanitizer_exit_code`), and whether the run timed out or ran out of memory.
+Each `<name>.txt` has a `<name>.json` next to it with what the oracle needs besides stderr: the command (`argv`), the process exit code (`exit_code`), the secret code the sanitizer runtime was given (`sanitizer_exit_code`), whether the run timed out or ran out of memory, and the project's source directory in the build (`repo_dir`), which the oracle uses to classify frames.
 
 ## `synthetic/`
 

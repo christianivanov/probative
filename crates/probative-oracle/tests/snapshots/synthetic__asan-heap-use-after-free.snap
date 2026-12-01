@@ -8,9 +8,10 @@ kind: HeapUseAfterFree
 access: Some(Read)
 description: heap-use-after-free on address 0x… at pc 0x… bp 0x… sp 0x…
 summary: SUMMARY: AddressSanitizer: heap-use-after-free /src/fixtures/src/heap_use_after_free.c:16:69 in session_id
+signature: 1ac9426f538013d07dc744376b30463328f3623ab334d6eca7abfde6e2fc373a
 frames: 5
-  #0 session_id | /src/fixtures/src/heap_use_after_free.c:16:69 | -
-  #1 main | /src/fixtures/src/heap_use_after_free.c:21:10 | -
-  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
-  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
-  #4 _start | - | /out/bin/heap_use_after_free+0x2c364
+  #0 Project session_id | /src/fixtures/src/heap_use_after_free.c:16:69 | - | session_id
+  #1 Project main | /src/fixtures/src/heap_use_after_free.c:21:10 | - | main
+  #2 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #3 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #4 Runtime _start | - | /out/bin/heap_use_after_free+0x2c364 | _start

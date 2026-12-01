@@ -301,6 +301,7 @@ async fn generate_sanitizer_fixtures() {
             "sanitizer_exit_code": record.sanitizer_exit_code,
             "timed_out": record.timed_out,
             "oom_killed": record.oom_killed,
+            "repo_dir": build.repo_dir,
         });
         std::fs::write(
             out_dir.join(format!("{}.json", fixture.name)),

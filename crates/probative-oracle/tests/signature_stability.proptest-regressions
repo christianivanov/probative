@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 3d72f45c8d4424c82d80ea13754ead07c6e2d23947a538752f981b879c6c121b # shrinks to a = Noise { pid: 1, addresses: [4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096], lines: [(1, 1), (1, 1), (1, 1), (1, 1)], template: "int", suffix: "" }, b = Noise { pid: 1, addresses: [4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096], lines: [(1, 1), (1, 1), (1, 1), (1, 1)], template: "int", suffix: "" }

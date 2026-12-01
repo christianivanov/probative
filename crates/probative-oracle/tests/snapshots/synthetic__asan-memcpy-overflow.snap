@@ -8,10 +8,11 @@ kind: HeapBufferOverflow
 access: Some(Write)
 description: heap-buffer-overflow on address 0x… at pc 0x… bp 0x… sp 0x…
 summary: SUMMARY: AddressSanitizer: heap-buffer-overflow /src/fixtures/src/memcpy_overflow.c:7:3 in copy_name
+signature: 7cb17b8eb5411d284e19cf7cfef3fc7fc34bcf438f42a57dd0c527f301db6a3c
 frames: 6
-  #0 __asan_memcpy | /src/llvm-project/compiler-rt/lib/asan/asan_interceptors_memintrinsics.cpp:63:3 | -
-  #1 copy_name | /src/fixtures/src/memcpy_overflow.c:7:3 | -
-  #2 main | /src/fixtures/src/memcpy_overflow.c:14:3 | -
-  #3 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
-  #4 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
-  #5 _start | - | /out/bin/memcpy_overflow+0x2c364
+  #0 Runtime __asan_memcpy | /src/llvm-project/compiler-rt/lib/asan/asan_interceptors_memintrinsics.cpp:63:3 | - | __asan_memcpy
+  #1 Project copy_name | /src/fixtures/src/memcpy_overflow.c:7:3 | - | copy_name
+  #2 Project main | /src/fixtures/src/memcpy_overflow.c:14:3 | - | main
+  #3 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #4 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #5 Runtime _start | - | /out/bin/memcpy_overflow+0x2c364 | _start

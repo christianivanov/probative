@@ -8,9 +8,10 @@ kind: Other("undefined-behavior")
 access: None
 description: load of value 3, which is not a valid value for type 'const _Bool'
 summary: SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior invalid_bool.c:6:59
+signature: e38ed91f2b74afaf06fb8c129711988cfac8268f2018212cefcb09f7619e16ea
 frames: 5
-  #0 flag_value | /src/fixtures/src/invalid_bool.c:6:59 | -
-  #1 main | /src/fixtures/src/invalid_bool.c:12:10 | -
-  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
-  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
-  #4 _start | - | /out/bin/invalid_bool+0x53d4
+  #0 Project flag_value | /src/fixtures/src/invalid_bool.c:6:59 | - | flag_value
+  #1 Project main | /src/fixtures/src/invalid_bool.c:12:10 | - | main
+  #2 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #3 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #4 Runtime _start | - | /out/bin/invalid_bool+0x53d4 | _start

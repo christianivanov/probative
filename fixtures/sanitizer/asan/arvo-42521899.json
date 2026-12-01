@@ -9,5 +9,6 @@
   "exit_code": 88,
   "sanitizer_exit_code": 88,
   "timed_out": false,
-  "oom_killed": false
+  "oom_killed": false,
+  "repo_dir": "/src/hunspell"
 }

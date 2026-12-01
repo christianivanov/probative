@@ -20,12 +20,16 @@ async-trait = "0.1"
 # bollard's feature list; no OpenSSL.
 bollard = { version = "0.21", default-features = false }
 clap = { version = "4.6", features = ["derive"] }
+# Demangles C++ names in unsymbolized sanitizer frames.
+cpp_demangle = "0.6"
 directories = "6.0"
 # Only to consume the streams bollard returns; already in the tree through
 # bollard, so it adds no new code.
 futures-util = { version = "0.3", default-features = false }
 # Snapshot tests of the sanitizer parser (dev only).
 insta = "1.49"
+# Property tests of signature stability (dev only).
+proptest = "1.12"
 # Default features pull in HTTP schema resolution and a TLS stack; Probative
 # never resolves schemas over the network.
 jsonschema = { version = "0.63", default-features = false }

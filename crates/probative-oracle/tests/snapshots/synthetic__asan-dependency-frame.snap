@@ -8,9 +8,10 @@ kind: HeapBufferOverflow
 access: Some(Read)
 description: heap-buffer-overflow on address 0x… at pc 0x… bp 0x… sp 0x…
 summary: SUMMARY: AddressSanitizer: heap-buffer-overflow /src/fixtures/src/third_party/minilib.c:7:14 in minilib_sum
+signature: 7aa6d846cb03e462b70d4d2564b729a0072c0654181a73c9aef9e237e1014257
 frames: 5
-  #0 minilib_sum | /src/fixtures/src/third_party/minilib.c:7:14 | -
-  #1 main | /src/fixtures/src/dependency_frame.c:8:10 | -
-  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
-  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
-  #4 _start | - | /out/bin/dependency_frame+0x2c364
+  #0 Dependency minilib_sum | /src/fixtures/src/third_party/minilib.c:7:14 | - | minilib_sum
+  #1 Project main | /src/fixtures/src/dependency_frame.c:8:10 | - | main
+  #2 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #3 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #4 Runtime _start | - | /out/bin/dependency_frame+0x2c364 | _start

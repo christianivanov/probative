@@ -8,13 +8,14 @@ kind: HeapBufferOverflow
 access: Some(Write)
 description: heap-buffer-overflow on address 0x… at pc 0x… bp 0x… sp 0x…
 summary: SUMMARY: AddressSanitizer: heap-buffer-overflow /src/fixtures/src/fuzz_heap_overflow.c:12:16 in decode_record
+signature: 98f740e4a696b63f7278c8910e6c7a30ce2fbe6f5ad578a9f8086cf703f3b065
 frames: 9
-  #0 decode_record | /src/fixtures/src/fuzz_heap_overflow.c:12:16 | -
-  #1 LLVMFuzzerTestOneInput | /src/fixtures/src/fuzz_heap_overflow.c:18:5 | -
-  #2 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13 | -
-  #3 fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6 | -
-  #4 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9 | -
-  #5 main | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10 | -
-  #6 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
-  #7 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
-  #8 _start | - | /out/fuzz_heap_overflow+0x3cc44
+  #0 Project decode_record | /src/fixtures/src/fuzz_heap_overflow.c:12:16 | - | decode_record
+  #1 Harness LLVMFuzzerTestOneInput | /src/fixtures/src/fuzz_heap_overflow.c:18:5 | - | LLVMFuzzerTestOneInput
+  #2 Runtime fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13 | - | fuzzer::Fuzzer::ExecuteCallback
+  #3 Runtime fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6 | - | fuzzer::RunOneTest
+  #4 Runtime fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9 | - | fuzzer::FuzzerDriver
+  #5 Runtime main | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10 | - | main
+  #6 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #7 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #8 Runtime _start | - | /out/fuzz_heap_overflow+0x3cc44 | _start

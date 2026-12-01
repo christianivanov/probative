@@ -8,16 +8,17 @@ kind: HeapBufferOverflow
 access: Some(Write)
 description: heap-buffer-overflow on address 0x… at pc 0x… bp 0x… sp 0x…
 summary: SUMMARY: AddressSanitizer: heap-buffer-overflow /src/freetype2/src/cff/cffparse.c:1287:22 in cff_parser_run
+signature: 4999caaa96e6c7c8aced9bcf81b5ff50fcc97de49966791d567a4d07d5c0cd07
 frames: 14
-  #0 cff_parser_run | /src/freetype2/src/cff/cffparse.c:1287:22 | -
-  #1 cff_subfont_load | /src/freetype2/src/cff/cffload.c:1451:15 | -
-  #2 cff_font_load | /src/freetype2/src/cff/cffload.c:1615:13 | -
-  #3 cff_face_init | /src/freetype2/src/cff/cffobjs.c:582:15 | -
-  #4 open_face | /src/freetype2/src/base/ftobjs.c:1180:15 | -
-  #5 FT_Open_Face | /src/freetype2/src/base/ftobjs.c:2195:19 | -
-  #6 FT_New_Memory_Face | /src/freetype2/src/base/ftobjs.c:1270:12 | -
-  #7 LLVMFuzzerTestOneInput | /src/freetype2/./src/tools/ftfuzzer/ftfuzzer.cc:225:14 | -
-  #8 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13 | -
-  #9 fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:327:6 | -
-  #10 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:862:9 | -
-  #11 main | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10 | -
+  #0 Project cff_parser_run | /src/freetype2/src/cff/cffparse.c:1287:22 | - | cff_parser_run
+  #1 Project cff_subfont_load | /src/freetype2/src/cff/cffload.c:1451:15 | - | cff_subfont_load
+  #2 Project cff_font_load | /src/freetype2/src/cff/cffload.c:1615:13 | - | cff_font_load
+  #3 Project cff_face_init | /src/freetype2/src/cff/cffobjs.c:582:15 | - | cff_face_init
+  #4 Project open_face | /src/freetype2/src/base/ftobjs.c:1180:15 | - | open_face
+  #5 Project FT_Open_Face | /src/freetype2/src/base/ftobjs.c:2195:19 | - | FT_Open_Face
+  #6 Project FT_New_Memory_Face | /src/freetype2/src/base/ftobjs.c:1270:12 | - | FT_New_Memory_Face
+  #7 Harness LLVMFuzzerTestOneInput | /src/freetype2/./src/tools/ftfuzzer/ftfuzzer.cc:225:14 | - | LLVMFuzzerTestOneInput
+  #8 Runtime fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13 | - | fuzzer::Fuzzer::ExecuteCallback
+  #9 Runtime fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:327:6 | - | fuzzer::RunOneTest
+  #10 Runtime fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:862:9 | - | fuzzer::FuzzerDriver
+  #11 Runtime main | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10 | - | main

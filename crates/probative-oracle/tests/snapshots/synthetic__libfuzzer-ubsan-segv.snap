@@ -8,13 +8,14 @@ kind: NullDeref
 access: Some(Write)
 description: SEGV on unknown address 0x… (pc 0x… bp 0x… sp 0x… T1)
 summary: SUMMARY: UndefinedBehaviorSanitizer: SEGV /src/fixtures/src/fuzz_segv.c:7:41 in touch
+signature: a612faaf00e2e1c8fad578a4f71cd786c9428b580d8c7c9a3a72806fd9295bc2
 frames: 9
-  #0 touch | /src/fixtures/src/fuzz_segv.c:7:41 | -
-  #1 LLVMFuzzerTestOneInput | /src/fixtures/src/fuzz_segv.c:12:5 | -
-  #2 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13 | -
-  #3 fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6 | -
-  #4 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9 | -
-  #5 main | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10 | -
-  #6 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
-  #7 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
-  #8 _start | - | /out/fuzz_segv+0x15fe4
+  #0 Project touch | /src/fixtures/src/fuzz_segv.c:7:41 | - | touch
+  #1 Harness LLVMFuzzerTestOneInput | /src/fixtures/src/fuzz_segv.c:12:5 | - | LLVMFuzzerTestOneInput
+  #2 Runtime fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13 | - | fuzzer::Fuzzer::ExecuteCallback
+  #3 Runtime fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6 | - | fuzzer::RunOneTest
+  #4 Runtime fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9 | - | fuzzer::FuzzerDriver
+  #5 Runtime main | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10 | - | main
+  #6 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #7 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #8 Runtime _start | - | /out/fuzz_segv+0x15fe4 | _start

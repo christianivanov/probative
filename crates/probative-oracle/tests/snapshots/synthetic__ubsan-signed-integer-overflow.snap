@@ -8,9 +8,10 @@ kind: SignedIntegerOverflow
 access: None
 description: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
 summary: SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior signed_integer_overflow.c:4:50
+signature: 3bc73ef6a9223357714e3e75a9cd9004dbad663ed0a9a1592fcce204e35a301f
 frames: 5
-  #0 add | /src/fixtures/src/signed_integer_overflow.c:4:50 | -
-  #1 main | /src/fixtures/src/signed_integer_overflow.c:7:10 | -
-  #2 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
-  #3 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
-  #4 _start | - | /out/bin/signed_integer_overflow+0x53d4
+  #0 Project add | /src/fixtures/src/signed_integer_overflow.c:4:50 | - | add
+  #1 Project main | /src/fixtures/src/signed_integer_overflow.c:7:10 | - | main
+  #2 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #3 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #4 Runtime _start | - | /out/bin/signed_integer_overflow+0x53d4 | _start

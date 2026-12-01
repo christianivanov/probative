@@ -8,16 +8,17 @@ kind: NullDeref
 access: Some(Read)
 description: SEGV on unknown address 0x… (pc 0x… bp 0x… sp 0x… T0)
 summary: SUMMARY: AddressSanitizer: SEGV (<unknown module>)
+signature: 61bfc5ad063c9448093eea6f8bd25a436ac7c8196ff7e11fb0264d8374d2454c
 frames: 14
-  #0 - | - | -
-  #1 bgzf_open_ref | /src/htslib/cram/cram_io.c:2474:21 | -
-  #2 refs_load_fai | /src/htslib/cram/cram_io.c:2548:19 | -
-  #3 cram_populate_ref | /src/htslib/cram/cram_io.c:3079:22 | -
-  #4 cram_get_ref | /src/htslib/cram/cram_io.c:3467:13 | -
-  #5 cram_write_SAM_hdr | /src/htslib/cram/cram_io.c:4940:23 | -
-  #6 sam_hdr_write | /src/htslib/sam.c:2206:13 | -
-  #7 view_sam | /src/htslib/test/fuzz/hts_open_fuzzer.c:99:9 | -
-  #8 LLVMFuzzerTestOneInput | /src/htslib/test/fuzz/hts_open_fuzzer.c:203:13 | -
-  #9 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15 | -
-  #10 fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6 | -
-  #11 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9 | -
+  #0 Unknown - | - | - | -
+  #1 Project bgzf_open_ref | /src/htslib/cram/cram_io.c:2474:21 | - | bgzf_open_ref
+  #2 Project refs_load_fai | /src/htslib/cram/cram_io.c:2548:19 | - | refs_load_fai
+  #3 Project cram_populate_ref | /src/htslib/cram/cram_io.c:3079:22 | - | cram_populate_ref
+  #4 Project cram_get_ref | /src/htslib/cram/cram_io.c:3467:13 | - | cram_get_ref
+  #5 Project cram_write_SAM_hdr | /src/htslib/cram/cram_io.c:4940:23 | - | cram_write_SAM_hdr
+  #6 Project sam_hdr_write | /src/htslib/sam.c:2206:13 | - | sam_hdr_write
+  #7 Project view_sam | /src/htslib/test/fuzz/hts_open_fuzzer.c:99:9 | - | view_sam
+  #8 Harness LLVMFuzzerTestOneInput | /src/htslib/test/fuzz/hts_open_fuzzer.c:203:13 | - | LLVMFuzzerTestOneInput
+  #9 Runtime fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15 | - | fuzzer::Fuzzer::ExecuteCallback
+  #10 Runtime fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6 | - | fuzzer::RunOneTest
+  #11 Runtime fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) | /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9 | - | fuzzer::FuzzerDriver

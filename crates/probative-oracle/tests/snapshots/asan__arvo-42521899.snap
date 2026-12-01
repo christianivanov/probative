@@ -8,16 +8,17 @@ kind: HeapUseAfterFree
 access: Some(Read)
 description: heap-use-after-free on address 0x… at pc 0x… bp 0x… sp 0x…
 summary: SUMMARY: AddressSanitizer: heap-use-after-free /usr/local/bin/../include/c++/v1/__algorithm/comp.h:60:67 in operator()
+signature: 6b40b02dcd5272b0379a8ada004877b270d90cf9ed5c4acf6591d597fca1ff20
 frames: 18
-  #0 operator() | /usr/local/bin/../include/c++/v1/__algorithm/comp.h:60:67 | -
-  #1 __lower_bound<std::__1::__less<unsigned short, int> &, unsigned short *, int> | /usr/local/bin/../include/c++/v1/__algorithm/lower_bound.h:34:13 | -
-  #2 __binary_search<std::__1::__less<unsigned short, int> &, unsigned short *, int> | /usr/local/bin/../include/c++/v1/__algorithm/binary_search.h:29:15 | -
-  #3 binary_search<unsigned short *, int, std::__1::__less<unsigned short, int> > | /usr/local/bin/../include/c++/v1/__algorithm/binary_search.h:40:12 | -
-  #4 binary_search<unsigned short *, int> | /usr/local/bin/../include/c++/v1/__algorithm/binary_search.h:49:12 | -
-  #5 free_flag | /src/hunspell/src/hunspell/hashmgr.cxx:110:34 | -
-  #6 HashMgr::add_word(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, int, unsigned short*, int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const*, bool, int) | /src/hunspell/src/hunspell/hashmgr.cxx:169:5 | -
-  #7 HashMgr::load_tables(char const*, char const*) | /src/hunspell/src/hunspell/hashmgr.cxx:677:9 | -
-  #8 HashMgr::HashMgr(char const*, char const*, char const*) | /src/hunspell/src/hunspell/hashmgr.cxx:99:12 | -
-  #9 HunspellImpl::HunspellImpl(char const*, char const*, char const*) | /src/hunspell/src/hunspell/hunspell.cxx:183:25 | -
-  #10 Hunspell::Hunspell(char const*, char const*, char const*) | /src/hunspell/src/hunspell/hunspell.cxx:2106:16 | -
-  #11 LLVMFuzzerTestOneInput | /src/hunspell/./src/tools/affdicfuzzer.cxx:63:14 | -
+  #0 Runtime operator() | /usr/local/bin/../include/c++/v1/__algorithm/comp.h:60:67 | - | operator()
+  #1 Runtime __lower_bound<std::__1::__less<unsigned short, int> &, unsigned short *, int> | /usr/local/bin/../include/c++/v1/__algorithm/lower_bound.h:34:13 | - | __lower_bound
+  #2 Runtime __binary_search<std::__1::__less<unsigned short, int> &, unsigned short *, int> | /usr/local/bin/../include/c++/v1/__algorithm/binary_search.h:29:15 | - | __binary_search
+  #3 Runtime binary_search<unsigned short *, int, std::__1::__less<unsigned short, int> > | /usr/local/bin/../include/c++/v1/__algorithm/binary_search.h:40:12 | - | binary_search
+  #4 Runtime binary_search<unsigned short *, int> | /usr/local/bin/../include/c++/v1/__algorithm/binary_search.h:49:12 | - | binary_search
+  #5 Project free_flag | /src/hunspell/src/hunspell/hashmgr.cxx:110:34 | - | free_flag
+  #6 Project HashMgr::add_word(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, int, unsigned short*, int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const*, bool, int) | /src/hunspell/src/hunspell/hashmgr.cxx:169:5 | - | HashMgr::add_word
+  #7 Project HashMgr::load_tables(char const*, char const*) | /src/hunspell/src/hunspell/hashmgr.cxx:677:9 | - | HashMgr::load_tables
+  #8 Project HashMgr::HashMgr(char const*, char const*, char const*) | /src/hunspell/src/hunspell/hashmgr.cxx:99:12 | - | HashMgr::HashMgr
+  #9 Project HunspellImpl::HunspellImpl(char const*, char const*, char const*) | /src/hunspell/src/hunspell/hunspell.cxx:183:25 | - | HunspellImpl::HunspellImpl
+  #10 Project Hunspell::Hunspell(char const*, char const*, char const*) | /src/hunspell/src/hunspell/hunspell.cxx:2106:16 | - | Hunspell::Hunspell
+  #11 Harness LLVMFuzzerTestOneInput | /src/hunspell/./src/tools/affdicfuzzer.cxx:63:14 | - | LLVMFuzzerTestOneInput

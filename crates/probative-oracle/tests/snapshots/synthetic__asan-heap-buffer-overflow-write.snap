@@ -8,10 +8,11 @@ kind: HeapBufferOverflow
 access: Some(Write)
 description: heap-buffer-overflow on address 0x… at pc 0x… bp 0x… sp 0x…
 summary: SUMMARY: AddressSanitizer: heap-buffer-overflow /src/fixtures/src/heap_buffer_overflow_write.c:4:74 in store_byte
+signature: bb2ffcc2e7f6e634ce45880fc98a39039373d916493960f583cd29344231d6c7
 frames: 6
-  #0 store_byte | /src/fixtures/src/heap_buffer_overflow_write.c:4:74 | -
-  #1 parse_header | /src/fixtures/src/heap_buffer_overflow_write.c:9:3 | -
-  #2 main | /src/fixtures/src/heap_buffer_overflow_write.c:14:3 | -
-  #3 - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9
-  #4 __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a
-  #5 _start | - | /out/bin/heap_buffer_overflow_write+0x2c364
+  #0 Project store_byte | /src/fixtures/src/heap_buffer_overflow_write.c:4:74 | - | store_byte
+  #1 Project parse_header | /src/fixtures/src/heap_buffer_overflow_write.c:9:3 | - | parse_header
+  #2 Project main | /src/fixtures/src/heap_buffer_overflow_write.c:14:3 | - | main
+  #3 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #4 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #5 Runtime _start | - | /out/bin/heap_buffer_overflow_write+0x2c364 | _start

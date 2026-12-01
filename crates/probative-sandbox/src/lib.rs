@@ -17,7 +17,8 @@ mod docker_build;
 pub mod plan;
 
 pub use backend::{
-    BuildPlan, BuiltImage, ExecSpec, ImageDigest, POC_DIR, RunImage, SandboxBackend, SandboxError,
+    BuildPlan, BuiltImage, ExecSpec, ImageDigest, POC_DIR, RunImage, SANITIZER_EXIT_CODES,
+    SandboxBackend, SandboxError, sanitizer_exit_code,
 };
 pub use docker_backend::DockerBackend;
 
@@ -43,6 +44,9 @@ pub struct RunRecord {
     pub stderr_truncated: bool,
     /// Total bytes written to stdout.
     pub stdout_bytes: u64,
+    /// The secret exit code the sanitizer runtime was told to use in this
+    /// run. A sanitizer report counts only if `exit_code` equals it.
+    pub sanitizer_exit_code: u8,
 }
 
 impl std::fmt::Debug for RunRecord {
@@ -56,6 +60,7 @@ impl std::fmt::Debug for RunRecord {
             .field("stderr_tail_len", &self.stderr_tail.len())
             .field("stderr_truncated", &self.stderr_truncated)
             .field("stdout_bytes", &self.stdout_bytes)
+            .field("sanitizer_exit_code", &self.sanitizer_exit_code)
             .finish()
     }
 }
@@ -74,6 +79,7 @@ mod tests {
             stderr_tail: b"echoed PoC contents".to_vec(),
             stderr_truncated: false,
             stdout_bytes: 0,
+            sanitizer_exit_code: 90,
         };
         assert!(!format!("{record:?}").contains("echoed PoC contents"));
     }

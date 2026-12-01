@@ -30,7 +30,7 @@ use tokio::io::AsyncWriteExt;
 use crate::RunRecord;
 use crate::backend::{
     BuildPlan, BuiltImage, ExecSpec, ImageDigest, POC_DIR, RunImage, SandboxBackend, SandboxError,
-    TailBuffer,
+    TailBuffer, sanitizer_exit_code,
 };
 use crate::docker::DockerHost;
 use crate::plan::TreeFile;
@@ -163,6 +163,7 @@ fn run_container_body(
     image: &RunImage,
     exec: &ExecSpec,
     limits: &RunLimits,
+    exit_code: u8,
 ) -> Result<ContainerCreateBody, SandboxError> {
     let (program, args) = exec
         .argv()
@@ -172,7 +173,7 @@ fn run_container_body(
         image: Some(image.digest.as_str().to_owned()),
         entrypoint: Some(vec![program.clone()]),
         cmd: Some(args.to_vec()),
-        env: Some(exec.environment()),
+        env: Some(exec.environment(exit_code)),
         user: Some(RUN_USER.to_owned()),
         working_dir: Some("/tmp".to_owned()),
         network_disabled: Some(true),
@@ -349,6 +350,7 @@ impl DockerBackend {
         id: &str,
         exec: &ExecSpec,
         limits: &RunLimits,
+        exit_code: u8,
     ) -> Result<RunRecord, SandboxError> {
         let attach = AttachContainerOptionsBuilder::new()
             .stream(true)
@@ -449,6 +451,7 @@ impl DockerBackend {
             stderr_tail,
             stderr_truncated,
             stdout_bytes,
+            sanitizer_exit_code: exit_code,
         })
     }
 }
@@ -502,7 +505,8 @@ impl SandboxBackend for DockerBackend {
         exec: &ExecSpec,
         limits: &RunLimits,
     ) -> Result<RunRecord, SandboxError> {
-        let body = run_container_body(image, exec, limits)?;
+        let exit_code = sanitizer_exit_code()?;
+        let body = run_container_body(image, exec, limits, exit_code)?;
         let options = CreateContainerOptionsBuilder::new()
             .platform(PLATFORM)
             .build();
@@ -516,7 +520,7 @@ impl SandboxBackend for DockerBackend {
                 } => SandboxError::ImageNotFound(image.digest.to_string()),
                 e => backend_error("creating the run container")(e),
             })?;
-        let result = self.run_created(&created.id, exec, limits).await;
+        let result = self.run_created(&created.id, exec, limits, exit_code).await;
         self.remove(&created.id).await;
         result
     }
@@ -539,14 +543,14 @@ mod tests {
     fn run_containers_are_hardened() {
         let limits = RunLimits::default();
         let exec = ExecSpec::new(vec!["/out/fuzzer".into(), "/poc/crash".into()], None).unwrap();
-        let body = run_container_body(&run_image(), &exec, &limits).unwrap();
+        let body = run_container_body(&run_image(), &exec, &limits, 101).unwrap();
         assert_eq!(body.user.as_deref(), Some("65534:65534"));
         assert_eq!(body.network_disabled, Some(true));
         assert_eq!(body.tty, Some(false));
         assert_eq!(body.open_stdin, Some(false));
         assert_eq!(body.entrypoint, Some(vec!["/out/fuzzer".to_owned()]));
         assert_eq!(body.cmd, Some(vec!["/poc/crash".to_owned()]));
-        assert_eq!(body.env, Some(exec.environment()));
+        assert_eq!(body.env, Some(exec.environment(101)));
 
         let host = body.host_config.unwrap();
         assert_eq!(host.network_mode.as_deref(), Some("none"));

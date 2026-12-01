@@ -162,8 +162,8 @@ async fn five_arvo_cases_produce_an_asan_report() {
 
     let mut failures = Vec::new();
     println!(
-        "{:<9} {:<10} {:<23} {:<6} {:>5} {:>7}  top project frame",
-        "case", "project", "kind", "access", "exit", "wall_ms"
+        "{:<9} {:<10} {:<23} {:<6} {:>7} {:>7}  top project frame",
+        "case", "project", "kind", "access", "exit/N", "wall_ms"
     );
     for case in cases() {
         let arvo_case = arvo::case(case.id).unwrap();
@@ -205,7 +205,7 @@ async fn five_arvo_cases_produce_an_asan_report() {
             })
         });
         println!(
-            "{:<9} {:<10} {:<23} {:<6} {:>5} {:>7}  {}",
+            "{:<9} {:<10} {:<23} {:<6} {:>7} {:>7}  {}",
             case.id,
             arvo_case.project,
             report
@@ -218,7 +218,10 @@ async fn five_arvo_cases_produce_an_asan_report() {
                     Access::Read => "read",
                     Access::Write => "write",
                 }),
-            record.exit_code.map_or("-".into(), |c| c.to_string()),
+            record.exit_code.map_or("-".into(), |c| format!(
+                "{c}/{}",
+                record.sanitizer_exit_code
+            )),
             record.wall_ms,
             top.map_or("NOT FOUND".to_owned(), |f| format!(
                 "#{} {} {}:{}",
@@ -229,8 +232,10 @@ async fn five_arvo_cases_produce_an_asan_report() {
             )),
         );
 
+        // Question Q1: the sanitizer runtime exits with the run's secret code.
         let ok = !record.timed_out
             && !record.oom_killed
+            && record.exit_code == Some(i64::from(record.sanitizer_exit_code))
             && report.as_ref().is_some_and(|r| {
                 r.kind == case.kind
                     && r.access == case.access

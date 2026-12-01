@@ -17,10 +17,29 @@ pub const MAX_ARGS: usize = 64;
 /// Maximum length of one argument, in bytes.
 pub const MAX_ARG_BYTES: usize = 4096;
 
-/// `ASAN_OPTIONS` for every run (section 8.1 of the design).
-pub const ASAN_OPTIONS: &str = "abort_on_error=1:symbolize=1:detect_leaks=0:handle_abort=1";
-/// `UBSAN_OPTIONS` for every run.
+/// `ASAN_OPTIONS` for every run (section 8.1 of the design), followed by
+/// `:exitcode=<N>` with the run's [sanitizer exit code](sanitizer_exit_code).
+pub const ASAN_OPTIONS: &str = "abort_on_error=0:symbolize=1:detect_leaks=0:handle_abort=1";
+/// `UBSAN_OPTIONS` for every run, followed by `:exitcode=<N>`.
 pub const UBSAN_OPTIONS: &str = "print_stacktrace=1:halt_on_error=1";
+/// The exit codes a run's sanitizer runtime may be told to use: above the
+/// conventional codes (`sysexits.h` ends at 78, libFuzzer uses 70 and 77)
+/// and below the shell's 126, 127 and the signal codes from 128.
+pub const SANITIZER_EXIT_CODES: std::ops::RangeInclusive<u8> = 80..=125;
+
+/// Picks a fresh, secret exit code for one run's sanitizer runtime.
+///
+/// A sanitizer report only counts if the process exits with this code
+/// (threat T12, question Q1). The PoC is fixed before the code is chosen, so
+/// a program that merely echoes its input cannot know it. Code that runs
+/// inside the process, such as a `harness` PoC, can read its own environment:
+/// those PoCs have weaker guarantees, which the threat model documents.
+pub fn sanitizer_exit_code() -> Result<u8, SandboxError> {
+    probative_core::random::random_in(SANITIZER_EXIT_CODES).map_err(|e| SandboxError::Backend {
+        context: "reading random bytes for the sanitizer exit code",
+        source: Box::new(e),
+    })
+}
 
 /// Why a sandbox operation failed. Never turned into a verdict: a tool error
 /// is reported as such.
@@ -222,12 +241,13 @@ impl ExecSpec {
         self.symbolizer.as_deref()
     }
 
-    /// The complete environment of the run: the sanitizer options and,
-    /// if known, the symbolizer. Nothing else, and nothing from the host.
-    pub fn environment(&self) -> Vec<String> {
+    /// The complete environment of the run: the sanitizer options, with
+    /// the run's secret `exit_code`, and, if known, the symbolizer. Nothing
+    /// else, and nothing from the host.
+    pub fn environment(&self, exit_code: u8) -> Vec<String> {
         let mut env = vec![
-            format!("ASAN_OPTIONS={ASAN_OPTIONS}"),
-            format!("UBSAN_OPTIONS={UBSAN_OPTIONS}"),
+            format!("ASAN_OPTIONS={ASAN_OPTIONS}:exitcode={exit_code}"),
+            format!("UBSAN_OPTIONS={UBSAN_OPTIONS}:exitcode={exit_code}"),
         ];
         if let Some(path) = &self.symbolizer {
             env.push(format!("ASAN_SYMBOLIZER_PATH={path}"));
@@ -373,15 +393,23 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            exec.environment(),
+            exec.environment(97),
             [
-                "ASAN_OPTIONS=abort_on_error=1:symbolize=1:detect_leaks=0:handle_abort=1",
-                "UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1",
+                "ASAN_OPTIONS=abort_on_error=0:symbolize=1:detect_leaks=0:handle_abort=1:exitcode=97",
+                "UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1:exitcode=97",
                 "ASAN_SYMBOLIZER_PATH=/usr/local/bin/llvm-symbolizer",
             ]
         );
         let plain = ExecSpec::new(vec!["/out/fuzzer".into()], None).unwrap();
-        assert_eq!(plain.environment().len(), 2);
+        assert_eq!(plain.environment(80).len(), 2);
+    }
+
+    #[test]
+    fn sanitizer_exit_codes_are_fresh_and_in_range() {
+        let codes: std::collections::BTreeSet<u8> =
+            (0..200).map(|_| sanitizer_exit_code().unwrap()).collect();
+        assert!(codes.iter().all(|c| SANITIZER_EXIT_CODES.contains(c)));
+        assert!(codes.len() > 10, "{codes:?}");
     }
 
     #[test]
@@ -469,6 +497,7 @@ mod tests {
                 stderr_tail: b"==1==ERROR: AddressSanitizer".to_vec(),
                 stderr_truncated: false,
                 stdout_bytes: 0,
+                sanitizer_exit_code: 90,
             },
         });
         let pinned = PinnedImage::new(format!("example/arvo@sha256:{}", "b".repeat(64))).unwrap();

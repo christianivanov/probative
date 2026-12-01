@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Fake sanitizer reports (threat model Q1, decided as control C22): each run draws a secret exit code from 80 to 125 and passes it to the sanitizer runtime (`exitcode=<N>` in `ASAN_OPTIONS` and `UBSAN_OPTIONS`, now with `abort_on_error=0`); `RunRecord` records it, and the oracle will only count a report when the process exits with it. The five ARVO cases of the opt-in test exit with their run's code, and the `nested bug` lines seen with `abort_on_error=1` are gone. `harness` PoCs, which can read their own environment, are documented as weaker.
 - The README, CONTRIBUTING.md and CLAUDE.md describe the current phase: Probative builds and runs PoCs, but does not decide or sign verdicts yet.
 - `sha2` updated from 0.11.2, which was yanked from crates.io, to 0.11.3. No security advisory is associated with the yank; `cargo deny` refuses yanked versions.
 

@@ -78,11 +78,11 @@ Each threat links to the [controls](#controls) that mitigate it. Threats with a 
 | T9 | **Leak of embargoed material** | Logs, the LLM provider, files on disk or shared verdicts | A4 | [C14](#c14-confidentiality-of-reports-pocs-and-verdicts), [C5](#c5-clean-execution-environment), [C15](#c15-llm-outside-the-verdict-path) |
 | T10 | **Signing key theft** | Local access to the host, or a container that can read the key | A2 | [C13](#c13-signing-key-protection), [C2](#c2-least-privilege-containers) |
 | T11 | **Docker daemon takeover** | The Docker socket reachable from a container, or a privileged container | A1 | [C2](#c2-least-privilege-containers), [C7](#c7-isolated-build-zone), [C17](#c17-hardened-deployment) |
-| T12 | **Oracle spoofing** | The PoC makes the target print text that looks like a sanitizer report (for example, an input echoed in an error message), a harness prints a fake report, or a tampered image fakes one | A3 | [C11](#c11-deterministic-oracle-and-unforgeable-decisions), [C8](#c8-recipes-are-trusted-configuration); see [Q1](#q1-fake-sanitizer-reports) |
+| T12 | **Oracle spoofing** | The PoC makes the target print text that looks like a sanitizer report (for example, an input echoed in an error message), a harness prints a fake report, or a tampered image fakes one | A3 | [C22](#c22-sanitizer-reports-are-bound-to-a-secret-exit-code), [C11](#c11-deterministic-oracle-and-unforgeable-decisions), [C8](#c8-recipes-are-trusted-configuration); see [Q1](#q1-fake-sanitizer-reports-decided) |
 | T13 | **Unreviewed code in an allowlisted repository** | A commit pushed to a fork, which hosts like GitHub serve from the upstream repository URL | A1, A3 | [C21](#c21-commits-must-be-reachable-from-upstream-branches-or-tags), [C6](#c6-repository-allowlist-and-pinned-commits), [C7](#c7-isolated-build-zone) |
 | T14 | **Network abuse from the build zone** | Build scripts that scan the local network or query cloud metadata endpoints | A1, A5 | [C7](#c7-isolated-build-zone), [C17](#c17-hardened-deployment); see [Q3](#q3-network-access-during-builds) |
 | T15 | **Supply chain of Probative itself** | A compromised dependency or CI action | A1, A2, A3 | [C18](#c18-supply-chain-of-probative) |
-| T16 | **Abuse from a network PoC** | A PoC that acts as a server or client tries to reach the internet, attack the target process, or fake its sanitizer output | A1, A3, A4 | [C19](#c19-network-pocs-share-only-loopback), [C1](#c1-no-network-in-the-run-zone), [C2](#c2-least-privilege-containers); see [Q1](#q1-fake-sanitizer-reports) |
+| T16 | **Abuse from a network PoC** | A PoC that acts as a server or client tries to reach the internet, attack the target process, or fake its sanitizer output | A1, A3, A4 | [C19](#c19-network-pocs-share-only-loopback), [C1](#c1-no-network-in-the-run-zone), [C2](#c2-least-privilege-containers), [C22](#c22-sanitizer-reports-are-bound-to-a-secret-exit-code) |
 | T17 | **Tampered release binaries** | A modified `probative` binary distributed as an official release | A1, A2, A3 | [C20](#c20-signed-releases), [C18](#c18-supply-chain-of-probative) |
 
 ## Controls
@@ -121,7 +121,7 @@ Each control names where it will be enforced and how it will be tested.
 ### C5: Clean execution environment
 
 - The command is an argv in exec form that replaces the image's entrypoint, never a shell. For a `cli` PoC it is a binary the recipe declares, copied to `/out/bin/`, never a path from the manifest.
-- Probative sets only `ASAN_OPTIONS`, `UBSAN_OPTIONS` and `ASAN_SYMBOLIZER_PATH`. Nothing is inherited from the host. Docker keeps the environment declared by the build image itself, which is trusted configuration pinned by digest ([C8](#c8-recipes-are-trusted-configuration)); Probative's three variables override any value the image sets for them. ARVO images, for example, declare build variables such as `SANITIZER` and `CFLAGS`, and their own `UBSAN_OPTIONS`, which Probative's replaces.
+- Probative sets only `ASAN_OPTIONS`, `UBSAN_OPTIONS` (each with the run's secret exit code, [C22](#c22-sanitizer-reports-are-bound-to-a-secret-exit-code)) and `ASAN_SYMBOLIZER_PATH`. Nothing is inherited from the host. Docker keeps the environment declared by the build image itself, which is trusted configuration pinned by digest ([C8](#c8-recipes-are-trusted-configuration)); Probative's three variables override any value the image sets for them. ARVO images, for example, declare build variables such as `SANITIZER` and `CFLAGS`, and their own `UBSAN_OPTIONS`, which Probative's replaces.
 - Containers are removed after each run, whether it succeeded, failed or timed out.
 - **Enforced in:** `probative-sandbox`. **Tested by:** unit tests on the generated container configuration, and Docker tests that check the environment and that no container is left behind.
 
@@ -252,26 +252,25 @@ Hosts such as GitHub and GitLab share storage between a repository and its forks
 - It does not apply to the `arvo` recipe, whose images are pinned by digest and whose commits come from OSS-Fuzz, not from the report.
 - **Enforced in:** `probative-sandbox`, for every build from source (the `oss_fuzz` recipe, and the `manual` recipe when it comes). **Tested by:** a Docker test with a test repository: an ancestor of the main branch, the tip of a nested branch and a commit only on an annotated tag build; a commit only under `refs/pull/*` and an unreferenced commit are refused, and build once listed in `[allowlist] commits`. A manifest whose repository the recipe does not clone is refused too.
 
+### C22: Sanitizer reports are bound to a secret exit code
+
+A program can print text that looks exactly like a sanitizer report, for example by echoing its input in an error message. Only the sanitizer runtime knows the exit code Probative chose for the run, so the exit status separates a real report from an imitation.
+
+- Before each run, Probative draws an exit code uniformly from 80 to 125 with the operating system's secure random generator, and passes it to the sanitizer runtime as `exitcode=<N>` in `ASAN_OPTIONS` and `UBSAN_OPTIONS`, with `abort_on_error=0` so the runtime exits with it instead of aborting. The range stays clear of the conventional codes (`sysexits.h`, libFuzzer's 70 and 77), the shell's 126 and 127 and the signal codes from 128. The PoC is fixed before the code is drawn, and each run of a case gets its own.
+- The oracle counts a sanitizer report only if the process exited with exactly that code and the run neither timed out nor ran out of memory. Only the first report of a run counts. A run that shows a report but exits with another code is not clean: it can never count towards `reproduced`, nor towards `not_reproduced`; the case is `inconclusive` with `no_sanitizer_report` unless other runs decide it.
+- An imitation that guesses the code has a 1 in 46 chance per run; `reproduced` needs at least two matching runs out of three, so a blind guess succeeds about 0.14 % of the time, and only if the program's exit status is under the PoC's control at all.
+- **Limits.** Code that runs inside the process can read its own environment and learn the code. A `harness` PoC is such code, so it has weaker guarantees: the oracle also requires the innermost frame outside the sanitizer runtime to be in project code, and the verdict records the PoC type. A tampered build image is out of reach of this control; images are pinned by digest ([C8](#c8-recipes-are-trusted-configuration)). Network peers never matter, because only the target's output is read ([C19](#c19-network-pocs-share-only-loopback)).
+- **Enforced in:** `probative-sandbox` (drawing the code and setting the options) and `probative-oracle` (the exit-code rule). **Tested by:** unit tests of the range and of the environment, an opt-in Docker test in which five ARVO cases exit with their run's code after an ASan report, fixtures that print a report without the matching exit code, and one test per row of the decision table.
+
 ## Open questions
 
 These gaps need a design decision before the related phase is implemented. Until then, the mitigations listed are only partial.
 
-### Q1: Fake sanitizer reports
+### Q1: Fake sanitizer reports (decided)
 
-The oracle reads sanitizer reports from the process's stderr. Text that looks like a report can reach stderr without any memory error:
+The oracle reads sanitizer reports from the process's stderr, where text that looks like a report can also arrive without any memory error: a CLI binary that echoes part of its input in an error message, a `harness` PoC that prints anything it likes, or a tampered third-party image.
 
-- a CLI binary that echoes part of its input in an error message, with a PoC that contains a fake report;
-- a `harness` PoC, which is reporter-written code running inside the process and can print anything;
-- a tampered third-party image.
-
-This threatens the central guarantee of zero false `reproduced` verdicts. Candidate mitigations, which can be combined:
-
-1. Have the sanitizer runtime write reports to a dedicated location (for example, ASan's `log_path`) instead of reading stderr.
-2. Require the exit status to be consistent with a sanitizer abort, and exactly one report per run.
-3. Re-symbolize the program counters in the report against the trusted build image and require them to match the frames reported.
-4. Treat `harness` PoCs as lower assurance, for example by requiring the faulting frame to be in project code and recording the PoC type prominently in the verdict.
-
-Observed with the first real runs: with Probative's `ASAN_OPTIONS` (`abort_on_error=1:handle_abort=1`), ASan catches its own abort, prints `nested bug in the same thread, aborting` and the libFuzzer target exits with code 1, or 139 after a SEGV, rather than 134. A rule based on the exit status (candidate 2) has to account for this.
+Decided on 2026-12-01: every run gets a secret exit code for the sanitizer runtime, and a report only counts if the process exits with it. See [C22](#c22-sanitizer-reports-are-bound-to-a-secret-exit-code). The alternatives considered were reading reports from a dedicated file (ASan's `log_path`), which the read-only run container cannot keep after it stops without adding a writable mount of unbounded size; a rule on the exit status alone, which cannot tell a sanitizer exit from a program that rejects its input with code 1; and re-symbolizing program counters against the build image, which is left as a possible later improvement.
 
 ### Q2: Commits that only exist in a fork (decided)
 

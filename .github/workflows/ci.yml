@@ -68,7 +68,7 @@ jobs:
           docker build --quiet -t probative-smoke smoke
           docker run --rm --network none probative-smoke --version
           docker run --rm --network none probative-smoke init > /dev/null
-          ! ldd target/x86_64-unknown-linux-musl/release/probative
+          file target/x86_64-unknown-linux-musl/release/probative | grep -E "static-pie linked|statically linked"
 
   docker:
     # Docker and containment tests, with a pinned busybox image only: never a

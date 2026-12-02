@@ -53,7 +53,7 @@ jobs:
           docker build --quiet -t probative-smoke smoke
           docker run --rm --network none probative-smoke --version
           docker run --rm --network none probative-smoke init > /dev/null
-          ! ldd target/${{ matrix.target }}/release/probative
+          file target/${{ matrix.target }}/release/probative | grep -E "static-pie linked|statically linked"
       - name: Package
         shell: bash
         run: |

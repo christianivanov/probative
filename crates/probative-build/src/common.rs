@@ -38,12 +38,14 @@ pub(crate) fn key(fields: &BTreeMap<&str, String>) -> String {
 }
 
 /// Probative's major and minor version, part of every cache key.
+/// Pre-release suffixes such as `-alpha.1` are left out, so a pre-release
+/// shares its cache with the release it precedes.
 pub(crate) fn probative_version() -> String {
-    let version = env!("CARGO_PKG_VERSION");
-    version
-        .rsplit_once('.')
-        .map_or(version, |(major_minor, _)| major_minor)
-        .to_owned()
+    format!(
+        "{}.{}",
+        env!("CARGO_PKG_VERSION_MAJOR"),
+        env!("CARGO_PKG_VERSION_MINOR")
+    )
 }
 
 /// The sanitizer's name, as OSS-Fuzz and the verdict write it.
@@ -70,7 +72,9 @@ mod tests {
 
     #[test]
     fn the_version_in_keys_is_major_and_minor() {
-        assert_eq!(probative_version().matches('.').count(), 1);
+        let version = probative_version();
+        assert_eq!(version.matches('.').count(), 1);
+        assert!(version.chars().all(|c| c.is_ascii_digit() || c == '.'));
     }
 
     #[test]

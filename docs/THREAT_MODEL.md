@@ -239,7 +239,7 @@ PoCs of type `network` run next to the project's binary instead of inside it:
 - Release binaries are built only by the release workflow in CI, never on a developer machine, and are published with a `SHA256SUMS` file. They are signed with Sigstore keyless signing from GitHub Actions, with build provenance attestations.
 - Installation instructions and Probative's own GitHub Action verify the checksum and the signature before running the binary.
 - The GitHub Action publishes only the verdict and its Markdown summary by default, never PoC output or sandbox logs. Its documentation warns not to use it with embargoed reports in public repositories, whose logs and artifacts are public.
-- **Enforced in:** the release workflow. **Tested by:** verifying a release with the published instructions in CI.
+- **Enforced in:** `.github/workflows/release.yml`, which runs only on a version tag, checks that the tag matches the crate version, runs the static Linux binary in an empty image with no network, and signs `SHA256SUMS` with cosign. **Tested by:** the same workflow verifies the signature and every checksum with the commands of `docs/RELEASES.md` before it publishes the release; CI builds the static binary on every push.
 
 ### C21: Commits must be reachable from upstream branches or tags
 

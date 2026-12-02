@@ -43,6 +43,33 @@ jobs:
       - name: Release build
         run: cargo build --workspace --release --locked
 
+  musl:
+    # The static Linux binary that releases ship (docs/RELEASES.md) must keep
+    # building and must run in an empty image.
+    name: Static musl build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: x86_64-unknown-linux-musl
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: musl tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends musl-tools
+      - name: Build
+        run: cargo build --release --locked -p probative-cli --target x86_64-unknown-linux-musl
+      - name: The static binary runs in an empty image
+        run: |
+          mkdir smoke
+          cp target/x86_64-unknown-linux-musl/release/probative smoke/
+          printf 'FROM scratch\nCOPY probative /probative\nENTRYPOINT ["/probative"]\n' > smoke/Dockerfile
+          docker build --quiet -t probative-smoke smoke
+          docker run --rm --network none probative-smoke --version
+          docker run --rm --network none probative-smoke init > /dev/null
+          ! ldd target/x86_64-unknown-linux-musl/release/probative
+
   docker:
     # Docker and containment tests, with a pinned busybox image only: never a
     # full build and never a real PoC.

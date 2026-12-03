@@ -21,7 +21,12 @@ pub const MAX_ARG_BYTES: usize = 4096;
 /// `:exitcode=<N>` with the run's [sanitizer exit code](sanitizer_exit_code).
 pub const ASAN_OPTIONS: &str = "abort_on_error=0:symbolize=1:detect_leaks=0:handle_abort=1";
 /// `UBSAN_OPTIONS` for every run, followed by `:exitcode=<N>`.
-pub const UBSAN_OPTIONS: &str = "print_stacktrace=1:halt_on_error=1";
+///
+/// `silence_unsigned_overflow=1`, as OSS-Fuzz runs its UBSan builds: unsigned
+/// wraparound is defined behavior, and builds that check it for fuzzing
+/// signal report it as recoverable. Without the option such a report, often
+/// emitted at startup whatever the input, would be the run's first report.
+pub const UBSAN_OPTIONS: &str = "print_stacktrace=1:halt_on_error=1:silence_unsigned_overflow=1";
 /// The exit codes a run's sanitizer runtime may be told to use: above the
 /// conventional codes (`sysexits.h` ends at 78, libFuzzer uses 70 and 77)
 /// and below the shell's 126, 127 and the signal codes from 128.
@@ -526,7 +531,7 @@ mod tests {
             exec.environment(97),
             [
                 "ASAN_OPTIONS=abort_on_error=0:symbolize=1:detect_leaks=0:handle_abort=1:exitcode=97",
-                "UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1:exitcode=97",
+                "UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1:silence_unsigned_overflow=1:exitcode=97",
                 "ASAN_SYMBOLIZER_PATH=/usr/local/bin/llvm-symbolizer",
             ]
         );

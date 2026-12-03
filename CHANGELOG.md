@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- UBSan runs with `silence_unsigned_overflow=1`, as OSS-Fuzz runs its UBSan builds. Unsigned wraparound is defined behavior; builds that check it for fuzzing signal report it as recoverable, and mruby reports one at startup whatever the input, so it became the run's first report and a harmless input could be judged `reproduced`. Found while running ARVO cases with UBSan.
+- The parser no longer classifies UBSan's `unsigned integer overflow` as `signed-integer-overflow` (the message contains the other one); it is `other` (`unsigned-integer-overflow`).
+
 ### Changed
 
 - ARVO cases take the project's source directory from the reviewed table (`repo_dir`, `/src/<project>` by default, only a directory directly under `/src`), not from the image's working directory, which is the fuzzer repository in curl's images (`/src/curl_fuzzer`) and `/src` in libredwg's; with the old rule the oracle saw no project frames in those cases. Prebuilt images no longer report a source directory of their own. Threat model C8 and ADR-006 updated.

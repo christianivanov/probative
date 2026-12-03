@@ -28,6 +28,8 @@ const LIBFUZZER_ERROR: &str = "ERROR: libFuzzer: ";
 /// `BugKind::Other` for an undefined-behavior check outside the named kinds,
 /// as UBSan's summary line calls every check.
 const UBSAN_OTHER: &str = "undefined-behavior";
+/// Unsigned wraparound is defined behavior, not a signed integer overflow.
+const UBSAN_UNSIGNED_OVERFLOW: &str = "unsigned-integer-overflow";
 
 /// A sanitizer report.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -208,7 +210,10 @@ fn is_runtime_error_location(location: &str) -> bool {
 /// The kind of an undefined-behavior check, from its message (section 10.1
 /// of the design).
 fn ubsan_kind(message: &str) -> BugKind {
-    if message.contains("signed integer overflow") {
+    // "unsigned integer overflow" contains "signed integer overflow".
+    if message.starts_with("unsigned integer overflow") {
+        BugKind::Other(UBSAN_UNSIGNED_OVERFLOW.to_owned())
+    } else if message.contains("signed integer overflow") {
         BugKind::SignedIntegerOverflow
     } else if message.starts_with("shift exponent") || message.starts_with("left shift of") {
         BugKind::Shift
@@ -681,6 +686,10 @@ mod tests {
             (
                 "signed integer overflow: 1 + 2",
                 BugKind::SignedIntegerOverflow,
+            ),
+            (
+                "unsigned integer overflow: 0 - 1 cannot be represented in type 'size_t' (aka 'unsigned long')",
+                BugKind::Other(UBSAN_UNSIGNED_OVERFLOW.into()),
             ),
             (
                 "shift exponent 40 is too large for 32-bit type 'int'",

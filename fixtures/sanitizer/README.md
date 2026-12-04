@@ -21,7 +21,7 @@ Only addresses, seeds, timings and exit codes change between generations.
 | `asan-stack-buffer-overflow` | stack-buffer-overflow |
 | `asan-global-buffer-overflow` | global-buffer-overflow |
 | `asan-heap-use-after-free` | heap-use-after-free, with the `freed by` and `previously allocated by` stacks |
-| `asan-stack-use-after-return` | stack-use-after-return |
+| `asan-stack-use-after-return` | stack-use-after-return, built in the default runtime mode as OSS-Fuzz builds are: reported only because Probative's `ASAN_OPTIONS` set `detect_stack_use_after_return=1` |
 | `asan-double-free` | `attempting double-free` |
 | `asan-invalid-free` | `attempting free on address which was not malloc()-ed` |
 | `asan-stack-overflow` | stack-overflow, with a deep stack |

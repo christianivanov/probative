@@ -3,9 +3,9 @@
     "/out/bin/heap_buffer_overflow_read",
     "/poc/input"
   ],
-  "exit_code": 97,
+  "exit_code": 111,
   "oom_killed": false,
-  "sanitizer_exit_code": 97,
-  "timed_out": false,
-  "repo_dir": "/src/fixtures"
+  "repo_dir": "/src/fixtures",
+  "sanitizer_exit_code": 111,
+  "timed_out": false
 }

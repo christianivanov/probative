@@ -3,9 +3,9 @@
     "/out/bin/misaligned_access",
     "/poc/input"
   ],
-  "exit_code": 120,
+  "exit_code": 114,
   "oom_killed": false,
-  "sanitizer_exit_code": 120,
-  "timed_out": false,
-  "repo_dir": "/src/fixtures"
+  "repo_dir": "/src/fixtures",
+  "sanitizer_exit_code": 114,
+  "timed_out": false
 }

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- ASan runs with `detect_stack_use_after_return=1:max_uar_stack_size_log=16`, as OSS-Fuzz runs its ASan builds. Those builds compile use-after-return detection in its runtime mode, so without the option Probative could never report a stack-use-after-return, and bugs that only show when locals live on ASan's fake stack did not reproduce: two ARVO cases of the wide sample, unicorn (a wild read in `test_bit`) and libspectre (a heap-buffer-overflow in Ghostscript's garbage collector), came out `not_reproduced` and now reproduce in all three runs with the report ARVO recorded. The synthetic `stack_use_after_return` fixture is now built in the default runtime mode, so it only reports because of the option, and every sanitizer fixture was regenerated with the new options (only addresses and exit codes changed). Threat model C5 updated.
 - UBSan runs with `silence_unsigned_overflow=1`, as OSS-Fuzz runs its UBSan builds. Unsigned wraparound is defined behavior; builds that check it for fuzzing signal report it as recoverable, and mruby reports one at startup whatever the input, so it became the run's first report and a harmless input could be judged `reproduced`. Found while running ARVO cases with UBSan.
 - The parser no longer classifies UBSan's `unsigned integer overflow` as `signed-integer-overflow` (the message contains the other one); it is `other` (`unsigned-integer-overflow`).
 

@@ -1,12 +1,12 @@
 =================================================================
-==1==ERROR: AddressSanitizer: attempting free on address which was not malloc()-ed: 0x5df62e0f4be8 in thread T0
-    #0 0x5df62d720b66 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3
-    #1 0x5df62d763776 in main /src/fixtures/src/invalid_free.c:10:3
-    #2 0x7a52cc8751c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #3 0x7a52cc87528a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #4 0x5df62d67c364 in _start (/out/bin/invalid_free+0x2c364)
+==1==ERROR: AddressSanitizer: attempting free on address which was not malloc()-ed: 0x595d16e30be8 in thread T0
+    #0 0x595d1645cb66 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3
+    #1 0x595d1649f776 in main /src/fixtures/src/invalid_free.c:10:3
+    #2 0x79d952a3b1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x79d952a3b28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x595d163b8364 in _start (/out/bin/invalid_free+0x2c364)
 
-0x5df62e0f4be8 is located 56 bytes before global variable 'keep' defined in '/src/fixtures/src/./common.h:11' (0x5df62e0f4c20) of size 8
-0x5df62e0f4be8 is located 8 bytes inside of global variable 'record' defined in '/src/fixtures/src/invalid_free.c:4' (0x5df62e0f4be0) of size 32
+0x595d16e30be8 is located 56 bytes before global variable 'keep' defined in '/src/fixtures/src/./common.h:11' (0x595d16e30c20) of size 8
+0x595d16e30be8 is located 8 bytes inside of global variable 'record' defined in '/src/fixtures/src/invalid_free.c:4' (0x595d16e30be0) of size 32
 SUMMARY: AddressSanitizer: bad-free /src/fixtures/src/invalid_free.c:10:3 in main
 ==1==ABORTING

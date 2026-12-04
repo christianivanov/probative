@@ -8,7 +8,7 @@
   ],
   "exit_code": 77,
   "oom_killed": false,
-  "sanitizer_exit_code": 85,
-  "timed_out": false,
-  "repo_dir": "/src/fixtures"
+  "repo_dir": "/src/fixtures",
+  "sanitizer_exit_code": 91,
+  "timed_out": false
 }

@@ -3,9 +3,9 @@
     "/out/bin/stack_use_after_return",
     "/poc/input"
   ],
-  "exit_code": 91,
+  "exit_code": 116,
   "oom_killed": false,
-  "sanitizer_exit_code": 91,
-  "timed_out": false,
-  "repo_dir": "/src/fixtures"
+  "repo_dir": "/src/fixtures",
+  "sanitizer_exit_code": 116,
+  "timed_out": false
 }

@@ -1,4 +1,5 @@
-/* Built with -fsanitize-address-use-after-return=always. */
+/* Built in the default runtime mode: reported only with
+ * detect_stack_use_after_return=1 in ASAN_OPTIONS, which Probative sets. */
 #include "common.h"
 
 NOINLINE static int *local_counter(void) {

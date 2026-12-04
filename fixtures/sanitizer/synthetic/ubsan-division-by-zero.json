@@ -3,9 +3,9 @@
     "/out/bin/division_by_zero",
     "/poc/input"
   ],
-  "exit_code": 125,
+  "exit_code": 122,
   "oom_killed": false,
-  "sanitizer_exit_code": 125,
-  "timed_out": false,
-  "repo_dir": "/src/fixtures"
+  "repo_dir": "/src/fixtures",
+  "sanitizer_exit_code": 122,
+  "timed_out": false
 }

@@ -15,8 +15,10 @@ for name in heap_buffer_overflow_write stack_buffer_overflow global_buffer_overf
   segv_unknown_address abort memcpy_overflow echo clean; do
   clang $ASAN -o "/out/bin/$name" "$name.c"
 done
-clang $ASAN -fsanitize-address-use-after-return=always \
-  -o /out/bin/stack_use_after_return stack_use_after_return.c
+# The default runtime mode of use-after-return detection, as in OSS-Fuzz
+# builds: the bug is only reported because Probative's ASAN_OPTIONS set
+# detect_stack_use_after_return=1.
+clang $ASAN -o /out/bin/stack_use_after_return stack_use_after_return.c
 clang++ $ASAN -o /out/bin/heap_buffer_overflow_read heap_buffer_overflow_read.cpp
 clang $ASAN -o /out/bin/dependency_frame dependency_frame.c third_party/minilib.c
 

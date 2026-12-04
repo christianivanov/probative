@@ -3,9 +3,9 @@
     "/out/bin/stack_buffer_overflow",
     "/poc/input"
   ],
-  "exit_code": 123,
+  "exit_code": 117,
   "oom_killed": false,
-  "sanitizer_exit_code": 123,
-  "timed_out": false,
-  "repo_dir": "/src/fixtures"
+  "repo_dir": "/src/fixtures",
+  "sanitizer_exit_code": 117,
+  "timed_out": false
 }

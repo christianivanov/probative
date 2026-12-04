@@ -7,10 +7,10 @@ sanitizer: Address
 kind: StackUseAfterReturn
 access: Some(Read)
 description: stack-use-after-return on address 0x… at pc 0x… bp 0x… sp 0x…
-summary: SUMMARY: AddressSanitizer: stack-use-after-return /src/fixtures/src/stack_use_after_return.c:12:10 in main
+summary: SUMMARY: AddressSanitizer: stack-use-after-return /src/fixtures/src/stack_use_after_return.c:13:10 in main
 signature: aa99c84ccd4f610f82b918e5c8655eb6ee5e0837242b8ca6f9be113d7872d657
 frames: 4
-  #0 Project main | /src/fixtures/src/stack_use_after_return.c:12:10 | - | main
+  #0 Project main | /src/fixtures/src/stack_use_after_return.c:13:10 | - | main
   #1 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
   #2 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
   #3 Runtime _start | - | /out/bin/stack_use_after_return+0x2c364 | _start

@@ -19,7 +19,15 @@ pub const MAX_ARG_BYTES: usize = 4096;
 
 /// `ASAN_OPTIONS` for every run (section 8.1 of the design), followed by
 /// `:exitcode=<N>` with the run's [sanitizer exit code](sanitizer_exit_code).
-pub const ASAN_OPTIONS: &str = "abort_on_error=0:symbolize=1:detect_leaks=0:handle_abort=1";
+///
+/// `detect_stack_use_after_return=1:max_uar_stack_size_log=16`, as OSS-Fuzz
+/// runs its ASan builds: they are compiled in the runtime mode of
+/// use-after-return detection, which only puts locals on ASan's fake stack
+/// when the option is set. Without it, stack-use-after-return is never
+/// reported, and bugs that only show on the fake stack, such as reads of
+/// stale locals, do not reproduce.
+pub const ASAN_OPTIONS: &str = "abort_on_error=0:symbolize=1:detect_leaks=0:handle_abort=1:\
+detect_stack_use_after_return=1:max_uar_stack_size_log=16";
 /// `UBSAN_OPTIONS` for every run, followed by `:exitcode=<N>`.
 ///
 /// `silence_unsigned_overflow=1`, as OSS-Fuzz runs its UBSan builds: unsigned
@@ -530,7 +538,8 @@ mod tests {
         assert_eq!(
             exec.environment(97),
             [
-                "ASAN_OPTIONS=abort_on_error=0:symbolize=1:detect_leaks=0:handle_abort=1:exitcode=97",
+                "ASAN_OPTIONS=abort_on_error=0:symbolize=1:detect_leaks=0:handle_abort=1:\
+detect_stack_use_after_return=1:max_uar_stack_size_log=16:exitcode=97",
                 "UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1:silence_unsigned_overflow=1:exitcode=97",
                 "ASAN_SYMBOLIZER_PATH=/usr/local/bin/llvm-symbolizer",
             ]

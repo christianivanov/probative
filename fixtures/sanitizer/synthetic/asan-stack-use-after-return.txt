@@ -1,31 +1,31 @@
 =================================================================
-==1==ERROR: AddressSanitizer: stack-use-after-return on address 0x75781d6f0020 at pc 0x5b2ba6c6a79b bp 0x7fffa8c5f060 sp 0x7fffa8c5f058
-READ of size 4 at 0x75781d6f0020 thread T0
-    #0 0x5b2ba6c6a79a in main /src/fixtures/src/stack_use_after_return.c:12:10
-    #1 0x79781fb1b1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #2 0x79781fb1b28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #3 0x5b2ba6b83364 in _start (/out/bin/stack_use_after_return+0x2c364)
+==1==ERROR: AddressSanitizer: stack-use-after-return on address 0x7dadb52d0020 at pc 0x62f16d19e79b bp 0x7ffc2cd2b4c0 sp 0x7ffc2cd2b4b8
+READ of size 4 at 0x7dadb52d0020 thread T0
+    #0 0x62f16d19e79a in main /src/fixtures/src/stack_use_after_return.c:13:10
+    #1 0x7dadb577c1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #2 0x7dadb577c28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x62f16d0b7364 in _start (/out/bin/stack_use_after_return+0x2c364)
 
-Address 0x75781d6f0020 is located in stack of thread T0 at offset 32 in frame
-    #0 0x5b2ba6c6a7af in local_counter /src/fixtures/src/stack_use_after_return.c:4
+Address 0x7dadb52d0020 is located in stack of thread T0 at offset 32 in frame
+    #0 0x62f16d19e7af in local_counter /src/fixtures/src/stack_use_after_return.c:5
 
   This frame has 1 object(s):
-    [32, 36) 'counter' (line 5) <== Memory access at offset 32 is inside this variable
+    [32, 36) 'counter' (line 6) <== Memory access at offset 32 is inside this variable
 HINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork
       (longjmp and C++ exceptions *are* supported)
-SUMMARY: AddressSanitizer: stack-use-after-return /src/fixtures/src/stack_use_after_return.c:12:10 in main
+SUMMARY: AddressSanitizer: stack-use-after-return /src/fixtures/src/stack_use_after_return.c:13:10 in main
 Shadow bytes around the buggy address:
-  0x75781d6efd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x75781d6efe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x75781d6efe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x75781d6eff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x75781d6eff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-=>0x75781d6f0000: f5 f5 f5 f5[f5]f5 f5 f5 00 00 00 00 00 00 00 00
-  0x75781d6f0080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x75781d6f0100: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x75781d6f0180: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x75781d6f0200: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x75781d6f0280: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7dadb52cfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7dadb52cfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7dadb52cfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7dadb52cff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7dadb52cff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7dadb52d0000: f5 f5 f5 f5[f5]f5 f5 f5 00 00 00 00 00 00 00 00
+  0x7dadb52d0080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7dadb52d0100: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7dadb52d0180: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7dadb52d0200: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7dadb52d0280: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
 Shadow byte legend (one shadow byte represents 8 application bytes):
   Addressable:           00
   Partially addressable: 01 02 03 04 05 06 07 

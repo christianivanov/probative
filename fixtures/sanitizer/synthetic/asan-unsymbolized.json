@@ -3,9 +3,9 @@
     "/out/bin/unsymbolized",
     "/poc/input"
   ],
-  "exit_code": 112,
+  "exit_code": 118,
   "oom_killed": false,
-  "sanitizer_exit_code": 112,
-  "timed_out": false,
-  "repo_dir": "/src/fixtures"
+  "repo_dir": "/src/fixtures",
+  "sanitizer_exit_code": 118,
+  "timed_out": false
 }

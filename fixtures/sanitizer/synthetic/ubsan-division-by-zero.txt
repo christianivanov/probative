@@ -1,8 +1,8 @@
 division_by_zero.c:3:66: runtime error: division by zero
-    #0 0x6390f7a6784c in average /src/fixtures/src/division_by_zero.c:3:66
-    #1 0x6390f7a67806 in main /src/fixtures/src/division_by_zero.c:6:10
-    #2 0x700947d0c1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #3 0x700947d0c28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #4 0x6390f7a3b3d4 in _start (/out/bin/division_by_zero+0x53d4)
+    #0 0x6107bf65084c in average /src/fixtures/src/division_by_zero.c:3:66
+    #1 0x6107bf650806 in main /src/fixtures/src/division_by_zero.c:6:10
+    #2 0x769facab71c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x769facab728a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x6107bf6243d4 in _start (/out/bin/division_by_zero+0x53d4)
 
 SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior division_by_zero.c:3:66 

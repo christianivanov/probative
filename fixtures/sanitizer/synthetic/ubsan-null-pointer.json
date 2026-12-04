@@ -3,9 +3,9 @@
     "/out/bin/null_pointer_ub",
     "/poc/input"
   ],
-  "exit_code": 108,
+  "exit_code": 87,
   "oom_killed": false,
-  "sanitizer_exit_code": 108,
-  "timed_out": false,
-  "repo_dir": "/src/fixtures"
+  "repo_dir": "/src/fixtures",
+  "sanitizer_exit_code": 87,
+  "timed_out": false
 }

@@ -1,36 +1,36 @@
 =================================================================
-==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x72d3501e0040 at pc 0x5c7e96c0ac31 bp 0x7ffe25821180 sp 0x7ffe25821178
-READ of size 4 at 0x72d3501e0040 thread T0
-    #0 0x5c7e96c0ac30 in demo::(anonymous namespace)::Window<int>::at(unsigned long) const /src/fixtures/src/heap_buffer_overflow_read.cpp:13:51
-    #1 0x5c7e96c0abc6 in demo::read_sample(std::vector<int, std::allocator<int>> const&) /src/fixtures/src/heap_buffer_overflow_read.cpp:22:17
-    #2 0x5c7e96c0ac97 in main /src/fixtures/src/heap_buffer_overflow_read.cpp:28:10
-    #3 0x76b3511731c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #4 0x76b35117328a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #5 0x5c7e96b22374 in _start (/out/bin/heap_buffer_overflow_read+0x2d374)
+==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x70bf90fe0040 at pc 0x556c70dafc31 bp 0x7ffe2862b240 sp 0x7ffe2862b238
+READ of size 4 at 0x70bf90fe0040 thread T0
+    #0 0x556c70dafc30 in demo::(anonymous namespace)::Window<int>::at(unsigned long) const /src/fixtures/src/heap_buffer_overflow_read.cpp:13:51
+    #1 0x556c70dafbc6 in demo::read_sample(std::vector<int, std::allocator<int>> const&) /src/fixtures/src/heap_buffer_overflow_read.cpp:22:17
+    #2 0x556c70dafc97 in main /src/fixtures/src/heap_buffer_overflow_read.cpp:28:10
+    #3 0x749f91f401c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x749f91f4028a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #5 0x556c70cc7374 in _start (/out/bin/heap_buffer_overflow_read+0x2d374)
 
-0x72d3501e0040 is located 0 bytes after 16-byte region [0x72d3501e0030,0x72d3501e0040)
+0x70bf90fe0040 is located 0 bytes after 16-byte region [0x70bf90fe0030,0x70bf90fe0040)
 allocated by thread T0 here:
-    #0 0x5c7e96c098fd in operator new[](unsigned long) /src/llvm-project/compiler-rt/lib/asan/asan_new_delete.cpp:111:37
-    #1 0x5c7e96c0ab87 in demo::(anonymous namespace)::Window<int>::Window(unsigned long) /src/fixtures/src/heap_buffer_overflow_read.cpp:11:45
-    #2 0x5c7e96c0ab87 in demo::read_sample(std::vector<int, std::allocator<int>> const&) /src/fixtures/src/heap_buffer_overflow_read.cpp:21:15
-    #3 0x5c7e96c0ac97 in main /src/fixtures/src/heap_buffer_overflow_read.cpp:28:10
-    #4 0x76b3511731c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #5 0x76b35117328a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #6 0x5c7e96b22374 in _start (/out/bin/heap_buffer_overflow_read+0x2d374)
+    #0 0x556c70dae8fd in operator new[](unsigned long) /src/llvm-project/compiler-rt/lib/asan/asan_new_delete.cpp:111:37
+    #1 0x556c70dafb87 in demo::(anonymous namespace)::Window<int>::Window(unsigned long) /src/fixtures/src/heap_buffer_overflow_read.cpp:11:45
+    #2 0x556c70dafb87 in demo::read_sample(std::vector<int, std::allocator<int>> const&) /src/fixtures/src/heap_buffer_overflow_read.cpp:21:15
+    #3 0x556c70dafc97 in main /src/fixtures/src/heap_buffer_overflow_read.cpp:28:10
+    #4 0x749f91f401c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #5 0x749f91f4028a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #6 0x556c70cc7374 in _start (/out/bin/heap_buffer_overflow_read+0x2d374)
 
 SUMMARY: AddressSanitizer: heap-buffer-overflow /src/fixtures/src/heap_buffer_overflow_read.cpp:13:51 in demo::(anonymous namespace)::Window<int>::at(unsigned long) const
 Shadow bytes around the buggy address:
-  0x72d3501dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x72d3501dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x72d3501dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x72d3501dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x72d3501dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-=>0x72d3501e0000: fa fa 00 00 fa fa 00 00[fa]fa fa fa fa fa fa fa
-  0x72d3501e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x72d3501e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x72d3501e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x72d3501e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x72d3501e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x70bf90fdfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x70bf90fdfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x70bf90fdfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x70bf90fdff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x70bf90fdff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x70bf90fe0000: fa fa 00 00 fa fa 00 00[fa]fa fa fa fa fa fa fa
+  0x70bf90fe0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x70bf90fe0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x70bf90fe0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x70bf90fe0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x70bf90fe0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
 Shadow byte legend (one shadow byte represents 8 application bytes):
   Addressable:           00
   Partially addressable: 01 02 03 04 05 06 07 

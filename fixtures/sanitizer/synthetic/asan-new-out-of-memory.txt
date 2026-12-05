@@ -1,0 +1,12 @@
+==1==WARNING: AddressSanitizer failed to allocate 0x100000000000 bytes
+=================================================================
+==1==ERROR: AddressSanitizer: out of memory: allocator is trying to allocate 0x100000000000 bytes
+    #0 0x5ae7745a38ed in operator new[](unsigned long) /src/llvm-project/compiler-rt/lib/asan/asan_new_delete.cpp:111:37
+    #1 0x5ae7745a4b8c in main /src/fixtures/src/new_out_of_memory.cpp:12:10
+    #2 0x7e8c0fa991c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x7e8c0fa9928a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x5ae7744bc364 in _start (/out/bin/new_out_of_memory+0x2d364)
+
+==1==HINT: if you don't care about these errors you may set allocator_may_return_null=1
+SUMMARY: AddressSanitizer: out-of-memory /src/fixtures/src/new_out_of_memory.cpp:12:10 in main
+==1==ABORTING

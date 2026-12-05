@@ -1,41 +1,41 @@
 =================================================================
-==1==ERROR: AddressSanitizer: heap-use-after-free on address 0x7184c2be0010 at pc 0x59efa3b9e80b bp 0x7ffef142d2a0 sp 0x7ffef142d298
-READ of size 4 at 0x7184c2be0010 thread T0
-    #0 0x59efa3b9e80a in session_id /src/fixtures/src/heap_use_after_free.c:16:69
-    #1 0x59efa3b9e77d in main /src/fixtures/src/heap_use_after_free.c:21:10
-    #2 0x7564c38441c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #3 0x7564c384428a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #4 0x59efa3ab7364 in _start (/out/bin/heap_use_after_free+0x2c364)
+==1==ERROR: AddressSanitizer: heap-use-after-free on address 0x7a933a1e0010 at pc 0x5d7d81f6b80b bp 0x7ffcf24fde60 sp 0x7ffcf24fde58
+READ of size 4 at 0x7a933a1e0010 thread T0
+    #0 0x5d7d81f6b80a in session_id /src/fixtures/src/heap_use_after_free.c:16:69
+    #1 0x5d7d81f6b77d in main /src/fixtures/src/heap_use_after_free.c:21:10
+    #2 0x7e733ae2e1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x7e733ae2e28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x5d7d81e84364 in _start (/out/bin/heap_use_after_free+0x2c364)
 
-0x7184c2be0010 is located 0 bytes inside of 4-byte region [0x7184c2be0010,0x7184c2be0014)
+0x7a933a1e0010 is located 0 bytes inside of 4-byte region [0x7a933a1e0010,0x7a933a1e0014)
 freed by thread T0 here:
-    #0 0x59efa3b5bb66 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3
-    #1 0x59efa3b9e775 in main /src/fixtures/src/heap_use_after_free.c:20:3
-    #2 0x7564c38441c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #3 0x7564c384428a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #4 0x59efa3ab7364 in _start (/out/bin/heap_use_after_free+0x2c364)
+    #0 0x5d7d81f28b66 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3
+    #1 0x5d7d81f6b775 in main /src/fixtures/src/heap_use_after_free.c:20:3
+    #2 0x7e733ae2e1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x7e733ae2e28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x5d7d81e84364 in _start (/out/bin/heap_use_after_free+0x2c364)
 
 previously allocated by thread T0 here:
-    #0 0x59efa3b5be04 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3
-    #1 0x59efa3b9e79d in open_session /src/fixtures/src/heap_use_after_free.c:9:23
-    #2 0x59efa3b9e76a in main /src/fixtures/src/heap_use_after_free.c:19:23
-    #3 0x7564c38441c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #4 0x7564c384428a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #5 0x59efa3ab7364 in _start (/out/bin/heap_use_after_free+0x2c364)
+    #0 0x5d7d81f28e04 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3
+    #1 0x5d7d81f6b79d in open_session /src/fixtures/src/heap_use_after_free.c:9:23
+    #2 0x5d7d81f6b76a in main /src/fixtures/src/heap_use_after_free.c:19:23
+    #3 0x7e733ae2e1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x7e733ae2e28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #5 0x5d7d81e84364 in _start (/out/bin/heap_use_after_free+0x2c364)
 
 SUMMARY: AddressSanitizer: heap-use-after-free /src/fixtures/src/heap_use_after_free.c:16:69 in session_id
 Shadow bytes around the buggy address:
-  0x7184c2bdfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x7184c2bdfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x7184c2bdfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x7184c2bdff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x7184c2bdff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-=>0x7184c2be0000: fa fa[fd]fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x7184c2be0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x7184c2be0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x7184c2be0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x7184c2be0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x7184c2be0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7a933a1dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7a933a1dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7a933a1dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7a933a1dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7a933a1dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7a933a1e0000: fa fa[fd]fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7a933a1e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7a933a1e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7a933a1e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7a933a1e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7a933a1e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
 Shadow byte legend (one shadow byte represents 8 application bytes):
   Addressable:           00
   Partially addressable: 01 02 03 04 05 06 07 

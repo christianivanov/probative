@@ -3,9 +3,9 @@
     "/out/bin/out_of_bounds_index",
     "/poc/input"
   ],
-  "exit_code": 106,
+  "exit_code": 124,
   "oom_killed": false,
   "repo_dir": "/src/fixtures",
-  "sanitizer_exit_code": 106,
+  "sanitizer_exit_code": 124,
   "timed_out": false
 }

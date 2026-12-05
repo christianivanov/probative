@@ -3,9 +3,9 @@
     "/out/bin/double_free",
     "/poc/input"
   ],
-  "exit_code": 120,
+  "exit_code": 102,
   "oom_killed": false,
   "repo_dir": "/src/fixtures",
-  "sanitizer_exit_code": 120,
+  "sanitizer_exit_code": 102,
   "timed_out": false
 }

@@ -89,6 +89,7 @@ fn fixtures() -> Vec<Fixture> {
         cli("asan-segv-unknown-address", "segv_unknown_address"),
         cli("asan-abort", "abort"),
         cli("asan-memcpy-overflow", "memcpy_overflow"),
+        cli("asan-new-out-of-memory", "new_out_of_memory"),
         cli("asan-dependency-frame", "dependency_frame"),
         cli("asan-unsymbolized", "unsymbolized"),
         cli("ubsan-signed-integer-overflow", "signed_integer_overflow"),

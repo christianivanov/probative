@@ -1,48 +1,48 @@
 INFO: Running with entropic power schedule (0xFF, 100).
-INFO: Seed: 3002542170
-INFO: Loaded 1 modules   (4 inline 8-bit counters): 4 [0x5718c27aafd0, 0x5718c27aafd4), 
-INFO: Loaded 1 PC tables (4 PCs): 4 [0x5718c27aafd8,0x5718c27ab018), 
+INFO: Seed: 2149988346
+INFO: Loaded 1 modules   (4 inline 8-bit counters): 4 [0x5c1140452fd0, 0x5c1140452fd4), 
+INFO: Loaded 1 PC tables (4 PCs): 4 [0x5c1140452fd8,0x5c1140453018), 
 /out/fuzz_heap_overflow: Running 1 inputs 1 time(s) each.
 Running: /poc/input
 =================================================================
-==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x771c3d7e00d8 at pc 0x5718c274651f bp 0x7ffced54bed0 sp 0x7ffced54bec8
-WRITE of size 1 at 0x771c3d7e00d8 thread T0
-    #0 0x5718c274651e in decode_record /src/fixtures/src/fuzz_heap_overflow.c:12:16
-    #1 0x5718c27463e3 in LLVMFuzzerTestOneInput /src/fixtures/src/fuzz_heap_overflow.c:18:5
-    #2 0x5718c25e3ddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
-    #3 0x5718c25ceb62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
-    #4 0x5718c25d4a30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
-    #5 0x5718c2600552 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
-    #6 0x7afc3e5111c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #7 0x7afc3e51128a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #8 0x5718c25c7c44 in _start (/out/fuzz_heap_overflow+0x3cc44)
+==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7447c43e00d8 at pc 0x5c11403ee51f bp 0x7ffe16e46830 sp 0x7ffe16e46828
+WRITE of size 1 at 0x7447c43e00d8 thread T0
+    #0 0x5c11403ee51e in decode_record /src/fixtures/src/fuzz_heap_overflow.c:12:16
+    #1 0x5c11403ee3e3 in LLVMFuzzerTestOneInput /src/fixtures/src/fuzz_heap_overflow.c:18:5
+    #2 0x5c114028bddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #3 0x5c1140276b62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #4 0x5c114027ca30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #5 0x5c11402a8552 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #6 0x7827c503e1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #7 0x7827c503e28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #8 0x5c114026fc44 in _start (/out/fuzz_heap_overflow+0x3cc44)
 
-0x771c3d7e00d8 is located 4 bytes after 4-byte region [0x771c3d7e00d0,0x771c3d7e00d4)
+0x7447c43e00d8 is located 4 bytes after 4-byte region [0x7447c43e00d0,0x7447c43e00d4)
 allocated by thread T0 here:
-    #0 0x5718c2703a44 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3
-    #1 0x5718c274642d in decode_record /src/fixtures/src/fuzz_heap_overflow.c:9:21
-    #2 0x5718c27463e3 in LLVMFuzzerTestOneInput /src/fixtures/src/fuzz_heap_overflow.c:18:5
-    #3 0x5718c25e3ddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
-    #4 0x5718c25ceb62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
-    #5 0x5718c25d4a30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
-    #6 0x5718c2600552 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
-    #7 0x7afc3e5111c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #8 0x7afc3e51128a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #9 0x5718c25c7c44 in _start (/out/fuzz_heap_overflow+0x3cc44)
+    #0 0x5c11403aba44 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3
+    #1 0x5c11403ee42d in decode_record /src/fixtures/src/fuzz_heap_overflow.c:9:21
+    #2 0x5c11403ee3e3 in LLVMFuzzerTestOneInput /src/fixtures/src/fuzz_heap_overflow.c:18:5
+    #3 0x5c114028bddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #4 0x5c1140276b62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #5 0x5c114027ca30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #6 0x5c11402a8552 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #7 0x7827c503e1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #8 0x7827c503e28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #9 0x5c114026fc44 in _start (/out/fuzz_heap_overflow+0x3cc44)
 
 SUMMARY: AddressSanitizer: heap-buffer-overflow /src/fixtures/src/fuzz_heap_overflow.c:12:16 in decode_record
 Shadow bytes around the buggy address:
-  0x771c3d7dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x771c3d7dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x771c3d7dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x771c3d7dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x771c3d7e0000: fa fa 00 00 fa fa 00 fa fa fa 00 fa fa fa 00 fa
-=>0x771c3d7e0080: fa fa 00 fa fa fa 00 fa fa fa 04[fa]fa fa fa fa
-  0x771c3d7e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x771c3d7e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x771c3d7e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x771c3d7e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x771c3d7e0300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7447c43dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7447c43dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7447c43dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7447c43dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7447c43e0000: fa fa 00 00 fa fa 00 fa fa fa 00 fa fa fa 00 fa
+=>0x7447c43e0080: fa fa 00 fa fa fa 00 fa fa fa 04[fa]fa fa fa fa
+  0x7447c43e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7447c43e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7447c43e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7447c43e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7447c43e0300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
 Shadow byte legend (one shadow byte represents 8 application bytes):
   Addressable:           00
   Partially addressable: 01 02 03 04 05 06 07 

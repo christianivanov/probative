@@ -1,36 +1,36 @@
 error: invalid input:
 =================================================================
-==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6e1863de0018 at pc 0x633118d337f2 bp 0x7ffd376ce840 sp 0x7ffd376ce838
-WRITE of size 1 at 0x6e1863de0018 thread T0
-    #0 0x633118d337f1 in store_byte /src/fixtures/src/heap_buffer_overflow_write.c:4:74
-    #1 0x633118d337a6 in parse_header /src/fixtures/src/heap_buffer_overflow_write.c:9:3
-    #2 0x633118d33771 in main /src/fixtures/src/heap_buffer_overflow_write.c:14:3
-    #3 0x71f864ca91c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #4 0x71f864ca928a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #5 0x633118c4c364 in _start (/out/bin/heap_buffer_overflow_write+0x2c364)
+==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7a09301e0018 at pc 0x64a5faac27f2 bp 0x7ffe609e7b20 sp 0x7ffe609e7b18
+WRITE of size 1 at 0x7a09301e0018 thread T0
+    #0 0x64a5faac27f1 in store_byte /src/fixtures/src/heap_buffer_overflow_write.c:4:74
+    #1 0x64a5faac27a6 in parse_header /src/fixtures/src/heap_buffer_overflow_write.c:9:3
+    #2 0x64a5faac2771 in main /src/fixtures/src/heap_buffer_overflow_write.c:14:3
+    #3 0x7de9310401c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x7de93104028a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #5 0x64a5fa9db364 in _start (/out/bin/heap_buffer_overflow_write+0x2c364)
 
-0x6e1863de0018 is located 0 bytes after 8-byte region [0x6e1863de0010,0x6e1863de0018)
+0x7a09301e0018 is located 0 bytes after 8-byte region [0x7a09301e0010,0x7a09301e0018)
 allocated by thread T0 here:
-    #0 0x633118cf0e04 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3
-    #1 0x633118d33792 in parse_header /src/fixtures/src/heap_buffer_overflow_write.c:7:18
-    #2 0x633118d33771 in main /src/fixtures/src/heap_buffer_overflow_write.c:14:3
-    #3 0x71f864ca91c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #4 0x71f864ca928a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #5 0x633118c4c364 in _start (/out/bin/heap_buffer_overflow_write+0x2c364)
+    #0 0x64a5faa7fe04 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3
+    #1 0x64a5faac2792 in parse_header /src/fixtures/src/heap_buffer_overflow_write.c:7:18
+    #2 0x64a5faac2771 in main /src/fixtures/src/heap_buffer_overflow_write.c:14:3
+    #3 0x7de9310401c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x7de93104028a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #5 0x64a5fa9db364 in _start (/out/bin/heap_buffer_overflow_write+0x2c364)
 
 SUMMARY: AddressSanitizer: heap-buffer-overflow /src/fixtures/src/heap_buffer_overflow_write.c:4:74 in store_byte
 Shadow bytes around the buggy address:
-  0x6e1863ddfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x6e1863ddfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x6e1863ddfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x6e1863ddff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x6e1863ddff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-=>0x6e1863de0000: fa fa 00[fa]fa fa fa fa fa fa fa fa fa fa fa fa
-  0x6e1863de0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x6e1863de0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x6e1863de0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x6e1863de0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
-  0x6e1863de0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7a09301dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7a09301dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7a09301dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7a09301dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7a09301dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7a09301e0000: fa fa 00[fa]fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7a09301e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7a09301e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7a09301e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7a09301e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7a09301e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
 Shadow byte legend (one shadow byte represents 8 application bytes):
   Addressable:           00
   Partially addressable: 01 02 03 04 05 06 07 

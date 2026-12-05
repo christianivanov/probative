@@ -188,6 +188,19 @@ fn libfuzzer_events_decide_without_reports() {
 }
 
 #[test]
+fn an_asan_out_of_memory_report_is_a_resource_limit() {
+    let analysis = analyze("asan-new-out-of-memory");
+    assert_eq!(analysis.finding(), None);
+    assert_eq!(analysis.untrusted(), None);
+    assert!(analysis.sanitizer_out_of_memory());
+    assert!(!analysis.is_clean());
+    let decision = decide_three("asan-new-out-of-memory");
+    assert_eq!(decision.outcome(), Outcome::Inconclusive);
+    assert_eq!(decision.reason(), Some(InconclusiveReason::ResourceLimit));
+    assert_eq!(decision.detail(), Some("sanitizer_out_of_memory"));
+}
+
+#[test]
 fn clean_runs_are_not_reproduced() {
     for name in ["clean-exit-0", "clean-rejects-input"] {
         assert!(analyze(name).is_clean(), "{name}");

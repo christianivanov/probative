@@ -1,0 +1,17 @@
+---
+source: crates/probative-oracle/tests/parse_fixtures.rs
+---
+reports: 1
+libfuzzer_event: None
+sanitizer: Address
+kind: Other("out-of-memory")
+access: None
+description: out of memory: allocator is trying to allocate 0x… bytes
+summary: SUMMARY: AddressSanitizer: out-of-memory /src/fixtures/src/new_out_of_memory.cpp:12:10 in main
+signature: be288e2ec01aba7634bb0621a461c5ccb4f5a9dea368c76371ab73271ee931c9
+frames: 5
+  #0 Runtime operator new[](unsigned long) | /src/llvm-project/compiler-rt/lib/asan/asan_new_delete.cpp:111:37 | - | operator new[]
+  #1 Project main | /src/fixtures/src/new_out_of_memory.cpp:12:10 | - | main
+  #2 Runtime - | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a1c9 | -
+  #3 Runtime __libc_start_main | - | /lib/x86_64-linux-gnu/libc.so.6+0x2a28a | __libc_start_main
+  #4 Runtime _start | - | /out/bin/new_out_of_memory+0x2d364 | _start

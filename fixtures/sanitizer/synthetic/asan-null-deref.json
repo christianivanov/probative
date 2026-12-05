@@ -3,9 +3,9 @@
     "/out/bin/null_deref",
     "/poc/input"
   ],
-  "exit_code": 125,
+  "exit_code": 103,
   "oom_killed": false,
   "repo_dir": "/src/fixtures",
-  "sanitizer_exit_code": 125,
+  "sanitizer_exit_code": 103,
   "timed_out": false
 }

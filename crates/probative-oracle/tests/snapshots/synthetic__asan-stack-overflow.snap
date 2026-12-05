@@ -7,10 +7,10 @@ sanitizer: Address
 kind: StackOverflow
 access: None
 description: stack-overflow on address 0x… (pc 0x… bp 0x… sp 0x… T0)
-summary: SUMMARY: AddressSanitizer: stack-overflow /src/fixtures/src/stack_overflow.c:5:12 in descend
+summary: SUMMARY: AddressSanitizer: stack-overflow /src/fixtures/src/stack_overflow.c:6:10 in descend
 signature: e49151d56e150e51f1d4de456643ecb64612119141470dd4bf50ebe260ddd134
 frames: 247
-  #0 Project descend | /src/fixtures/src/stack_overflow.c:5:12 | - | descend
+  #0 Project descend | /src/fixtures/src/stack_overflow.c:6:10 | - | descend
   #1 Project descend | /src/fixtures/src/stack_overflow.c:6:10 | - | descend
   #2 Project descend | /src/fixtures/src/stack_overflow.c:6:10 | - | descend
   #3 Project descend | /src/fixtures/src/stack_overflow.c:6:10 | - | descend

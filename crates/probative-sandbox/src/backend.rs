@@ -26,8 +26,16 @@ pub const MAX_ARG_BYTES: usize = 4096;
 /// when the option is set. Without it, stack-use-after-return is never
 /// reported, and bugs that only show on the fake stack, such as reads of
 /// stale locals, do not reproduce.
+///
+/// `allocator_may_return_null=1`, as OSS-Fuzz runs every build: an
+/// allocation the allocator cannot satisfy returns null instead of ending
+/// the run with an out-of-memory report. Inputs that make a program ask for
+/// a huge buffer often reach the memory error they were reported for only
+/// after such a failed allocation. C++ `operator new`, which cannot return
+/// null, still reports; the oracle counts that report as running out of
+/// memory, never as a finding.
 pub const ASAN_OPTIONS: &str = "abort_on_error=0:symbolize=1:detect_leaks=0:handle_abort=1:\
-detect_stack_use_after_return=1:max_uar_stack_size_log=16";
+detect_stack_use_after_return=1:max_uar_stack_size_log=16:allocator_may_return_null=1";
 /// `UBSAN_OPTIONS` for every run, followed by `:exitcode=<N>`.
 ///
 /// `silence_unsigned_overflow=1`, as OSS-Fuzz runs its UBSan builds: unsigned
@@ -539,7 +547,7 @@ mod tests {
             exec.environment(97),
             [
                 "ASAN_OPTIONS=abort_on_error=0:symbolize=1:detect_leaks=0:handle_abort=1:\
-detect_stack_use_after_return=1:max_uar_stack_size_log=16:exitcode=97",
+detect_stack_use_after_return=1:max_uar_stack_size_log=16:allocator_may_return_null=1:exitcode=97",
                 "UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1:silence_unsigned_overflow=1:exitcode=97",
                 "ASAN_SYMBOLIZER_PATH=/usr/local/bin/llvm-symbolizer",
             ]

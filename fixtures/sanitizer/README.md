@@ -28,6 +28,7 @@ Only addresses, seeds, timings and exit codes change between generations.
 | `asan-null-deref` | `SEGV on unknown address` in the zero page |
 | `asan-segv-unknown-address` | `SEGV on unknown address` elsewhere |
 | `asan-abort` | an `assert` failure: ASan's `ABRT` report, a kind outside the list |
+| `asan-new-out-of-memory` | C++ `operator new` asking for more than ASan supports: an `out-of-memory` report even with `allocator_may_return_null=1`, which the oracle counts as a resource limit, never as a finding |
 | `asan-memcpy-overflow` | the faulting frame is ASan's `memcpy` interceptor (runtime code) |
 | `asan-dependency-frame` | the faulting frame is in `third_party/` |
 | `asan-unsymbolized` | a stripped binary: frames without symbols |

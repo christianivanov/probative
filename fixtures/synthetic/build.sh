@@ -20,6 +20,7 @@ done
 # detect_stack_use_after_return=1.
 clang $ASAN -o /out/bin/stack_use_after_return stack_use_after_return.c
 clang++ $ASAN -o /out/bin/heap_buffer_overflow_read heap_buffer_overflow_read.cpp
+clang++ $ASAN -o /out/bin/new_out_of_memory new_out_of_memory.cpp
 clang $ASAN -o /out/bin/dependency_frame dependency_frame.c third_party/minilib.c
 
 for name in signed_integer_overflow shift division_by_zero out_of_bounds_index \

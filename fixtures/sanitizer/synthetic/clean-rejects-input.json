@@ -6,6 +6,6 @@
   "exit_code": 1,
   "oom_killed": false,
   "repo_dir": "/src/fixtures",
-  "sanitizer_exit_code": 110,
+  "sanitizer_exit_code": 105,
   "timed_out": false
 }

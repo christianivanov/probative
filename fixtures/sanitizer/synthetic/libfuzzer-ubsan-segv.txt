@@ -1,28 +1,28 @@
 INFO: Running with entropic power schedule (0xFF, 100).
-INFO: Seed: 3020607987
-INFO: Loaded 1 modules   (4 inline 8-bit counters): 4 [0x5b5b3861c150, 0x5b5b3861c154), 
-INFO: Loaded 1 PC tables (4 PCs): 4 [0x5b5b3861c158,0x5b5b3861c198), 
+INFO: Seed: 2199718109
+INFO: Loaded 1 modules   (4 inline 8-bit counters): 4 [0x65194a54c150, 0x65194a54c154), 
+INFO: Loaded 1 PC tables (4 PCs): 4 [0x65194a54c158,0x65194a54c198), 
 /out/fuzz_segv: Running 1 inputs 1 time(s) each.
 Running: /poc/input
 UndefinedBehaviorSanitizer:DEADLYSIGNAL
-==1==ERROR: UndefinedBehaviorSanitizer: SEGV on unknown address 0x000000000000 (pc 0x5b5b385dbe5a bp 0x7ffd1b3bd640 sp 0x7ffd1b3bd640 T1)
+==1==ERROR: UndefinedBehaviorSanitizer: SEGV on unknown address 0x000000000000 (pc 0x65194a50be5a bp 0x7fff6f61bff0 sp 0x7fff6f61bff0 T1)
 ==1==The signal is caused by a WRITE memory access.
 ==1==Hint: address points to the zero page.
-    #0 0x5b5b385dbe5a in touch /src/fixtures/src/fuzz_segv.c:7:41
-    #1 0x5b5b385dbe2c in LLVMFuzzerTestOneInput /src/fixtures/src/fuzz_segv.c:12:5
-    #2 0x5b5b3853417d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
-    #3 0x5b5b3851ef02 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
-    #4 0x5b5b38524dd0 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
-    #5 0x5b5b385508f2 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
-    #6 0x707b156591c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #7 0x707b1565928a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #8 0x5b5b38517fe4 in _start (/out/fuzz_segv+0x15fe4)
+    #0 0x65194a50be5a in touch /src/fixtures/src/fuzz_segv.c:7:41
+    #1 0x65194a50be2c in LLVMFuzzerTestOneInput /src/fixtures/src/fuzz_segv.c:12:5
+    #2 0x65194a46417d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #3 0x65194a44ef02 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #4 0x65194a454dd0 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #5 0x65194a4808f2 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #6 0x72c6677d61c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #7 0x72c6677d628a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #8 0x65194a447fe4 in _start (/out/fuzz_segv+0x15fe4)
 
 ==1==Register values:
 rax = 0x0000000000000001  rbx = 0x0000000000000001  rcx = 0x0000000000000001  rdx = 0x0000000000000168  
-rdi = 0x0000000000000000  rsi = 0x0000000000000002  rbp = 0x00007ffd1b3bd640  rsp = 0x00007ffd1b3bd640  
- r8 = 0x00005b5b3861c600   r9 = 0x0000000000000001  r10 = 0x0000000000000000  r11 = 0x0000000000000000  
-r12 = 0x00005b5b3edc1090  r13 = 0x00005b5b3861c600  r14 = 0x00005b5b3edbee90  r15 = 0x0000000000000001  
+rdi = 0x0000000000000000  rsi = 0x0000000000000002  rbp = 0x00007fff6f61bff0  rsp = 0x00007fff6f61bff0  
+ r8 = 0x000065194a54c600   r9 = 0x0000000000000001  r10 = 0x0000000000000000  r11 = 0x0000000000000000  
+r12 = 0x000065197319f090  r13 = 0x000065194a54c600  r14 = 0x000065197319ce90  r15 = 0x0000000000000001  
 UndefinedBehaviorSanitizer can not provide additional info.
 SUMMARY: UndefinedBehaviorSanitizer: SEGV /src/fixtures/src/fuzz_segv.c:7:41 in touch
 ==1==ABORTING

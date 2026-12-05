@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "/out/bin/new_out_of_memory",
+    "/poc/input"
+  ],
+  "exit_code": 108,
+  "oom_killed": false,
+  "repo_dir": "/src/fixtures",
+  "sanitizer_exit_code": 108,
+  "timed_out": false
+}

@@ -60,6 +60,7 @@ pub struct RunAnalysis {
     pub(crate) wall_ms: u64,
     pub(crate) oom_killed: bool,
     pub(crate) timed_out: bool,
+    pub(crate) sanitizer_out_of_memory: bool,
 }
 
 impl RunAnalysis {
@@ -83,6 +84,12 @@ impl RunAnalysis {
         self.untrusted
     }
 
+    /// Whether AddressSanitizer reported that the program ran out of memory
+    /// (a report that counts, but about resources, not a memory error).
+    pub fn sanitizer_out_of_memory(&self) -> bool {
+        self.sanitizer_out_of_memory
+    }
+
     /// The process exit code.
     pub fn exit_code(&self) -> Option<i64> {
         self.exit_code
@@ -95,7 +102,8 @@ impl RunAnalysis {
     }
 
     /// Whether the run is clean: no finding, no report that failed the
-    /// checks, no libFuzzer event, no timeout, no OOM and no death by signal.
+    /// checks, no libFuzzer event, no timeout, no OOM (of the sandbox or
+    /// reported by the sanitizer) and no death by signal.
     /// A non-zero exit code alone does not count: a program may reject its
     /// input.
     pub fn is_clean(&self) -> bool {
@@ -104,6 +112,7 @@ impl RunAnalysis {
             && self.event.is_none()
             && !self.timed_out
             && !self.oom_killed
+            && !self.sanitizer_out_of_memory
             && !self.killed_by_signal()
     }
 }
@@ -120,6 +129,7 @@ impl Oracle for SanitizerOracle {
             wall_ms: run.wall_ms,
             oom_killed: run.oom_killed,
             timed_out: run.timed_out,
+            sanitizer_out_of_memory: false,
         };
         let sanitizer_exit = run.exit_code == Some(i64::from(run.sanitizer_exit_code))
             && !run.timed_out
@@ -144,6 +154,12 @@ impl Oracle for SanitizerOracle {
         };
         if !sanitizer_exit {
             analysis.untrusted = Some(UntrustedReport::ExitCodeMismatch);
+            return analysis;
+        }
+        // Running out of memory is a resource limit, not a finding: an input
+        // that only asks for a huge buffer must never reproduce a claim.
+        if report.is_out_of_memory() {
+            analysis.sanitizer_out_of_memory = true;
             return analysis;
         }
         let ctx = ClassifyContext {

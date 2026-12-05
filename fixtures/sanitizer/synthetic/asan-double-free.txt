@@ -1,25 +1,25 @@
 =================================================================
-==1==ERROR: AddressSanitizer: attempting double-free on 0x7a63e75e0040 in thread T0:
-    #0 0x64f839201b66 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3
-    #1 0x64f839244782 in main /src/fixtures/src/double_free.c:9:3
-    #2 0x7e33e85381c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #3 0x7e33e853828a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #4 0x64f83915d364 in _start (/out/bin/double_free+0x2c364)
+==1==ERROR: AddressSanitizer: attempting double-free on 0x79e7cdbe0040 in thread T0:
+    #0 0x606ed7602b66 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3
+    #1 0x606ed7645782 in main /src/fixtures/src/double_free.c:9:3
+    #2 0x7db7ceae31c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x7db7ceae328a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x606ed755e364 in _start (/out/bin/double_free+0x2c364)
 
-0x7a63e75e0040 is located 0 bytes inside of 32-byte region [0x7a63e75e0040,0x7a63e75e0060)
+0x79e7cdbe0040 is located 0 bytes inside of 32-byte region [0x79e7cdbe0040,0x79e7cdbe0060)
 freed by thread T0 here:
-    #0 0x64f839201b66 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3
-    #1 0x64f83924477a in main /src/fixtures/src/double_free.c:8:3
-    #2 0x7e33e85381c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #3 0x7e33e853828a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #4 0x64f83915d364 in _start (/out/bin/double_free+0x2c364)
+    #0 0x606ed7602b66 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3
+    #1 0x606ed764577a in main /src/fixtures/src/double_free.c:8:3
+    #2 0x7db7ceae31c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x7db7ceae328a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x606ed755e364 in _start (/out/bin/double_free+0x2c364)
 
 previously allocated by thread T0 here:
-    #0 0x64f839201e04 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3
-    #1 0x64f83924476f in main /src/fixtures/src/double_free.c:7:18
-    #2 0x7e33e85381c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #3 0x7e33e853828a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #4 0x64f83915d364 in _start (/out/bin/double_free+0x2c364)
+    #0 0x606ed7602e04 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3
+    #1 0x606ed764576f in main /src/fixtures/src/double_free.c:7:18
+    #2 0x7db7ceae31c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x7db7ceae328a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x606ed755e364 in _start (/out/bin/double_free+0x2c364)
 
 SUMMARY: AddressSanitizer: double-free /src/fixtures/src/double_free.c:9:3 in main
 ==1==ABORTING

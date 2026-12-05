@@ -171,7 +171,7 @@ impl Decision {
 /// | At least 2 with a finding and frames without symbols | `inconclusive`, `unsymbolized` |
 /// | Findings with different signatures, or in a single run | `inconclusive`, `flaky` |
 /// | No findings and a timeout (of the sandbox or libFuzzer) | `inconclusive`, `timeout` |
-/// | No findings and an OOM (of the sandbox or libFuzzer) | `inconclusive`, `resource_limit` |
+/// | No findings and an OOM (of the sandbox, libFuzzer or an ASan out-of-memory report) | `inconclusive`, `resource_limit` |
 /// | No findings and a death by signal, a libFuzzer `deadly signal`, or a report that did not count | `inconclusive`, `no_sanitizer_report` |
 /// | Every run clean | `not_reproduced` |
 pub fn decide(runs: Runs<'_>, claim: &ClaimedBug, options: DecideOptions) -> Decision {
@@ -266,11 +266,14 @@ pub fn decide(runs: Runs<'_>, claim: &ClaimedBug, options: DecideOptions) -> Dec
     {
         return Decision::inconclusive(InconclusiveReason::Timeout, None, None, summaries);
     }
-    if analyses
-        .iter()
-        .any(|a| a.oom_killed || a.event == Some(LibFuzzerEvent::OutOfMemory))
-    {
-        return Decision::inconclusive(InconclusiveReason::ResourceLimit, None, None, summaries);
+    if analyses.iter().any(|a| {
+        a.oom_killed || a.sanitizer_out_of_memory || a.event == Some(LibFuzzerEvent::OutOfMemory)
+    }) {
+        let detail = analyses
+            .iter()
+            .any(|a| a.sanitizer_out_of_memory)
+            .then_some("sanitizer_out_of_memory");
+        return Decision::inconclusive(InconclusiveReason::ResourceLimit, detail, None, summaries);
     }
     if let Some(analysis) = analyses.iter().find(|a| !a.is_clean()) {
         let detail = match (analysis.untrusted, analysis.event) {
@@ -387,6 +390,7 @@ pub(crate) mod tests {
             wall_ms: 10,
             oom_killed: false,
             timed_out: false,
+            sanitizer_out_of_memory: false,
         }
     }
 
@@ -585,6 +589,29 @@ pub(crate) mod tests {
                 )
             );
         }
+    }
+
+    #[test]
+    fn an_asan_out_of_memory_report_is_a_resource_limit_never_a_reproduction() {
+        let oom = || RunAnalysis {
+            sanitizer_out_of_memory: true,
+            exit_code: Some(99),
+            ..clean()
+        };
+        for runs in [[oom(), oom(), oom()], [clean(), oom(), clean()]] {
+            assert_eq!(
+                reason(&run(&runs)),
+                (
+                    Outcome::Inconclusive,
+                    Some(InconclusiveReason::ResourceLimit),
+                    Some("sanitizer_out_of_memory")
+                )
+            );
+        }
+        // Two runs that agree on a memory error still decide the case.
+        let bug = project_bug("parse");
+        let d = run(&[found(bug.clone()), oom(), found(bug)]);
+        assert_eq!(d.outcome(), Outcome::Reproduced);
     }
 
     #[test]

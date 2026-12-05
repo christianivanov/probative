@@ -30,6 +30,21 @@ const LIBFUZZER_ERROR: &str = "ERROR: libFuzzer: ";
 const UBSAN_OTHER: &str = "undefined-behavior";
 /// Unsigned wraparound is defined behavior, not a signed integer overflow.
 const UBSAN_UNSIGNED_OVERFLOW: &str = "unsigned-integer-overflow";
+/// ASan's names, on the summary line, for an allocation it could not
+/// satisfy: the program ran out of memory, which is not a memory error.
+const ASAN_OUT_OF_MEMORY_KINDS: [&str; 3] = [
+    "out-of-memory",
+    "allocation-size-too-big",
+    "rss-limit-exceeded",
+];
+/// The header descriptions of the same reports, for output cut before the
+/// summary line.
+const ASAN_OUT_OF_MEMORY_HEADERS: [&str; 4] = [
+    "allocator is out of memory",
+    "out of memory:",
+    "requested allocation size",
+    "specified RSS limit exceeded",
+];
 
 /// A sanitizer report.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -47,6 +62,22 @@ pub struct Report {
     pub frames: Vec<RawFrame>,
     /// The `SUMMARY:` line, if the output reached it.
     pub summary_line: Option<String>,
+}
+
+impl Report {
+    /// Whether this is AddressSanitizer saying that the program ran out of
+    /// memory: an allocation larger than it supports, one the allocator
+    /// could not satisfy, or the RSS limit. Such a report is about
+    /// resources, not a memory error, so the oracle never counts it as a
+    /// finding.
+    pub fn is_out_of_memory(&self) -> bool {
+        self.sanitizer == Sanitizer::Address
+            && (matches!(&self.kind, BugKind::Other(name)
+                    if ASAN_OUT_OF_MEMORY_KINDS.contains(&name.as_str()))
+                || ASAN_OUT_OF_MEMORY_HEADERS
+                    .iter()
+                    .any(|header| self.description.starts_with(header)))
+    }
 }
 
 /// One frame as the sanitizer prints it.
@@ -412,6 +443,47 @@ mod tests {
         assert_eq!(split_location("/a/b.c:12"), ("/a/b.c", Some(12), None));
         assert_eq!(split_location("/a/b.c"), ("/a/b.c", None, None));
         assert_eq!(split_location("b.c:7:1"), ("b.c", Some(7), Some(1)));
+    }
+
+    #[test]
+    fn asan_out_of_memory_reports_are_recognized() {
+        let report = |header: &str, summary: Option<&str>| {
+            let mut text =
+                format!("==1==ERROR: AddressSanitizer: {header}\n    #0 0x1 in f /src/a.c:1:2\n");
+            if let Some(kind) = summary {
+                text.push_str(&format!(
+                    "SUMMARY: AddressSanitizer: {kind} /src/a.c:1:2 in f\n"
+                ));
+            }
+            parse_report(text.as_bytes()).unwrap()
+        };
+        for (header, summary) in [
+            (
+                "allocator is out of memory trying to allocate 0xb33800bc bytes",
+                Some("out-of-memory"),
+            ),
+            (
+                "allocator is out of memory trying to allocate 0xb33800bc bytes",
+                None,
+            ),
+            (
+                "requested allocation size 0x100000000000 (0x100000001000 after adjustments for alignment, red zones etc.) exceeds maximum supported size of 0x10000000000 (thread T0)",
+                Some("allocation-size-too-big"),
+            ),
+            (
+                "specified RSS limit exceeded, currently set to soft_rss_limit_mb=2560",
+                Some("rss-limit-exceeded"),
+            ),
+        ] {
+            assert!(report(header, summary).is_out_of_memory(), "{header}");
+        }
+        let bug = report(
+            "heap-buffer-overflow on address 0x1 at pc 0x1 bp 0x2 sp 0x3",
+            Some("heap-buffer-overflow"),
+        );
+        assert!(!bug.is_out_of_memory());
+        let ubsan = parse_report(b"/src/a.c:1:2: runtime error: out of memory: x\n").unwrap();
+        assert!(!ubsan.is_out_of_memory());
     }
 
     #[test]

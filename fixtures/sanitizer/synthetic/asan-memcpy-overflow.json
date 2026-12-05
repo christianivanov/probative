@@ -3,9 +3,9 @@
     "/out/bin/memcpy_overflow",
     "/poc/input"
   ],
-  "exit_code": 86,
+  "exit_code": 124,
   "oom_killed": false,
   "repo_dir": "/src/fixtures",
-  "sanitizer_exit_code": 86,
+  "sanitizer_exit_code": 124,
   "timed_out": false
 }

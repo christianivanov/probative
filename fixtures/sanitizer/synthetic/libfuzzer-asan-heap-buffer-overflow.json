@@ -6,9 +6,9 @@
     "-rss_limit_mb=1792",
     "/poc/input"
   ],
-  "exit_code": 119,
+  "exit_code": 107,
   "oom_killed": false,
   "repo_dir": "/src/fixtures",
-  "sanitizer_exit_code": 119,
+  "sanitizer_exit_code": 107,
   "timed_out": false
 }

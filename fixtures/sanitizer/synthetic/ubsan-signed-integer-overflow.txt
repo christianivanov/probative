@@ -1,8 +1,8 @@
 signed_integer_overflow.c:4:50: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
-    #0 0x6330ee4f6858 in add /src/fixtures/src/signed_integer_overflow.c:4:50
-    #1 0x6330ee4f680c in main /src/fixtures/src/signed_integer_overflow.c:7:10
-    #2 0x747b0612c1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #3 0x747b0612c28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
-    #4 0x6330ee4ca3d4 in _start (/out/bin/signed_integer_overflow+0x53d4)
+    #0 0x5efe5bc21858 in add /src/fixtures/src/signed_integer_overflow.c:4:50
+    #1 0x5efe5bc2180c in main /src/fixtures/src/signed_integer_overflow.c:7:10
+    #2 0x724a1f1551c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #3 0x724a1f15528a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)
+    #4 0x5efe5bbf53d4 in _start (/out/bin/signed_integer_overflow+0x53d4)
 
 SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior signed_integer_overflow.c:4:50 

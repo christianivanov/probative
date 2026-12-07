@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The command-line crate is now `probative` (in `crates/probative`), not `probative-cli`: `cargo install --git … probative` and `cargo build -p probative`. The binary's name does not change. Prepared for crates.io, nothing is published yet: `probative` and the five libraries it needs (`probative-core`, `-oracle`, `-sandbox`, `-build`, `-verdict`) set `publish = true`, depend on each other at the exact same version and have a short README each; `probative-extract` and `probative-mcp` stay unpublished. So that every crate packages on its own, the reviewed manual recipes moved from `recipes/` to `crates/probative-build/recipes/`, `probative-verdict` compiles in a copy of `docs/verdict.schema.json`, and each of the six crates carries a copy of `LICENSE`; tests keep the copies identical. `cargo-deny` names the six crates as AGPL-3.0-only exceptions; the allow list for third-party crates is unchanged. Threat model C8, ADR-006 and VERIFYING.md name the new recipe directory.
+
 ## [0.1.0-alpha.2] - 2026-12-07
 
 ### Security

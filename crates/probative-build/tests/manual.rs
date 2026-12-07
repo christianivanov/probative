@@ -80,7 +80,7 @@ async fn a_builtin_and_a_local_recipe_reproduce_an_exiv2_advisory() {
     // A local recipe directory with a copy of the reviewed recipe.
     let local = tempfile::tempdir().unwrap();
     std::fs::set_permissions(local.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
-    let builtin_text = include_str!("../../../recipes/exiv2-cli.toml");
+    let builtin_text = include_str!("../recipes/exiv2-cli.toml");
     let path = local.path().join("exiv2-cli-local.toml");
     std::fs::write(
         &path,

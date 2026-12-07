@@ -1,12 +1,14 @@
 [package]
-name = "probative-cli"
-description = "Command-line interface for Probative."
+name = "probative"
+description = "Reproduce memory-safety vulnerability reports for C and C++ with sanitizers in a locked-down sandbox, and get a signed verdict that anyone can re-run."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-readme.workspace = true
-publish.workspace = true
+readme = "README.md"
+publish = true
+keywords = ["security", "sanitizer", "vulnerability", "fuzzing", "verification"]
+categories = ["command-line-utilities", "development-tools::testing"]
 
 [dependencies]
 anyhow.workspace = true

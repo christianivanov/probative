@@ -106,7 +106,7 @@ The cases cover heap, stack and global buffer overflows, use-after-free, double 
 You need Linux x86_64 or an Intel Mac, and Docker (on macOS, Colima or Docker Desktop). Download a signed pre-release binary from the [releases page](https://github.com/christianivanov/probative/releases) and verify it as [docs/RELEASES.md](docs/RELEASES.md) shows, or build it from source:
 
 ```sh
-cargo install --locked --git https://github.com/christianivanov/probative probative-cli
+cargo install --locked --git https://github.com/christianivanov/probative probative
 ```
 
 Then:

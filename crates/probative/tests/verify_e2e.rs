@@ -5,7 +5,7 @@
 //! an explicit opt-in:
 //!
 //! ```sh
-//! PROBATIVE_VERIFY=1 cargo test -p probative-cli --test verify_e2e -- --ignored --nocapture
+//! PROBATIVE_VERIFY=1 cargo test -p probative --test verify_e2e -- --ignored --nocapture
 //! ```
 //!
 //! PoCs are never committed: the ARVO testcase is copied out of its pinned

@@ -48,7 +48,7 @@ probative doctor
 ## Building from source instead
 
 ```sh
-cargo install --locked --git https://github.com/christianivanov/probative --tag "$TAG" probative-cli
+cargo install --locked --git https://github.com/christianivanov/probative --tag "$TAG" probative
 ```
 
 Probative is not published on crates.io yet.

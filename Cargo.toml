@@ -8,7 +8,8 @@ edition = "2024"
 license = "AGPL-3.0-only"
 repository = "https://github.com/christianivanov/probative"
 readme = "README.md"
-# Nothing is published to crates.io until the maintainers decide otherwise.
+# Crates are not published unless they say so: only `probative` and the
+# libraries it needs set `publish = true`.
 publish = false
 
 # Versions pinned to major.minor (see CONTRIBUTING.md). Check the docs.rs page
@@ -55,11 +56,11 @@ tracing-subscriber = { version = "0.3", default-features = false }
 uuid = { version = "1.29", features = ["v7"] }
 
 # Workspace crates
-probative-build = { path = "crates/probative-build" }
-probative-core = { path = "crates/probative-core" }
-probative-oracle = { path = "crates/probative-oracle" }
-probative-sandbox = { path = "crates/probative-sandbox" }
-probative-verdict = { path = "crates/probative-verdict" }
+probative-build = { path = "crates/probative-build", version = "=0.1.0-alpha.2" }
+probative-core = { path = "crates/probative-core", version = "=0.1.0-alpha.2" }
+probative-oracle = { path = "crates/probative-oracle", version = "=0.1.0-alpha.2" }
+probative-sandbox = { path = "crates/probative-sandbox", version = "=0.1.0-alpha.2" }
+probative-verdict = { path = "crates/probative-verdict", version = "=0.1.0-alpha.2" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

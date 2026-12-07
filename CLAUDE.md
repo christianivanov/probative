@@ -12,7 +12,7 @@ Current phase: **verdict (F2)**. The Docker sandbox, the `arvo`, `oss_fuzz` and 
 
 | Path | Contents |
 | --- | --- |
-| `crates/probative-cli` | `probative` binary |
+| `crates/probative` | `probative` binary |
 | `crates/probative-core` | domain types, manifest, configuration, shared errors |
 | `crates/probative-build` | `oss_fuzz`, `arvo` and `manual` recipes; build-image cache |
 | `crates/probative-sandbox` | `SandboxBackend` trait and `DockerBackend` |

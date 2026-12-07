@@ -27,11 +27,21 @@ allow = [
 ]
 confidence-threshold = 0.93
 unused-allowed-license = "allow"
-exceptions = []
+# Probative's own crates are AGPL-3.0-only. Those prepared for crates.io
+# (`publish = true`) are no longer "private", so each is named here; AGPL is
+# not added to the allow list, which only third-party crates must meet.
+exceptions = [
+    { crate = "probative", allow = ["AGPL-3.0-only"] },
+    { crate = "probative-core", allow = ["AGPL-3.0-only"] },
+    { crate = "probative-oracle", allow = ["AGPL-3.0-only"] },
+    { crate = "probative-sandbox", allow = ["AGPL-3.0-only"] },
+    { crate = "probative-build", allow = ["AGPL-3.0-only"] },
+    { crate = "probative-verdict", allow = ["AGPL-3.0-only"] },
+]
 
 [licenses.private]
-# Workspace crates are AGPL-3.0-only and unpublished (`publish = false`), so
-# they are not checked against the third-party allow list above.
+# Unpublished workspace crates (`publish = false`) are not checked against the
+# third-party allow list above.
 ignore = true
 
 [bans]

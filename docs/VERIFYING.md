@@ -54,7 +54,7 @@ The `build` object and `run_image_digest` record what ran:
 | Field | What it is | How to check it |
 | --- | --- | --- |
 | `build.base_image_digest` | The public image the build started from: a pinned OSS-Fuzz builder, a manual recipe's base image, or an ARVO image | Pull it by digest from its registry (`docker pull <name>@<digest>`); Probative only uses digests from reviewed tables in its repository |
-| `build.oss_fuzz_commit`, `build.arvo_id`, `build.manual` with `recipe_sha256` | The recipe | The OSS-Fuzz commit and ARVO id are public; a manual recipe's SHA-256 must match the recipe file in Probative's `recipes/` (`recipe_source = "builtin"`) or the producer's local recipe |
+| `build.oss_fuzz_commit`, `build.arvo_id`, `build.manual` with `recipe_sha256` | The recipe | The OSS-Fuzz commit and ARVO id are public; a manual recipe's SHA-256 must match the recipe file in Probative's `crates/probative-build/recipes/` (`recipe_source = "builtin"`) or the producer's local recipe |
 | `build.build_image_digest`, `run_image_digest` | Local image ids on the producer's machine | Reproducible only for ARVO images, where the build image is the pulled image itself; for builds from source they identify the producer's images and differ on your machine |
 | `poc.sha256`, `manifest_sha256` | The PoC and the manifest | Hash the files you were given (`sha256sum`) and compare |
 

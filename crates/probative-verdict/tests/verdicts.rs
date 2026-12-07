@@ -314,3 +314,12 @@ fn the_store_keeps_verdicts_privately_and_finds_duplicates() {
     store.save(&clean).unwrap();
     assert_eq!(store.duplicates(&repo, &signature).unwrap().len(), 2);
 }
+
+#[test]
+fn the_compiled_schema_is_the_documented_one() {
+    assert_eq!(
+        probative_verdict::VERDICT_SCHEMA,
+        include_str!("../../../docs/verdict.schema.json"),
+        "crates/probative-verdict/verdict.schema.json must be a copy of docs/verdict.schema.json"
+    );
+}

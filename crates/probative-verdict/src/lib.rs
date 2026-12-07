@@ -28,5 +28,7 @@ pub use verdict::{
     VerdictError,
 };
 
-/// The verdict JSON Schema (`docs/verdict.schema.json`), compiled in.
-pub const VERDICT_SCHEMA: &str = include_str!("../../../docs/verdict.schema.json");
+/// The verdict JSON Schema, compiled in. `verdict.schema.json` in this crate
+/// is a copy of `docs/verdict.schema.json`, so the crate can be packaged on
+/// its own; a test keeps them identical.
+pub const VERDICT_SCHEMA: &str = include_str!("../verdict.schema.json");

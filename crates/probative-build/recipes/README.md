@@ -1,6 +1,6 @@
 # Manual recipes
 
-A manual recipe tells Probative how to build a project outside [OSS-Fuzz](https://github.com/google/oss-fuzz) with a sanitizer, and which of its binaries a `cli` PoC may run. Manifests only name a recipe (`manual = "exiv2-cli"`); they can never supply one. The design is in [ADR-006](../docs/adr/006-recipes-as-trusted-configuration.md).
+A manual recipe tells Probative how to build a project outside [OSS-Fuzz](https://github.com/google/oss-fuzz) with a sanitizer, and which of its binaries a `cli` PoC may run. Manifests only name a recipe (`manual = "exiv2-cli"`); they can never supply one. The design is in [ADR-006](../../../docs/adr/006-recipes-as-trusted-configuration.md).
 
 Recipes in this directory are reviewed and compiled into Probative. You can also keep your own recipes in your local recipe directory (`[recipes] local_dir` in the configuration; `probative recipes list` shows where it is). Local recipes run exactly like these, in the same isolated build container. The directory and its files must be yours and not writable by others, and a local recipe cannot reuse the name of one here. A useful local recipe can be proposed here with a pull request.
 

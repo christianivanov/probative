@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/RoaringBitmap/CRoaring"
+commit = "95de500c8dcbf2ba01c2677fe9097ce7db2f4f70"
+fix_commit = "2411b3be4ddf5cd982c8acadf56be109ba9d7b2c"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42522072"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "croaring_fuzzer_cc"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "array_container_to_uint32_array"
+file = "array.c"

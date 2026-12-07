@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/IUPAC-InChI/InChI"
+commit = "bace15fa187e4bcc53d6e46f2bbd376812a737fb"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42534536"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "inchi_input_fuzzer"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "OAD_Polymer_SetAtProps"
+file = "runichi3.c"

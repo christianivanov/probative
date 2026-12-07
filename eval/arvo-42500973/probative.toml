@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/nothings/stb"
+commit = "f54acd4e13430c5122cab4ca657705c84aa61b08"
+fix_commit = "5736b15f7ea0ffb08dd38af21067c314d6a3aae9"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42500973"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "stbi_read_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "stbi__jpeg_huff_decode"
+file = "stb_image.h"

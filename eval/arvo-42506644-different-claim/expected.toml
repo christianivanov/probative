@@ -1,5 +1,6 @@
 outcome = "reproduced"
 claim_match = "different"
 inconclusive_reason = ""
+fixed_by_commit = true
 group = "different claim"
 notes = "ARVO 42506644: claims deleteMembers_noInit, from the freed-by stack"

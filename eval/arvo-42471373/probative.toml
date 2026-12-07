@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://gitlab.freedesktop.org/poppler/poppler"
+commit = "89fccf45fc5bfca3756102e6bec1950ec1d436a9"
+fix_commit = "6ced3253fa3356e50d6c1dfa8961561eabefb9e8"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42471373"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "pdf_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "XRefEntry::setFlag"
+file = "XRef.h"

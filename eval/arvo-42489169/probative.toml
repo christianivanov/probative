@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://git.w1.fi/hostap"
+commit = "81121319a9e5cfcd4531fda7ce869b113d79caa0"
+fix_commit = "947272febe24a8f0ea828b5b2f35f13c3821901e"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42489169"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "p2p"
+
+[claim]
+function = "wpabuf_free"
+file = "wpabuf.c"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ntop/nDPI"
+commit = "803dc6ff779b44be1264380b800bb2904b9de692"
+fix_commit = "c4d476cc583a2ef1e9814134efa4fbf484564ed7"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42480178"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_process_packet"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "write"
+function = "ndpi_search_kerberos"
+file = "kerberos.c"

@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://github.com/oatpp/oatpp"
 commit = "8451ee724a0b720075494bde2fd9d223d53bef17"
+fix_commit = "d1b868b77ac3b1249db760d037fccbe263bac6d7"
 
 [build]
 recipe = "arvo"

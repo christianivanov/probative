@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://github.com/mm2/Little-CMS"
 commit = "1c667a762c4272ec970a2dd6f945836c52f35720"
+fix_commit = "fe8d3839799adbaf2783ebf27f1433ff8d5abd69"
 
 [build]
 recipe = "arvo"

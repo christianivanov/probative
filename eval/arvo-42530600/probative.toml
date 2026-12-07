@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/wolfSSL/wolfMQTT"
+commit = "3b93bdb23b2b790941afa0e5d8a67b45ec715fa4"
+fix_commit = "bc7ac50e9ac1f67dd61ca7374557abcdd8772d0b"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42530600"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "wolfmqtt-fuzzer"
+
+[claim]
+function = "MqttProps_Free"
+file = "mqtt_packet.c"

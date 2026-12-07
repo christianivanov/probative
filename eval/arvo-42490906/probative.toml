@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/mdbtools/mdbtools"
+commit = "c46c8b0e4d6f5bd85051f4045c6198cc6c86d257"
+fix_commit = "9b200549d73fc1a16cb2b851d36bc4f4fb2703a0"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42490906"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_mdb"
+
+[claim]
+function = "mdb_free_columns"
+file = "table.c"

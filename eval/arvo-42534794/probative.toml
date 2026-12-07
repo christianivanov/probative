@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/fwupd/fwupd"
+commit = "328e02ad783ea2ae10f902c5313b150450d7b624"
+fix_commit = "409943984eb4cbeb11820fe092f33de84527191d"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42534794"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "uswid_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "fu_coswid_firmware_parse_entity"
+file = "fu-coswid-firmware.c"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libarchive/libarchive"
+commit = "d3ae4163e1d51b1b0c039fd2140e9f3aae4c6559"
+fix_commit = "9ad5f077491b9536f01dadca1724385c39cd7613"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42501937"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "libarchive_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "read_children"
+file = "archive_read_support_format_iso9660.c"

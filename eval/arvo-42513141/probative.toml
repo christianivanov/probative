@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/unicorn-engine/unicorn"
+commit = "c10639fd4658a852049546162d116b123e2b1ec2"
+fix_commit = "fea3411803e21210b4d4f06e085512b7d8bf0734"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42513141"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_emu_arm_arm"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "gen_uc_tracecode"
+file = "tcg-op.h"

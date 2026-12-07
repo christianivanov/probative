@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://git.libssh.org/projects/libssh"
+commit = "c15ad753a7083e3886891f0a1db7cd809ad23582"
+fix_commit = "a30d542207122d140be1c3e0f445a1c04aef8a6b"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42470537"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "libssh_server_fuzzer"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+function = "ssh_buffer_unpack_va"
+file = "buffer.c"

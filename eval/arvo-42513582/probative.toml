@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://github.com/OpenSC/OpenSC"
 commit = "972d3292eee44e9b4c61769365a3ec651ec18f39"
+fix_commit = "581b93543abbeda6c17a5da11e2cf82401824bef"
 
 [build]
 recipe = "arvo"

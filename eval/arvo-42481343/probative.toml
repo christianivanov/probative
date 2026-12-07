@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/harfbuzz/harfbuzz"
+commit = "c828d7bf76dd039be1775edff1d798dbcc10708b"
+fix_commit = "3747b329b2a8be0f234fca861364951bf9de1797"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42481343"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "hb-subset-fuzzer"
+
+[claim]
+function = "OT::SBIXGlyph::copy"
+file = "hb-ot-color-sbix-table.hh"

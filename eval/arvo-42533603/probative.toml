@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ittiam-systems/libxaac"
+commit = "58381f7993b4af3a07191f55a4b50f5a943a9bb2"
+fix_commit = "ed65992ff095e40193a311e8192a17b2e9e6cd6b"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42533603"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "xaac_enc_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "ixheaace_write_audio_preroll_data"
+file = "ixheaace_api.c"

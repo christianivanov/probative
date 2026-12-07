@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/HDFGroup/hdf5"
+commit = "720e04e196aac60b8914830b0297fdf291cb7f00"
+fix_commit = "10d4a6d0941240702b5e8d77d57184a88bb69e6c"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42520210"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "h5_read_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "H5F_addr_decode_len"
+file = "H5Fint.c"

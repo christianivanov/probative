@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://git.w1.fi/hostap"
+commit = "703c2b6457e8b627c48d82678d46fe327e6b18dd"
+fix_commit = "505797b458bbab394b0c94ce6457c89170b1d626"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42481509"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "x509"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "asn1_get_next"
+file = "asn1.c"

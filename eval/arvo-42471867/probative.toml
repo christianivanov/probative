@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/harfbuzz/harfbuzz"
+commit = "2087f5a2a743380b36399ba8a2b4ff9e93890fcf"
+fix_commit = "6727c4b6f0356b08803b4d5cde608ec004e3533f"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42471867"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "hb-shape-fuzzer"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "CFF::BlendArg::set_blends"
+file = "hb-cff2-interp-cs.hh"

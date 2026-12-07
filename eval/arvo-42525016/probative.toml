@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ittiam-systems/libavc"
+commit = "bbf593f21619925ee6a4c9935428ed47dc4d4a48"
+fix_commit = "30858f49ad57b9a888e6768b0ae1558e5f895176"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42525016"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "avc_enc_fuzzer"
+
+[claim]
+function = "ih264e_cabac_put_byte"
+file = "ih264e_cabac.c"

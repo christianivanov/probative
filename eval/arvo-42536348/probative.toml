@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/nginx/unit"
+commit = "35a572c2813ed2cae6af2282cb361e901a79934d"
+fix_commit = "4778099b7e566d17584608638b36545a08494221"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42536348"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_json"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "nxt_inet_addr"
+file = "nxt_sockaddr.c"

@@ -157,3 +157,1746 @@ id = "402476456"
 project = "curl"
 vul = "sha256:d0bbea7ab936baca3c798641a4038b2439aae621222bdf63960003192d609822"
 fix = "sha256:36be68de70056a8433501102a72214b52db2c5e6560117b7f3851fc4d2ba14ac"
+
+[[case]]
+id = "42534701"
+project = "FreeRDP"
+vul = "sha256:b587971adb9408fac19871588e43b1bf5a06a6996698c6681eec226ae4f7550f"
+fix = "sha256:a6344b026214b22cea3e8a4533bf122e37b4d407de3d9a7e85171986aaad8914"
+
+[[case]]
+id = "42536117"
+project = "PcapPlusPlus"
+vul = "sha256:607f1c94f7c7d5a53186f77604153428f0d85bb9e4420680d7c4a96b3e901fc6"
+fix = "sha256:900f8db2b7c0bf7ffe8a6f4c52cd8919c4684ed865891b3b8059b10c8928432c"
+
+[[case]]
+id = "42532535"
+project = "S2OPC"
+vul = "sha256:16129bc3f9d905cf4d57ec9faf356853d28258c549eec36d1d5a4a80f84c88ce"
+fix = "sha256:f48cd0fdc554bd95fd9fe2fae1b1c15d0822bb18204d8ee3bf9fd37c7fce7e68"
+
+[[case]]
+id = "42497737"
+project = "Simd"
+vul = "sha256:a83937515a7685de56681d9bec13c0baab30a9b6e63f6ce84db3b10869cb28c6"
+fix = "sha256:7f595f2d01252cec081ad2d0e707551b3895ead47597ef1e37db383d78ca3c3c"
+
+[[case]]
+id = "42485310"
+project = "aac"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:886957a16a42fd2b83f3e2c4d816acc9e89c278e158d4dbeabed39beb327269a"
+fix = "sha256:d585787391155cdf26cc9b0b6c8037511900a51871c04af9e715fde64d567190"
+
+[[case]]
+id = "42540922"
+project = "aom"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:05523460a2f70ed7f0a4acb3a3ef8488f3ccc2d9c07752d8bbd9b3c7580133e8"
+fix = "sha256:c7ebfb490e2ef0afeaa151d19cb89bc0d4100d96c1f371799ad40635d9ece90d"
+
+[[case]]
+id = "42536073"
+project = "arduinojson"
+vul = "sha256:f6fed4bbfc398ffa6085f2bd6cd9395b2249b99b2512c6e652f0ced80a8c3a4f"
+fix = "sha256:d014b196cfe9c0c863ebf5e4030742484e9c3671418736578f2c14a4b40c7320"
+
+[[case]]
+id = "42522836"
+project = "arrow"
+vul = "sha256:9ea078a3f0e40692e9dab29664f2efcc2dc45085b91a31709d3d11c56802339c"
+fix = "sha256:740b8da01a420bd38b9fa12d68fff38a8b4a5dc261632ed0435a0e42e35f5544"
+
+[[case]]
+id = "390864967"
+project = "assimp"
+vul = "sha256:ad20a0515084961d32efc86abc51e4da1473c26d8c220284fed8140d99d09a36"
+fix = "sha256:3afa2e031830527ba4ca23ef3440c2b4e95c7247c79f00fd6829ad46450a8716"
+
+[[case]]
+id = "42529062"
+project = "bind9"
+vul = "sha256:0d24bd347c43d96c398df28f16a92291265b863d9afed07ebe2ca2e24c688dea"
+fix = "sha256:a162503f1e29dadf27debbf06616054112eeb387a2f2871652c27844095d76a7"
+
+[[case]]
+id = "42524112"
+project = "bloaty"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:f697a347b55019b8fb2d83d0f60d0b1943d12172843a76dda0e4b562cadf110f"
+fix = "sha256:d290b3f457aab63ff5365ae0520297cda8c81cc8b6eee15ecbefe57c5a588bc4"
+
+[[case]]
+id = "42531977"
+project = "botan"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:26e1c3bfad595618f824f9bdaef63a45aa93dca7053dd185a223b01c72faf6d7"
+fix = "sha256:13b825173bde4ceb2299cf0a01dba9e80b7b8d63982cc0fb7afc498766882d6e"
+
+[[case]]
+id = "42501438"
+project = "c-blosc"
+vul = "sha256:395bf49eaf1acd973f322bfbddcefea5f8d48c37be420eb88326f36479d444c0"
+fix = "sha256:cffb252a3516d72f1be75f4b0700938f26d90a965f99e737d1e241e70d53a2bf"
+
+[[case]]
+id = "42535839"
+project = "c-blosc2"
+vul = "sha256:fc9978b92cfd416aa86456732e40fce63d787cbddd1f2def4f2623d0c33aa2c6"
+fix = "sha256:d1900367fff08682efd65e5ab83f2523ecbee5c34eea12dad7aff88ae6f5eccd"
+
+[[case]]
+id = "42540337"
+project = "capstonemaster"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:9ad2c5a3c3df86ff24a2303b8f55d728157699672d1d040717fd998f7600da26"
+fix = "sha256:47c4a4c98fbe0d8b8c3796d888f9d9d86345823203eee5de81638c6cb5508bc7"
+
+[[case]]
+id = "42540504"
+project = "capstonenext"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:f6746b5194955399b1d16a355d9e9587ad1b172751a29e3416d211336fa3fe81"
+fix = "sha256:934888e321341138b276f194946329f85d89a9bacec45d0c42f009c93b3af1b2"
+
+[[case]]
+id = "42522072"
+project = "croaring"
+vul = "sha256:c158ded1397cf8fb94e0d2e1411d59335f37afb24f2473aeeda45722cfda332b"
+fix = "sha256:d1936f204fe99dd4d2473528c66c9c3e74afb798699f5410a236631b45e8273f"
+
+[[case]]
+id = "42526096"
+project = "cyclonedds"
+vul = "sha256:91c6e2ed45fac75496bef1f0b167381f01b2aaf90a1390a00420c5f84baf91fe"
+fix = "sha256:9fb42c24ab1a92a8d355b7d213f8b9c81bd8eaab2ad0e1eee0cda3474d12fd2e"
+
+[[case]]
+id = "42512265"
+project = "duckdb"
+vul = "sha256:0ee10274fdc50a40fc50f7603091965e190a1afb32432f0a01957b46117bf39a"
+fix = "sha256:126e3f79497f771488bb1a36125888f09099a3b9f88535ae177b0df89e83cc81"
+
+[[case]]
+id = "42512849"
+project = "espeak-ng"
+vul = "sha256:e2a2cb38fce4d1e4cb618e07621ac4d7d6d3df5154518711f21ce4cd8d0e6f2a"
+fix = "sha256:91c88f0c72996d169af3f2d14a8a22175a7a69b44e84bc18d240e2b213724011"
+
+[[case]]
+id = "42509966"
+project = "exiv2"
+vul = "sha256:1c08b0172e6a1d39a99f09514691958bb4ae2530ae5e89aabef8552b152c36e4"
+fix = "sha256:4daa39f2e0aab0d2b09df0a3f68444aef7d9e6da61b289b182533c12befdd7ab"
+
+[[case]]
+id = "42523706"
+project = "faad2"
+vul = "sha256:33c9c3e7c8d2683f0f9808a2a24b54df453fa4b18780908fc257fff4436a685f"
+fix = "sha256:ff817458a8438dbdb69579234860e342ff8ca8f7473009e1cf6e811525bcbf22"
+
+[[case]]
+id = "376515517"
+project = "file"
+vul = "sha256:8fb4f357de26fe219ee8d5f64f5d45c7c86015b805d0e789fc245e1722af02ca"
+fix = "sha256:b91fb1504ef0d98f8b462ef015c379a62ab60bca502fd741e859c6b8c89f4b79"
+
+[[case]]
+id = "42492964"
+project = "flatbuffers"
+vul = "sha256:fcfb387b4c43c26683851674daf73787a8e961dbb63b917e39d2ba144915b9f5"
+fix = "sha256:9e51029a2711685dd37baf0fabe8d9e45a5e6eca9bf758e91b3f2f6223e805bf"
+
+[[case]]
+id = "42532727"
+project = "freeradius-server"
+vul = "sha256:ba0ee52e921ec810f64e2c826440428a646016b0667e60aa2e60140d4a04d1a4"
+fix = "sha256:17be90439a0566a00bbca24d6aede7261293465c4e82c8682224a6f15c387668"
+
+[[case]]
+id = "42534794"
+project = "fwupd"
+vul = "sha256:d4eeb189e445a318d221f02c639c3f3fbdfef39a87fcb0bd473b3c78c871ce85"
+fix = "sha256:89b89b653e424543c6de6d9fcf1058e0ca14850a38f661ccd9440e2920cbfdc6"
+
+[[case]]
+id = "42528894"
+project = "glog"
+vul = "sha256:51996e7dd15f0145589265cea05404b9f467b3a44c5b519d563e77626572f6ac"
+fix = "sha256:21143eaf02709aaddf28e4ecd3d810af493c73e1126d40ac74967a09fb3c27ea"
+
+[[case]]
+id = "438309779"
+project = "gpac"
+vul = "sha256:a8db4d8b757f7ec11c51e5585b54adc30e3f7b86061a17530f6573083c7feaed"
+fix = "sha256:7bc98c141c06b553422a44d63e7be16aba573446d5c2e8993ac070441eca1fa2"
+
+[[case]]
+id = "42527319"
+project = "gpsd"
+vul = "sha256:e5e3c4c7b53a549a35ea29caa145b4c7850f4547a8ab9eaecf97d3e446cf4622"
+fix = "sha256:4b7a4db582a099339c13de1094a1b0c583f2024be78a8c261bdea15bf2847363"
+
+[[case]]
+id = "42498509"
+project = "h2o"
+vul = "sha256:f790e62763b3b2ff7700a5ea9f245dcef74d55a2f9dda85724c8df1481c3b434"
+fix = "sha256:0ae6a68d8be329bcf9ae89fdcad8d5746793506534b3d47030f31a64230e03a4"
+
+[[case]]
+id = "372515086"
+project = "h3"
+vul = "sha256:76db5f50de7fc5201ac2c2cd27229944fc076a9aaf9ca2a468390c5125613bf6"
+fix = "sha256:a4d49aadcf8c636d2a6e4843b0c534d764b8f81ed9f207461977ebbf62d1db87"
+
+[[case]]
+id = "416231227"
+project = "haproxy"
+vul = "sha256:d39d69cc7428c7cead271c6ea1754b67cdaca82d62cc8c18dc7e9a25194a8ddb"
+fix = "sha256:45b398af5201bad480dea89ef04b81952dd6437b657755d7d285de38a52d45da"
+
+[[case]]
+id = "42481343"
+project = "harfbuzz"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:96d16e18d7aededdd499b10f812c37d877361de8fdb8c51dcbc13b23b3094769"
+fix = "sha256:e1d6416708af0dd012f55a785b3c4da59fc3f2166d175c8be25899f0fdc42754"
+
+[[case]]
+id = "42534222"
+project = "hdf5"
+vul = "sha256:4eca0d4c592c6ab8c08c2c80c35975a42c6f3747da947ff91696324e259b075d"
+fix = "sha256:b2e41da16da4b36970f3134fb84a7da049ecda977efb42898cf2d23d9737201b"
+
+[[case]]
+id = "42504404"
+project = "httpd"
+vul = "sha256:0db58acf3eb97d8cb41a61207453e67d4f4c0d18f577c8c30556f464cfc11a66"
+fix = "sha256:5805b0c9cc0af435e1c5e4dcc265581f43583839359e01d981879fd476f09dbd"
+
+[[case]]
+id = "42533290"
+project = "igraph"
+vul = "sha256:ac3966fafb07ea766c13271ad512b6e41737907f23a89871b505cc3588c3b625"
+fix = "sha256:5669434e005d5bbdd0505219354a2ef1ade292d10ff9d12522778e31c65cc5b4"
+
+[[case]]
+id = "391043585"
+project = "inchi"
+vul = "sha256:496680f4e1452374f097e9ab20772f952536bb7292387fd63d7310bcc3c2fe98"
+fix = "sha256:4f61dd647e42ef5622e1a1dfa9c22ccddd705af71715406424440ee72730caa5"
+
+[[case]]
+id = "42531223"
+project = "jq"
+vul = "sha256:a41316667dd80642267ad12fdf14574b051841696b80bea8d60558facdee3815"
+fix = "sha256:7c9310256a370143571d0d7c7c43fd76b3237d48f65d5716670772027b4135c2"
+
+[[case]]
+id = "42497553"
+project = "jsoncons"
+vul = "sha256:69cbde515448ebc8cb83d3224d18995913a2f7f7f09b6f5d77a1d125088fb528"
+fix = "sha256:15cd112f7f3b761156e8e1348e4e95f8f8d41ae0680bd9cd04c9b4497a8a9f8f"
+
+[[case]]
+id = "42479029"
+project = "jsoncpp"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:9ba0f930cdb532a6110abc2544e1ecb8a9254f75a974f07814424d16fbd3d54e"
+fix = "sha256:8fc6d063778ea27928c36b9a73088246b0d454feb76edb0bd2b5e56932d0c61e"
+
+[[case]]
+id = "404844413"
+project = "kamailio"
+vul = "sha256:7a06b3a9ea99425a471834a4f531347df632cc69b29fc021cc1f27bc39b0b3a4"
+fix = "sha256:d64a57b5912dca77a66bea3b8b4ee2c9b5c9d5c9ae2eb08861de00fdfdd5f788"
+
+[[case]]
+id = "409093735"
+project = "karchive"
+vul = "sha256:4ce69b65be81c9dee5dc1581d4ce17373086bd9e4e67deadb8751822c4cf97ff"
+fix = "sha256:d235e7f1ee2f9b5ce724d84d1d612d3919c6de614ee5d55503d2dd3a85f70340"
+
+[[case]]
+id = "42516329"
+project = "krb5"
+vul = "sha256:0b2916e757c4cdb4f8d0ba71047cf696464f1d7e4c6e0fbeb91803ca9806a201"
+fix = "sha256:309687d9b917690a531e7e21a52c289df0a698096fbb471857e3a8135e985d05"
+
+[[case]]
+id = "42532498"
+project = "leptonica"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:0ec353ecef4f11482c0903cdf49d87a0b7a5e9b6e710317ea0fc992070d0a1ac"
+fix = "sha256:f32976b6ea52e04d45c5e82d32b3d76942d94579df51d6320335fc0e25dba13f"
+
+[[case]]
+id = "42501939"
+project = "libarchive"
+vul = "sha256:fbab7d920b875871666c761840c18a70646577d31be6edf75743f57d2ac93afb"
+fix = "sha256:f22100f6e55aa19923e303a3d8d60c95ceb2c13ca6f45be2c2f5bd506b0f2574"
+
+[[case]]
+id = "42538616"
+project = "libavc"
+vul = "sha256:d4992e0835889fc9ccf17af9f270de6f59d6ef96537aaeb1be34c7d4ce6bee84"
+fix = "sha256:b5c443a0a5c932ef413d671937600bac32eb55a2ed2f825e343245103e779b6b"
+
+[[case]]
+id = "42487661"
+project = "libavif"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:2fa3655616456f689396d01c72127e5a740b760f04022d9bb973c317f56428b2"
+fix = "sha256:410d86c88a40a9ca0410b0dd37591a7351a5d0b4327b78baf30cc802bce45091"
+
+[[case]]
+id = "388905046"
+project = "libbpf"
+vul = "sha256:88e04f0051bf3d4e3b169f7424e78aacaef1aabc475aa4bbe7272894bcad67e9"
+fix = "sha256:b2c1732ba3fe62d0193d630b988309bf848d9212b63bfeb70f6010a758898888"
+
+[[case]]
+id = "42488172"
+project = "libcoap"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:e3b413f5aa1d09b94724a6f8bd68f2249e14a7170bd84abca4aa1604176a6648"
+fix = "sha256:ec59bb56381d75bbb8db774615bb4206115454414a05dc6fa0c08eafd543b797"
+
+[[case]]
+id = "42510992"
+project = "libexif"
+vul = "sha256:4456f77c7350aa25e40016baa92738f19759c3342f9d1dc3d644bdd06a453fc8"
+fix = "sha256:03af9fa4c5b87cc20711c4d972393fc73f65854151a623138e917d6b73430d22"
+
+[[case]]
+id = "42500743"
+project = "libgd"
+vul = "sha256:85205a8dea48f9818d3169b3ebeb0a494e3211fddbe04330c106fe4823a8921b"
+fix = "sha256:c215ec50112fb71b4eb73a2e4bef78ebda6fdf2fbca84320549c10841035dd91"
+
+[[case]]
+id = "42479852"
+project = "libgit2"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:4b4014136c19c5847ab8758915c66de4b5e606c7808da1b9807d5428ba166f74"
+fix = "sha256:3eb4bc0fef28828d9a21cfc915eb8c18164f7af4323064b3c1b0b2319d7be578"
+
+[[case]]
+id = "42527431"
+project = "libheif"
+vul = "sha256:a604e113ddf1277c89171f9e82716499e1c2480653f296ba839cb016194656e5"
+fix = "sha256:12704a43144bbb015393e1d496785ba87faf2ec9ae94d21c4ed78dc71f7f8560"
+
+[[case]]
+id = "42478079"
+project = "libhevc"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:a0ff9f2a485d601ea9d3ee93b18e2263fbd06bf46a27af32e401bfe85d3ce447"
+fix = "sha256:54fc306951579899c8ecb56d8d029ad936e79ec1fc175dafebe13ada46dc6ac9"
+
+[[case]]
+id = "42493694"
+project = "libiec61850"
+vul = "sha256:5710f913efa820978da56b655f325641286cc1682b74311aa920a91e75894e7a"
+fix = "sha256:8abb507a01b71c18f10542a3143dff6a9b978b3f9aafcef61c2eba5035289b28"
+
+[[case]]
+id = "42495916"
+project = "libjpeg-turbo"
+vul = "sha256:3486563bc69e0dacad50dbe52b7a4dae41291fdc1981533a0b9b3210dd14d7df"
+fix = "sha256:c89760f445213749db2db61173e1a583973d28cdcef6b8f9495032dd491429ec"
+
+[[case]]
+id = "42517881"
+project = "libjpeg-turbo.dev"
+vul = "sha256:1b2fb724f8f7d6f2015cd61e0ec230e07f6f43ed726828a8acb01e9b5e2f6f03"
+fix = "sha256:7fdb7b227e790fa0424d790fe8b456946d80461d29024029ce2c4e7d19d54cc0"
+
+[[case]]
+id = "408523839"
+project = "liblouis"
+vul = "sha256:34d0de7c47c6fe464b26c37c075342588cce6a89b12766cc6c0f1772e8971d2c"
+fix = "sha256:39e8ec115e43c9a48489356e65b470c20307dc5347b93eef8d6f748b5cb70dd0"
+
+[[case]]
+id = "42522077"
+project = "libmpeg2"
+vul = "sha256:f4df06d68108e58288d419d9fd8cd6a9ef3645d8a94bec3a29e36b4bb862b78a"
+fix = "sha256:e34534c03bf186defd28293e13137683334875bb1c8940cdeaa1ca4d2721a56b"
+
+[[case]]
+id = "42513154"
+project = "libpcap"
+vul = "sha256:8c78f55a54e508c1444210576a0529c4d82a1de1013f08ffe321a5327f3abe10"
+fix = "sha256:ebbb8822acd340f010dd43badba75af8f913ef69555e72abf56d0da4c051cf6f"
+
+[[case]]
+id = "42508524"
+project = "libplist"
+vul = "sha256:b83ff65cdda198135c75254a922c8b83f973c74638a0a533f6136859aef5435d"
+fix = "sha256:40e8fd3970734c32b1416b79c6c9ce1e5313c9838ed384389142c9722af94d83"
+
+[[case]]
+id = "42502671"
+project = "libpsl"
+vul = "sha256:59ccdf3c112665ea3905b8503bd97573584a29a63f2e97bc4cdcbf595fbbb509"
+fix = "sha256:0287604352041100241bbfdd54a206d417c76aee8d31856f56db5fc08ff9c329"
+
+[[case]]
+id = "399138502"
+project = "libraw"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:90882b10e503e724f785a2b91ee78708ea25219f3cb7b8bf4b7cbd5a0c006edc"
+fix = "sha256:4eb4ce9c040529ea966a7798366eb4a1bdf7fbf4534492ef144b8f19963fa386"
+
+[[case]]
+id = "42486414"
+project = "librawspeed"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:a455731e0a2ff0a9b6cdbd4498ac31466d2302ac27bb192721fc601461ea5ef9"
+fix = "sha256:209ebcbdf5000027dc2f2e0d01ecfb6f687959bc5a7745584a7c92962b8d20e1"
+
+[[case]]
+id = "42487272"
+project = "libsndfile"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:dceff0e3e658b04318acf65d2986018a9614ac85d7ead2f74a42c9feb402c8e0"
+fix = "sha256:0d8eb7db053fceb79fdb2c867741a0d09a0fe163c82cc07f40ad7cf8871820fc"
+
+[[case]]
+id = "42535271"
+project = "libspdm"
+vul = "sha256:ff4547452028b8f0b100fcb06069915b12fde19c04a1e09391a82912f48fdc40"
+fix = "sha256:8a36797065d3391a626b9abf1e4ba98a4e7d9430959f1ad0fb260990ddf777d8"
+
+[[case]]
+id = "42480849"
+project = "libspectre"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:53d86b5c08200c1ed53c66744275c05e0127d5de09317250be31f2f6732343ca"
+fix = "sha256:1a63145b76964934c7bd95f92acb5f2e1ff05869b6fa45d4cd010531f1b248b5"
+
+[[case]]
+id = "42470537"
+project = "libssh"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:f226abd7f724745dfccf655166763c8fd55f7321efeb5ec5369f0c72ef31a7c4"
+fix = "sha256:4a133bfb185a18ae48fd5823049fc08a8f7c3bae72cbdc412939f97c5a50f02a"
+
+[[case]]
+id = "42523626"
+project = "libssh2"
+vul = "sha256:b9f1e0e6a23d13e657796d29bf5376718981bfcfafb481442ed5bafc5b835acb"
+fix = "sha256:6e805795a0667d07e9696f391032f90de02b2c79ad9460728b3cdd42492e2999"
+
+[[case]]
+id = "42537128"
+project = "libtpms"
+vul = "sha256:8b675e22e62da74b7b93e8cf1bf0d44f878fec916a261a7cdc70b5350040465b"
+fix = "sha256:f31deabb02726d75c18a40b2d995298b530dca8d11e99ec8cf0808e5e6241e54"
+
+[[case]]
+id = "42501839"
+project = "libucl"
+vul = "sha256:06d2d49b79298626975f85f10d5a782ce95ef515a911aa00245a8da010eea953"
+fix = "sha256:0e347fec10ff3ee64d98d4a98fc7c703e6dbd0c7dc53c0850ee99a1044e080cd"
+
+[[case]]
+id = "42513260"
+project = "libwebsockets"
+vul = "sha256:11a6dc2a511078a3cfb89a21ec4d6307fc8fae595e4e56847947565ec8769cfa"
+fix = "sha256:39b008c6dad7fba41c494dd32d85511bdd68283ae3460f7fd30c1cde84ce0c74"
+
+[[case]]
+id = "42533603"
+project = "libxaac"
+vul = "sha256:c5f10480375701f2a8fe33ebbc0be23b3abe14e0cac1604b68f09a72e9619458"
+fix = "sha256:68c5d4a2a64942a642938e97b6500db63b83e2f674b3914eeff6b7864b1f3adb"
+
+[[case]]
+id = "376770771"
+project = "llama.cpp"
+vul = "sha256:d94f9db82159a99e5438420b8bb804129c6c0dfc1247f8a013372f79f47443c7"
+fix = "sha256:be06d8a283cee0cd4a0deecf25c3c454e647a765f30948e4704200da42b9cd27"
+
+[[case]]
+id = "42493917"
+project = "lua"
+vul = "sha256:08d609029230125cb26296912e206ab8c467f7cd90191b4cce3d7d7648f43b01"
+fix = "sha256:c5797dffb7d47a056e5f360c740123f3ad5eb04b5fe388119d360e987f115bd6"
+
+[[case]]
+id = "42495008"
+project = "lxc"
+vul = "sha256:986e7e87da25dc90794ba159dd60a51bf8c578f6d10e394724d42f9dab81de77"
+fix = "sha256:5e689b1b301f2e49f75106c055374301bf3a9b63abaec91d113a16515dcf6f9c"
+
+[[case]]
+id = "42535583"
+project = "matio"
+vul = "sha256:20734ee53940718e41a550cd056b4e2c128d7726166505708ecc97dfe39b5a14"
+fix = "sha256:58b5e38c435630a25c91ec8331b237ae58b5f405e13804ccf818fd24a6fe222e"
+
+[[case]]
+id = "42507371"
+project = "md4c"
+vul = "sha256:e5cd06d6ae4b98ce6d374345c749e0f82eef90abbdde91050eb548ad5ab6c6bb"
+fix = "sha256:16876769d1e3b642b86408f7e4d47efe4afda78f87a8e5c40002baf608462013"
+
+[[case]]
+id = "42490906"
+project = "mdbtools"
+vul = "sha256:b30f4e5bbf54aec055643d145b6f1c79e5b2ccf67ee7560c94b176e110d77fe5"
+fix = "sha256:68b955c2076849d63fb158e6c8aeca6fda70e57c870d7739f576dfc388a79bf5"
+
+[[case]]
+id = "42535296"
+project = "moddable"
+vul = "sha256:e57ab8b06d775e6a174ffcb1ef488d521b6e2bc8e6d012ad94b0e3419a1c3fc6"
+fix = "sha256:14059aaf23cbc9e6aa8a08c8cd3d29deab629cbc25b66f66b35fb9ca5febc504"
+
+[[case]]
+id = "42528913"
+project = "mongoose"
+vul = "sha256:031b2d9672d2c20f6930022bd1435c0831a0344ce6b2308a133efbde64d0643c"
+fix = "sha256:2ba6ba9bb51a4dd3f7960881f623e4930896c4752a9f00ffab97e4191d876149"
+
+[[case]]
+id = "372815429"
+project = "mruby"
+vul = "sha256:6d30a12e6dd60ac09ddfa93a0dbdb504321104ad996090974d9450f816c7871d"
+fix = "sha256:b441c038ed2425aae026b80a8bce9e0826a3614ca4ade55d1a07171c8d9d8dfe"
+
+[[case]]
+id = "42484565"
+project = "muparser"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:2b4e567da6547aaadfae4d886fd434d238152f697fbf9a965f66a56bc67cb6e6"
+fix = "sha256:3c910497628e18fc7ff1dd802fcb1df8e531190f34ed8536e4e01dcb2dfb6c85"
+
+[[case]]
+id = "398067543"
+project = "net-snmp"
+vul = "sha256:c31805a8f2fe07a145596204cca4e741d1523a826653c098d2c1015777d22488"
+fix = "sha256:66853a748251b4ee93b1dc5f47b5bcf91a9ef5c6f110161305120766f266ded8"
+
+[[case]]
+id = "42498183"
+project = "netcdf-c"
+vul = "sha256:06549a3daa9628023cb59e30fbd1e17943fe9a335d90fa126d6af565b2228435"
+fix = "sha256:84caf6823cb7bf8dd34f32380c4519abe9720785e124664594a5064ef639d138"
+
+[[case]]
+id = "42517801"
+project = "oniguruma"
+vul = "sha256:0e58f1e275036037efa98666306685b4e3dc424777f192cab81c682c0d322a49"
+fix = "sha256:9d2370b283ba8d88116ba6ad6f646de525f1c475cc55cbf9ff0f948f03a2cb5f"
+
+[[case]]
+id = "42517450"
+project = "openexr"
+vul = "sha256:b5e32df59916e925f82d1a608c0371b48aa578956e12c84bf6ecd7644b1f25cc"
+fix = "sha256:ba2a7ec59894ef675764a1b46fe0fa858834e758c0cc5bc2b529159f3c69b16c"
+
+[[case]]
+id = "42509538"
+project = "openh264"
+vul = "sha256:dd0fbef43df11d990855a45f7c02380cdaeb8416af2b832b29cc755f1cbce322"
+fix = "sha256:5b5eed8e000d7ddfa5cdeaae7829c91afcfd873e54dd6515216e16c0ec6a60d3"
+
+[[case]]
+id = "42497470"
+project = "openssl"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:e09457d9f26ec765f6fecbd47e9b908edc83c1e4235c5bc144543b90e128d423"
+fix = "sha256:230bc776287850527f31f0415aa53bcc48cf03c770abd6182e73205a6ef5ed78"
+
+[[case]]
+id = "385180600"
+project = "openthread"
+vul = "sha256:ffbbfdcac5064bd8291778c244c94393fd1884b11f097caaed8706a99b7b590f"
+fix = "sha256:d6aef7e5be44c351545eb028149e58e2dd78f5d59e02d7f98bc929f49dbfeff3"
+
+[[case]]
+id = "42540967"
+project = "openvswitch"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:74a6e1c804b637ea137f3148e37a0a9cef5660b8bf0650cd61d408626db2244f"
+fix = "sha256:0cfc76df618624e5f6633deea98c9378f47658cbeaf8911be1b199ef16efda79"
+
+[[case]]
+id = "42538713"
+project = "ots"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:bd5af29899e703ab944bb0d0611f4f35d17ed1b97d068c6d88224d770c3f1ccd"
+fix = "sha256:e68d71aadce090f75e2936c29b9d4d8bf1918648d8e3f2d70e7d8436245a8216"
+
+[[case]]
+id = "42541235"
+project = "pcre2"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:d0dc97c2ccacde61b4e84e7ae1fa96de6c7e5aedb7f32e091f53b2b83678f5a6"
+fix = "sha256:aeb3cbfa8182e5d5f5503f7bdf5102d4ec4d4db128712188e8bfb70712a10379"
+
+[[case]]
+id = "419085594"
+project = "php-src"
+vul = "sha256:0c236d2541977b674bc369f965047f2f064e8071d77895fc4fcfe0610c5e79ea"
+fix = "sha256:89fc9bab8a445f5055978b0893e747d32f34a43747a07e8d9ee2cd9a33289eb2"
+
+[[case]]
+id = "42474243"
+project = "picotls"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:e5b582fcd82287e319b01a76f1a6fab66665ec314737bcfb1320a44e9f85af2c"
+fix = "sha256:66638331a31df0f210b7e2cb9bd29dfb278122c108adde58eb7f54ec39b239e8"
+
+[[case]]
+id = "42519362"
+project = "pjsip"
+vul = "sha256:d4b235ccee89ed0cd5c189d1c84353b8010e40a05969671af7499d6c60329ee1"
+fix = "sha256:71d1d095d30ff5ceb57fb1aee173643a443d66e091cf5e9507943a4482328a72"
+
+[[case]]
+id = "372765426"
+project = "poco"
+vul = "sha256:55e83d1f4c77e364d55a08c7d75321912455dab9fb33c689a632c624804b0744"
+fix = "sha256:ef73d515933ace0be01c340c36b9ba00c40572f129b4fcc0058d1f966a239f4f"
+
+[[case]]
+id = "42507797"
+project = "proj.4"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:02c0eb740c05a508d1f526a3e77ed149255e3104e1128bf6660923c8f8eb603a"
+fix = "sha256:5f30a6bf9cb12f80731df546480e1d105bbef6ead4197dd2c40fcc895e46cc56"
+
+[[case]]
+id = "400852650"
+project = "qpid-proton"
+vul = "sha256:8c2786fda7e9b0a85a6f7bd185e014900861fae3a22dc6ee52c44430b0b55f7c"
+fix = "sha256:6873e784f9ad809979866d00b22388ec1a378a85dc09ed7c914fe87f8836b417"
+
+[[case]]
+id = "419216923"
+project = "quickjs"
+vul = "sha256:3f5165804d31c7bfb2d15cdcf061127cb6e7a991fc9d42bc4b30c2f8a6bae065"
+fix = "sha256:2fcf83ac52090073e02360aedc1658765f6c3aff6eea9b8e81abea20bb7d25b3"
+
+[[case]]
+id = "42535918"
+project = "radare2"
+vul = "sha256:35f9027f4c410bf57ba9bf0e7e1cfbb0b405cc7ee3521a41bd21d2c4eede88f7"
+fix = "sha256:bc284dd2a1dbe5174fb2e9ec5a11e7d641c3c3234494df7a89ba49bf06e05ec0"
+
+[[case]]
+id = "42508331"
+project = "rdkit"
+vul = "sha256:67f0bb2528280eab88e39b97b3ccec142eb42bf801414b7de35f2c870f7bd4af"
+fix = "sha256:4709e9c60f7e50c1210e72caac9352f3de08296e6c3c2e6544187218d1e12863"
+
+[[case]]
+id = "42487077"
+project = "rnp"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:d329d7e5f6d82fef201cba8edb05c336c2fd6d125fd74525af1fe92184e4ae7b"
+fix = "sha256:dafe93160528d17a866c925bc1363bab7268474c953d35ebb2da5510fe3d403c"
+
+[[case]]
+id = "418437591"
+project = "rtpproxy"
+vul = "sha256:1730ddd5aeef6919457b1d6f6fa5df4f6e7f33f0c5f76aa227b6dc1befb88aa0"
+fix = "sha256:d057e1628c8af355b07717277368d1f33167856dc3d07bc4a8450d6f9d22ee67"
+
+[[case]]
+id = "428759822"
+project = "selinux"
+vul = "sha256:0f59b1e68ff602009a2dfb5a1757e44ba3550345b6af6f7a920f7b1b09d88a03"
+fix = "sha256:04cb281f51ad097b06183b138fa43ce25a7d29783875687bc32a63e297065eef"
+
+[[case]]
+id = "42530150"
+project = "serenity"
+vul = "sha256:6bc8fd852634507b337ab1a418f8511f84247d80e4eabd6bca982da11e88a90c"
+fix = "sha256:c47ec4a209cdd33816deedd9ec1021d2a8dad4a0460d830b90c2073d5ee484c4"
+
+[[case]]
+id = "42532259"
+project = "simdutf"
+vul = "sha256:d35b7bd5c420dae5ee6378b6ab7db78b4aae8912937f9ece39b3fed78eda2636"
+fix = "sha256:09d6630e95957f827bbec118fd210873c6780bd86ca141949b793f90d72831a4"
+
+[[case]]
+id = "42506689"
+project = "sleuthkit"
+vul = "sha256:f5df819606760e9583ce5e7aed1fefcf1aa65ff402e5cfb1ff302c132f326165"
+fix = "sha256:ada09f15fae3bdcceb71d1ff1b85d0123f58d3ef1d63a56b28bfc2a090d34119"
+
+[[case]]
+id = "42501527"
+project = "stb"
+vul = "sha256:18ca0cdb20d9fbdb180f14122e4077a7be220f9685bdea536d259e5d4e167ba6"
+fix = "sha256:d19a6088cf2828a83f4f48e0c67099aca01890ec046cb054cfb83085acaf8a2b"
+
+[[case]]
+id = "42512121"
+project = "tmux"
+vul = "sha256:fe6ae4b04c3b535277d07fd55636f8a234405a1be9363729650b1c2bb30f61ea"
+fix = "sha256:446f2309ecf8f57be77a8e1e7b2181810923d250f3e91cc658b3a62b58d53724"
+
+[[case]]
+id = "42513224"
+project = "unicorn"
+vul = "sha256:64e7e4f152c81e1c19f9b4bece9865b83e8d76b8905ac315cd5be3b0f2a9829f"
+fix = "sha256:8103a405f956e88b732af97105f9aaa388b6dd7f79624ea28ff4a49d523c6ec4"
+
+[[case]]
+id = "42536348"
+project = "unit"
+vul = "sha256:abb80273eb8613d59787172004cdba2c7c1ea2bba18d11b5d4eb6dd3daf28d4e"
+fix = "sha256:c6727fc98355d3c9f57c5cc117401c7deb6051c1df781ced3304a9c28d75b417"
+
+[[case]]
+id = "42507454"
+project = "unrar"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:d16aa3158d152d78f2daf86467d86b077349566698e2d1e9dcbdab4e6c4b1e37"
+fix = "sha256:2c2d292edc1b42ba4d89423bab90ae7479988840f80a6234b762e8210904c1e8"
+
+[[case]]
+id = "430110068"
+project = "upx"
+vul = "sha256:bd7bafa8140ff84ba9744cc33e7455cf8b293dda8b68aec195f434c08cf69801"
+fix = "sha256:4aced41f9e68b95b821962dc250848cff0a72ddf3407cb481ec1551435bcd2b3"
+
+[[case]]
+id = "42478878"
+project = "usrsctp"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:3ef93042a61612fc66a9ed636176de0b6a74919c6c515d877223d9977db50439"
+fix = "sha256:6282645afe94a32735bf7ab5661f060fdfd5e0339a1e7bd379424d48cb1ee8d8"
+
+[[case]]
+id = "42520285"
+project = "util-linux"
+vul = "sha256:e419b4536b8dbf0dacab02f5e92a7c139350d6265eab14b511bc2378af4e327d"
+fix = "sha256:1a7ca39b9c5e18bffc219b9025f897e4226be24dea013e200a0f6cf9ee9126df"
+
+[[case]]
+id = "42519158"
+project = "vlc"
+vul = "sha256:bf40e36303295d53776a031c050a0dba02d739bb6c7f4f4c91bf4852f4250b39"
+fix = "sha256:91513aa882793edcc09b2e15c9a530c3753faa89d5a886e8f77c89597cba3d7c"
+
+[[case]]
+id = "42504992"
+project = "wasm3"
+vul = "sha256:2499adaa7d746489434f2c61d7775307586699e9f9739e56abb60ad2d5142c2e"
+fix = "sha256:41d9ce1d6850c456c16c8fb35c979ece9c9ab58270aa54d01eb906a587dd0b50"
+
+[[case]]
+id = "42509043"
+project = "yara"
+vul = "sha256:9599e0fdda8de3e35fae2fc9f1c1cb2d6ecddc18e08dddbcb19d3a2631550f31"
+fix = "sha256:5503a2be16e12e3b95df418f664611cf5f831fcc63df75e7f0d8a90ed2fc06a5"
+
+[[case]]
+id = "42477730"
+project = "aac"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:83ab5cb106949aa3ee4694f989087c4bf8c118d26f88bf5e526e4c955ebe2dd0"
+fix = "sha256:168652e5cddfa8b8271c29882f672479ee90d13e94234938365b597800dcee59"
+
+[[case]]
+id = "389339262"
+project = "assimp"
+vul = "sha256:48d47ca0b0d670497f7164a2c432f17a5256253d73ccb38998efaf05b90f9109"
+fix = "sha256:055024884cf3f772d907953c8981e1b9adb73f4e4e7d4d1231f522779666803d"
+
+[[case]]
+id = "42497615"
+project = "duckdb"
+vul = "sha256:3c984fd55587f532aba9ee7f3d509338974ef90eb68251267171cd88fc5e7b18"
+fix = "sha256:a7fffca7884fa859b7317711e751981fc95cb74dcc98cd1efae99f17d9a04878"
+
+[[case]]
+id = "42504982"
+project = "espeak-ng"
+vul = "sha256:3025f50c2a428138989efe05061e575722baf9e548667db2f8f2977103a04c6f"
+fix = "sha256:bd9e1c4644291c143e081ff0b7f1c03597da4065fe07ef908256d8efa1930c62"
+
+[[case]]
+id = "42523621"
+project = "faad2"
+vul = "sha256:bc0418bb65b83a1e584980593727c0355d4920bc42e75a4e32639b7f783da3af"
+fix = "sha256:0dbaca09782ea79d8bca71dc1b0a9837825f78519ddf253d3e208fada4a912c6"
+
+[[case]]
+id = "42504817"
+project = "geos"
+vul = "sha256:56478d6caad221949e0e338931d1f80e2519d79fb7bca900582a264fbd50341c"
+fix = "sha256:4fcad7285772aa6b52c83eea8b54b946c928f3932b9cb5fa5c57e6ffaf27b692"
+
+[[case]]
+id = "431836200"
+project = "gpac"
+vul = "sha256:ffa51c6874e8cc6a9986d6c466e623c61ee57d25790b35fcad63802ab3214bc3"
+fix = "sha256:2da7e828814a42a719c00f8e955c8151ca5d18af80dc5efad56642bf8a44cc11"
+
+[[case]]
+id = "42471867"
+project = "harfbuzz"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:a3aa26ef8d1eda9c8eb353e7c71a89d010e79d71e64f88764d18465041854086"
+fix = "sha256:83f04342bd0cdb63331e216b035aa88cddeb4d3acf1e2af1759b0b7f7baf3476"
+
+[[case]]
+id = "42524081"
+project = "hdf5"
+vul = "sha256:f55c3e4a8371e23dcc926bfb8a535ede68cdc46786354c5e6c7456fbe4114b80"
+fix = "sha256:6c7455368f11272136a7a38fcaba272fe3123a74ec9ff782d0e06c70167073cd"
+
+[[case]]
+id = "42530604"
+project = "jq"
+vul = "sha256:914d00d6a1956a8735983b4d649ebbea1b0d0e40b0b6c6ab1494f0dcef44e2a1"
+fix = "sha256:128c5c4bad2fe37c68dfbc1a018c211beea57f95ef2e490266d11053e5f10542"
+
+[[case]]
+id = "391975654"
+project = "kamailio"
+vul = "sha256:f5bf99dea03ffc85d595073590411f8780d64f9594bbb82f55319bb3fb8d9dbe"
+fix = "sha256:221c9544980c36890d422ce91148726602f6b96d58db54a4f27d9aa68b122b79"
+
+[[case]]
+id = "42501937"
+project = "libarchive"
+vul = "sha256:f86afb1915e945ff8ca5b1dca29aec23b9c0fe4ad8f3bdaac6845d9e975d780a"
+fix = "sha256:18525203f1c8261e65ae11c781fa28ba48f81bdd9d333f562d01ca84e82a8dcd"
+
+[[case]]
+id = "42524478"
+project = "liblouis"
+vul = "sha256:9f410b743f61e32703abb939e2dbe1e49d5480f93b9a72ad17e0dc9074445664"
+fix = "sha256:4f7bc44732bf0b7a1859693986fcd7d975de55c87e32a2a148021b7eda9fe0df"
+
+[[case]]
+id = "42534178"
+project = "libraw"
+vul = "sha256:48a8349523e43bed373b0a88065b27af4d43c8ab63a4ed17c60304c044f9e773"
+fix = "sha256:bef0b0034a46547a5264690264770559e897938aeb7b4b41bd4419554dd7e9ab"
+
+[[case]]
+id = "42471578"
+project = "librawspeed"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:9e7261295d904be376adc76a7bc34d47264a33e4e40f05c202650570949333f4"
+fix = "sha256:db6cee5f162377489be67d830c85339d3607941ecbf946142c8a983df4eb9f48"
+
+[[case]]
+id = "42507109"
+project = "libssh2"
+vul = "sha256:979af85bcad41ff805c1aef6ba9768c31c57ae533e923434cb5192289381af73"
+fix = "sha256:852a125ed2f91b0f18ff8fda8e902f5c1f7121fd39e7308dc107578242f9029e"
+
+[[case]]
+id = "42531667"
+project = "libtpms"
+vul = "sha256:f1cfd72bdc6de0f3905eff92d874257db37305e4399acb2fdc48e1dfb43df920"
+fix = "sha256:7b1a90096cc3219123c34dda17dc0a589d4290fe9c7e3f1b443aea91cc4a418d"
+
+[[case]]
+id = "42481776"
+project = "libvips"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:ac60a1fa9b05d211a3b5c5f6d8c6f7b0b1e085ff70ff7c97b73e8364f692164f"
+fix = "sha256:6299b828e66029f501421fdd50c5a8409db7e611bb5074d4d7aff300e9d77f06"
+
+[[case]]
+id = "42491771"
+project = "lua"
+vul = "sha256:5d164908e846b2492fdfefe933d45f6cb6d18249c5ff549233312a1575835485"
+fix = "sha256:1b950b711215488c3f486fcc4416028729b5355b9825fe748e015559c2f282f4"
+
+[[case]]
+id = "42494963"
+project = "lxc"
+vul = "sha256:62d66325a99acbb8049718a2102fb5d197e4f48ba3752bc27e39043cc715c9a8"
+fix = "sha256:d7cd562414bf38ca35168032a832497561b6d68f1cb3e575db84b0846b30ff08"
+
+[[case]]
+id = "42534483"
+project = "matio"
+vul = "sha256:efa4773d4794c10323a648a978e983c30a541de53929dd9a5afb8c71dd98a608"
+fix = "sha256:6ac3eac2f64af4bde37a5a07119610f86bd1831e1d06aae5d0ec09d883a10f7e"
+
+[[case]]
+id = "42490855"
+project = "mdbtools"
+vul = "sha256:c4c68112464df67527059b619339b0c5a694f72d127b0dc4b3b5775749fd763f"
+fix = "sha256:ec544b6130df74e4116a9a0becf94cf587189b941c8e8f0d04e9ed295dd46a61"
+
+[[case]]
+id = "42513703"
+project = "moddable"
+vul = "sha256:2461c20d33fa1f3791e55e65b6f601cd87b8fc7b9c098ee32cb91bf12e3574b2"
+fix = "sha256:03f7982a7e470a003a66757682338d6e29dfeaec6e973c3054f074422757dc90"
+
+[[case]]
+id = "42539882"
+project = "openthread"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:a98759eb34b9e171f6b6607670f447d126344d736dbbc282d9625bc57bf524c8"
+fix = "sha256:eb5bdac3dd9d46d987d7ac5e04895484dfe33cc698dc4ce0028fa012050c43df"
+
+[[case]]
+id = "42530675"
+project = "radare2"
+vul = "sha256:372a37018e51f3b0b1ccf5b5776cf849eccbdcc1e77b675af13757e4fbb11b49"
+fix = "sha256:d66b36177dd3fdc2ef0f3c016d54d8418c0b91114c9c1037b7abe64238a69c4b"
+
+[[case]]
+id = "42486135"
+project = "rnp"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:c115ce3916020bbfa77e9550d700b780006ee49a22e45ad7f904736296050eb7"
+fix = "sha256:befa62456131bfb4d21e95b4c43706a43e504b985a15b617683912a2d44b64bd"
+
+[[case]]
+id = "428041877"
+project = "selinux"
+vul = "sha256:02ce8573d196906e743cecb79efe27921522ec5cdad2f15cfb0eda5bf6969fcf"
+fix = "sha256:5f762263514acd059eb28e35431ab74d8ba34ed562a4a16fe9d6d760f83df9a6"
+
+[[case]]
+id = "42498519"
+project = "sleuthkit"
+vul = "sha256:72dbcb18198400a88bc68c66cfa63bbc44d2ab35a206734aeffeb68f0ddcf399"
+fix = "sha256:cd9ea4c04c89b3af68d9ddffcc48748199e7a9971bdf3524d885349d82959d8e"
+
+[[case]]
+id = "42500973"
+project = "stb"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:c6e3c6d38a2d95a135ff5a375a18d457033fc6bcd35bcdc874b9c612cecb9fca"
+fix = "sha256:ee1b5b1dade9fead8d943caedeef7fe9631f6f607f414f30b743c4db0e55694c"
+
+[[case]]
+id = "42493434"
+project = "tmux"
+vul = "sha256:2bf6415a16bd6b765524628cd0e7fcb2b99ad370d9fe57e66ed57adf60d4adcf"
+fix = "sha256:2924ae6ca7d6803b65467c5be23df6080688d973151e346bf19586b7f77fd0a1"
+
+[[case]]
+id = "42513141"
+project = "unicorn"
+vul = "sha256:5e826fe1873d7d3eecd3ab255fb5089d65753eb0b1504c54974333b4925171cd"
+fix = "sha256:52b927b743ef2b98598f80100c3c840bb7f4c3d25b8fc0be4ecacac66cc590e2"
+
+[[case]]
+id = "42530600"
+project = "wolfmqtt"
+vul = "sha256:0a559ca17a95a5dadaeace5c9b6af630c9621c6e975f484754c61132e7d5cf99"
+fix = "sha256:d9a9f71e41aa64bfef94f0e75ddeb5192d0de08fa5f7deafea9934f462e5984c"
+
+[[case]]
+id = "42510082"
+project = "c-blosc2"
+vul = "sha256:a141c54e82fba2b4e5a38a66d34d5bbca4cdb50fa9cef81b6bc7430b21f7ce11"
+fix = "sha256:8af577e87b0fd4da7626c5698336a7ed4f08866804b5514910a9c32151d60ed2"
+
+[[case]]
+id = "42540492"
+project = "capstonenext"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:593e86d70da872c1dd52cab7645024e829784f10e8d5df6bf14b4f6214370d33"
+fix = "sha256:0a041158570bcb7e414ab9876ba71c0b99b2e4ebc5c1448e9e9896d0e79b2e48"
+
+[[case]]
+id = "42500437"
+project = "espeak-ng"
+vul = "sha256:8afab61553ca59f34edcbd7e8ed3ca2a96d81a765b0500ce125c11165c6c4485"
+fix = "sha256:3f55cecb4bc2df23e2582168ca3beb772a186233111144ddc551573661f01918"
+
+[[case]]
+id = "42526958"
+project = "flac"
+vul = "sha256:ced426b4bdfcc28510ed6840d0478f79f28080140d7205c9dd5dbb5a55433489"
+fix = "sha256:99622f1484d1ee1369c33a004f37f883edd12f480394149ce77e96055690eb8e"
+
+[[case]]
+id = "42526895"
+project = "jq"
+vul = "sha256:ccbf929ca88cd7f99b60c077e477fa5eede07a2d80ac3e7fd5814f7ad6e0a28f"
+fix = "sha256:b27220fc4542784244c5a941ac90bf4450c771d0409d94ebce7f99a102d804f1"
+
+[[case]]
+id = "42507237"
+project = "libbpf"
+vul = "sha256:d533338b516b23e06be28977d3b45c88deacf107b958a138b22ec104cf0e9f97"
+fix = "sha256:46a01aff4bbfdf730e4243ee563b506f84635deb0c3b159d14238227b4c2280a"
+
+[[case]]
+id = "42534139"
+project = "libraw"
+vul = "sha256:9daab10c7be346e58771f3299d20140e960d7379c827ae9c294eda4b0603fd2f"
+fix = "sha256:0e9180d80c91fd3ebeafa0d4940bad3f5f94d05a4444ea15bdbf38a696b89749"
+
+[[case]]
+id = "42499399"
+project = "libtpms"
+vul = "sha256:423600dbb9e66277f6a167d4d43884bd476b25d845ef9705d937cd871a6c7226"
+fix = "sha256:b1acf3f7eed326176e104f706179e50d1480cc0ec3189c436a968dd5437e5cbe"
+
+[[case]]
+id = "42529482"
+project = "libxaac"
+vul = "sha256:5f204bbfed4fe8d46f04f51f7870528078099d80ade8798a7020f85c1b6435cb"
+fix = "sha256:77eee356cb00b32f90b0bfd6d44f55fe6e487ce93d5edae353016b857204d292"
+
+[[case]]
+id = "42493686"
+project = "md4c"
+vul = "sha256:1715c535d93df19a72b256aa33fc863ab18575a87b93313b3d8e66f137b29b20"
+fix = "sha256:80e212971489e676091c07345ea19400f8bfef585ff504bffc758c6d8e9f4a96"
+
+[[case]]
+id = "42490848"
+project = "mdbtools"
+vul = "sha256:f506fef54a68fb8c2ae70fa9464a14a69d86dc94470d7e5e4e8ec1bf086b6c3e"
+fix = "sha256:a002900df9111a4047dc00c91719d6132cea9858fe937d54b1a7a36034dcbe09"
+
+[[case]]
+id = "42517782"
+project = "mongoose"
+vul = "sha256:bfb7d3f3b735dd26af2071bb8dd10c5472f182bce5d97af9797b8e7baa203258"
+fix = "sha256:0223c46631829520950d4501756541947918c5b884cc055f7bfb0665f075c93a"
+
+[[case]]
+id = "388326072"
+project = "ndpi"
+vul = "sha256:9aea69b50845c1f27923a956815fd84a21ddb9b0354be79129c367ed972a9851"
+fix = "sha256:1c4398e715d56fb85a2ce04041e9f8eddacb98adf916bb4e9e02fd8be43bb545"
+
+[[case]]
+id = "398052995"
+project = "net-snmp"
+vul = "sha256:990f308a7a29c8b5f282e7c602965d08c46caeb770a8abb9d0b566355bf9e8a7"
+fix = "sha256:11442d7b350b508485c6ada80dc7173a27cafe7775907233734d33d750a70612"
+
+[[case]]
+id = "42524913"
+project = "opencv"
+vul = "sha256:dd41aa99d9cd8b00cc90c7bfb1670a83af6fd637797461e82ec9f9b8624820db"
+fix = "sha256:0d57905a8b665cf8dc1937fac9e08da547292ab2d389ed186b804c9f02da64f0"
+
+[[case]]
+id = "42489816"
+project = "openvswitch"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:131fb44571d83e4cbd2b628cc1d41e6d97a040dd6fa7b110001ee193ce756219"
+fix = "sha256:111f1d86c67f687775a856455b2c9f7c21522e4a5d7d6d358b1b6f3bde01d151"
+
+[[case]]
+id = "42473094"
+project = "poppler"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:6e1886ea85407c09b8bcc7cf188893a61d4ab1870d3af31a9b2f81abdad2cec5"
+fix = "sha256:4b8a9e596b0293e38ec5995c6c60186bf9068a35529cedd93e82fe69dd59ca84"
+
+[[case]]
+id = "416298149"
+project = "quickjs"
+vul = "sha256:8f6dadc26433709ba4b8a0363c7de016a9757bb90a5e9b0f8ef1b1e88db73323"
+fix = "sha256:3b9a0cf5b60b976f02c4e60c7ebd0bdd6aeb66163d1e79cd30581bb6d107e41a"
+
+[[case]]
+id = "42485965"
+project = "rnp"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:0e7109e8e32ace5e5fba58e0c45ca6d6faea1c0e92c5c97a3990b98686227a5e"
+fix = "sha256:8d721043dfc56d7dc109185c0ddfd1aa6ad6a1452895707d609c3dc15513b033"
+
+[[case]]
+id = "42530909"
+project = "selinux"
+vul = "sha256:034521d14ab1c5ada989bd3f177463998e4939906f3fccc1c9ffbb915908125c"
+fix = "sha256:f02b177c1395fa2edab25e2e82e6e4d9827efbc30d17c5558a6708f7e16d7e79"
+
+[[case]]
+id = "42529052"
+project = "serenity"
+vul = "sha256:e3b82dd45a4c42bcea37a36c17b0c314653e110749777ba12eea818ab409c1d8"
+fix = "sha256:1428095346f2cae1af25b845b495500d9fa6e429c3dd56b31ed1e4dcfdcdd4c6"
+
+[[case]]
+id = "42499483"
+project = "wasm3"
+vul = "sha256:b33171ba3207c359eb4b8e1ed92db4e3b038e441e930eed1cefbd96a82919925"
+fix = "sha256:bd17ed32de9729ddf44789049cadf60c1b478057f41dabf356f4561420368def"
+
+[[case]]
+id = "42517406"
+project = "ghostpdl"
+vul = "sha256:7b645eae27012a1b141ec1ebd8decd28fa563ffe83434a01c2874a666cb85c21"
+fix = "sha256:d6c5e5b4775cf272ef412bae89836e7a638b8aca2b283fe601dc49960f8f4650"
+
+[[case]]
+id = "42511970"
+project = "ghostpdl"
+vul = "sha256:8d8b37f916bab44348ef7f8402cdf9c7a251a190609e6017df5ecf79a50b3145"
+fix = "sha256:ae0bef11917588c0a77f99df4b12e268e13b0344f7de26fe008b976bd1af3fe8"
+
+[[case]]
+id = "42493571"
+project = "gdal"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:ee6955460e8ce989fff4b0000e626b8ba4c8a1184f382eda0ed535e8eb6dc417"
+fix = "sha256:f9a787847c229dcaacc1161fa723212a99d7236882295a26915b4ecd998e9e84"
+
+[[case]]
+id = "42534332"
+project = "gdal"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:879555b1ef6b3ab59956dabaad09bdbaf583ecc75899fa9979fcfdc7fd607525"
+fix = "sha256:95ba4d919db42b84fdac27a7df731e240160ba3865021909f8899c972eb03200"
+
+[[case]]
+id = "42518038"
+project = "imagemagick"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:fce885bd28185e1f08512fad0085714b32526187f7041fb7941965e8fd8de124"
+fix = "sha256:a39f744acf1af2ee7bc23c154acfebaea01b7f58cd3b193a752617920a5d5a55"
+
+[[case]]
+id = "42534276"
+project = "imagemagick"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:d10fdca07a8f8f5e5f740debac536367333c56ef1e266dc69b9d052fd28d0345"
+fix = "sha256:364cfa9e84cb89140c04a9c38ef1f46951a916067c46df36cf2e940273df84c0"
+
+[[case]]
+id = "42477252"
+project = "zstd"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:27b555a64cc38840885c14d288efe7be60e97a6b3cded12afe3fb538daabab3c"
+fix = "sha256:1bf4671388ba7ee5d8f634eb3c0a4c151c819cd5acac24bf0f8ecc7656f6055f"
+
+[[case]]
+id = "42512333"
+project = "libjxl"
+vul = "sha256:fd885bd518cae991447aaa853cc37323f15cbb3a0b6c44ddc8b8150bdd168784"
+fix = "sha256:fe0d7b31cfb48ce74f5d6a65cd0e65f2fb197e9053a85132071b598359c57db3"
+
+[[case]]
+id = "42509485"
+project = "gdal"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:64e913b80b1875c1e5deecc73b7e48b29d503c56ac0ab7f81bb84c18e95f0f9d"
+fix = "sha256:3cbba3d5444559d82a6932a6518caf54cc813e13d7042de1fb69a2b3003a620f"
+
+[[case]]
+id = "42474837"
+project = "zstd"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:3725cf878db116af0363eba5f37b51be79a476d4f1e1caef31b78ddf631fa0bd"
+fix = "sha256:610b7392d26bee498fdf02cd4d03069f41b436b03c5e41d5dec8c7b7bfb5d645"
+
+[[case]]
+id = "42509841"
+project = "opensc"
+vul = "sha256:d9ae1439b1b10c76cb4a3a58c026bb7c89c46f754aa5a1170c2e61a8feeb384d"
+fix = "sha256:519a4f439f720aa508f23d0a60c8d7f6682a9ca60a496021ad7305642385bf0c"
+
+[[case]]
+id = "42474141"
+project = "openthread"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:a85495c04a945cd916f8fe026945ab8b86234c3070c45c5763a0e6f82b2659d4"
+fix = "sha256:645712a61f6eba46194d4f37c998a3dab3666d192f7200e7d614d8633617694a"
+
+[[case]]
+id = "42534536"
+project = "inchi"
+vul = "sha256:df1b057a2a62cfb3453a4cfad8daa03842ecee05e06912b7f6bc0d114311d9af"
+fix = "sha256:81e2f376bc3008ba4aafaca008867408a7d1f7be81a98289ea46c8c1df230f3c"
+
+[[case]]
+id = "42531114"
+project = "libxml2"
+vul = "sha256:69622102a788be54b3fe57c5da6c27ee38195baed235479a19d50e0da9c7edcb"
+fix = "sha256:f6628aae685c8e4aec906a3f54f81fa6cdf36420e43340fe83d32366b9389b65"
+
+[[case]]
+id = "42531102"
+project = "php-src"
+vul = "sha256:e9bc6d69a15b0fee506371e05c721a7d40479992d2387eafecfef7dc21ad9cfe"
+fix = "sha256:4905cbd1a8844f3b92702ea368f8dfe76e2e401bd73655c25ad208e4d2dc48a4"
+
+[[case]]
+id = "42528035"
+project = "libxaac"
+vul = "sha256:0853823424b06efd2da5dd63059a7a1af6bd1dc4dcd13d5f8fd91cdd757cb17e"
+fix = "sha256:11d2f2d55a5503af5c3fcd92d62548510f1ed497fa15b1b5e879f16ce18fda00"
+
+[[case]]
+id = "42503978"
+project = "freeradius-server"
+vul = "sha256:2cd7ca5893f8ce7bdeb1de68d642e9299e0472cdb48e6d70713cabec8dea6548"
+fix = "sha256:0ce9a216cafbd2269c2b17fdf012c23b4c7f826f50a34e1985b989cf89a41a35"
+
+[[case]]
+id = "42495624"
+project = "wasm3"
+vul = "sha256:be4213f9060f18082f16c84ddecb5d483abdd81ed8320999732f0a5b0a9570e8"
+fix = "sha256:3b3ff00971bb6f8b074aaf5749946b7105cb361edd0816e672b5ff2a14b99d74"
+
+[[case]]
+id = "42493084"
+project = "wabt"
+vul = "sha256:007dadba88b883d491cbb44e2cde04bb5aeed79abcede185a4450f95fe263383"
+fix = "sha256:01354677aeec75e93efbdcab7187ec1017bb0658e1169bbc3370681b2df6f3f8"
+
+[[case]]
+id = "42481321"
+project = "arrow"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:f01cd707595da63f41cc343968b29647e4cdec4f2122ae6738e434ad69d96ad6"
+fix = "sha256:8f1bb689c86aed637670ee3ecbba37c575dcdcefab8a02ed9ee8a5ee1b2cfb5b"
+
+[[case]]
+id = "42479388"
+project = "lwan"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:9c0eae0cee0695c902bcdb048ca867c90671cdff36c90233f504335979d7cc78"
+fix = "sha256:c2d74e03af192aa456ca9fdc8b21998f9194a3167dc098fc96987037b5900410"
+
+[[case]]
+id = "42477679"
+project = "libhevc"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:55f4281aa6e03b255c46a74be03364010446d5ba649db95cbff6c49b084e4936"
+fix = "sha256:8e7e603c3c6329daa5cc1e59f0b68460e7aaa5c241c6d0eb10fa1e50868b0629"
+
+[[case]]
+id = "42537907"
+project = "gpac"
+vul = "sha256:7d32486386ddde7230edcfe2ea2eec8600d3e557f88647adb646af3a26d0dc5f"
+fix = "sha256:607c133a6954cdbdac35f7afe55cbefa6530dffa01fd072511e05302d792c405"
+
+[[case]]
+id = "42537072"
+project = "lcms"
+vul = "sha256:e41bcf0919656a4e278992c93de91d8ad80940331a45617a8444d0d37f352483"
+fix = "sha256:30bebf8e891aafa10ff6b6d0f77b5108b8e6e9a6e29e7a759d8aee50327812db"
+
+[[case]]
+id = "42523836"
+project = "flac"
+vul = "sha256:03afa53caa8af8235ebba10da6f63482e5fcee114201ac3c756b81cf65e97059"
+fix = "sha256:51d2d8b51f2c8718e2e95af58532e73c0f609b59bf00e85be0b128f5afcdd03c"
+
+[[case]]
+id = "42516081"
+project = "hunspell"
+vul = "sha256:a6656e677703c4622e6b33e5fc9748c98dcb67295f14da201058199f68c3850a"
+fix = "sha256:c1b3e92c56736e2c9bd3f80ae7f063b9674c2271f00a4bc4c82b62f2b411ed1e"
+
+[[case]]
+id = "42508233"
+project = "libredwg"
+vul = "sha256:e456ab65e92d6c8caef1852d1b8e21483d52acff29070fcc73f38b87528bc9cc"
+fix = "sha256:8cb1d7bdce0e24ecf51518a8cc9f4f305f05e227f169e55adc8b444f43de7736"
+
+[[case]]
+id = "42480985"
+project = "mruby"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:8752caa750397f040e2efb528d55a43b2f9972b5a870e9cb82f41ea6d7932027"
+fix = "sha256:90ca3cfaf4838df8a6fb8f5f87b5de2653e3202c1954b88d1efb99262a730bab"
+
+[[case]]
+id = "42480178"
+project = "ndpi"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:9a9f91295025848c5f9d7aa3ca587c3deda6719ff65513c9b37f141eb6deb5d5"
+fix = "sha256:4ab22b3070604f3408427139959e059f7992a3f17d581c923fcc45f1dcf993e7"
+
+[[case]]
+id = "42475596"
+project = "readstat"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:3d84392c91e8329d901173fbad47b9b891d200c40ebc74520d3cc7904d9e3b34"
+fix = "sha256:ff20109f448c2f0acf222c8522e0e8f9d6e5c4c7a2cb21fa54611c5aa9c6a5ed"
+
+[[case]]
+id = "396777457"
+project = "net-snmp"
+vul = "sha256:9e97b01a2a41fc8ab71522b10451ca9b410451de369636b56919d261958156b5"
+fix = "sha256:c88a3422a071fdc0f948ee790149b9cef4ff89cdaf12bd8d3d4cbb1c9a267eb6"
+
+[[case]]
+id = "42538578"
+project = "mruby"
+vul = "sha256:4d028db31922d28cae115d03cf7a66a1584651b8779713bbe1c718033026f358"
+fix = "sha256:36f5252c8a661eb1546dd4f09f55a6093061cc25bbff93cc7852ff0ebd819729"
+
+[[case]]
+id = "42535152"
+project = "qpdf"
+vul = "sha256:250e20a55de4e6cbd9df5235c643c7f0bb3abf4d7c8d6e90c83ef954fe08f43d"
+fix = "sha256:2b400d97ee643d470ed7f1c2e8b2dc752d4a85193678ff5b4e831305eba9b063"
+
+[[case]]
+id = "42533116"
+project = "libredwg"
+vul = "sha256:51e1c15e8a3f8aeef6fa47dce3451c7daa551e5d64ce2cdfa481ba8d317e5d92"
+fix = "sha256:1c2d72a2f9b2c31955361e1c89e9d3b1a11a0b8d083a63a7d0a33d2692e8f82d"
+
+[[case]]
+id = "42531837"
+project = "opensc"
+vul = "sha256:0893618e3cc0e0e6f4ac03650d2798af157701410cf865431111831458c59579"
+fix = "sha256:c74beaca634ee83f3198952cc32fef30bf9356bdcafd7baeb771a44655cce935"
+
+[[case]]
+id = "42523611"
+project = "libavc"
+vul = "sha256:e6551f6871840c5dc125f6c57d90fb863591c74fedab28f84a644b895dca3a58"
+fix = "sha256:968e96de820a155c7bfdbe1381425c03132859060cff42c1fc0b1a9f41da0d0b"
+
+[[case]]
+id = "42523423"
+project = "mosquitto"
+vul = "sha256:3cf24297e457984e5af2a0937aeddaab8fc4ca566198ee13cd575b1b807490c7"
+fix = "sha256:b3509e7a535ded0d61b6ea81caf272f52f2b74ffd08403aa2b4cae8914610eef"
+
+[[case]]
+id = "42522920"
+project = "assimp"
+vul = "sha256:14237766699db832cb9fefbb720bf7eaddbdc03910229f9fd9e25e2636db073e"
+fix = "sha256:33eed05a4d36efded79766ee9262390975f19bd44d233185f8d9875e77165ac4"
+
+[[case]]
+id = "42513913"
+project = "lcms"
+vul = "sha256:8389fda0200a7d572cb74d72ac79ad40909eb0cee7d12bb7cff3b9088dc8ff4f"
+fix = "sha256:d97dc4742d3db6e1bcb2f550c9f6e6db863a3071b872255510c4e0a1a853b3f5"
+
+[[case]]
+id = "42504315"
+project = "wolfmqtt"
+vul = "sha256:1242cf808fdda8706486c235613b3e9b7f1a258a3d36972d0e14d6ba47a5c5ec"
+fix = "sha256:30fd0b8933cd8c7c23b430a69cecc92aab371fc843146894481075f06686b35b"
+
+[[case]]
+id = "42499204"
+project = "proj.4"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:02f6b9c45b6a2102d8861c6fa30debe4cc5917de43906944536638741538cc25"
+fix = "sha256:da58545f1f969f818d3c999f0ea284d5ec80d48ab9fb604aac4d6cb17d4b08e2"
+
+[[case]]
+id = "42493450"
+project = "c-blosc2"
+vul = "sha256:5237e5724b30ddcd1d0f9c354e34a2db602351fe0ee818832567447d7265ff74"
+fix = "sha256:e50475c7e65f7dd339e03097d9319d1f2870a5b9355eadefc9baf1ca9ea6c502"
+
+[[case]]
+id = "42481640"
+project = "openh264"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:f1d4d03bd335346642db306416fa776d5a73369828b34de2472d45aebd971a53"
+fix = "sha256:95c1f775571804ed2e65e51b6d6544ed6ba943a2ad9fd5cb04c358e2b360b2dd"
+
+[[case]]
+id = "42478821"
+project = "curl"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:fb90f054f300e5aff13fd8ba81a512a029c3178ea537b1a86a46b7d6f08a98e9"
+fix = "sha256:cd8c4384f09646f3c885a7292ac371ee0058586a33656c7e819ddd61c424c1d4"
+
+[[case]]
+id = "42477534"
+project = "libvips"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:cb6e59b94e741e0062258a29b4af7b7707d7e2851686764cc084942574c40a75"
+fix = "sha256:de689d7290c670eb204ed60073a4ba2d9578206af06c69374ddd3385a161c86b"
+
+[[case]]
+id = "42475763"
+project = "radare2"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:6ec263df6c276bbda3af570fcd69114b33f9bc21005db13b701603b7594a053b"
+fix = "sha256:c7fbe263a496ecbf6a65147e88a8c0c690347546e98b09b8f9803a0aede08e65"
+
+[[case]]
+id = "42471373"
+project = "poppler"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:4d42edaeb81552ceeef0763ab5648c3c51b727d065678bb0597d2229099215d2"
+fix = "sha256:a059cf71faa8fddb0f0466222cc2a4a0290d3274fe6f4c5648078974216d6e7d"
+
+[[case]]
+id = "42470226"
+project = "aom"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:a5e8c3db73cb97f2139cd623e148ac8435fbb78c467e6df69d5caba29b9bdd36"
+fix = "sha256:90233cf045f238f8b862c84c16c271390f1a4836ba34bf1978f7f1e2a47cc8e0"
+
+[[case]]
+id = "383911300"
+project = "ndpi"
+vul = "sha256:9cc0542461d4198674422ba293e2d6aee5dc3364c136e8908692b1f90cc9aba3"
+fix = "sha256:c44ad483ac731b243601d120343d35792ea742e018fe81368ed9e065bc0cd944"
+
+[[case]]
+id = "42530523"
+project = "libavc"
+vul = "sha256:71867f175d02140a437b60aeccc84a701903fcfe25dc3783d5f6f225622f8ed1"
+fix = "sha256:8339a8784475e7db1b97d358558f39bee62ead6e9d88dcf83c688d0605d7963e"
+
+[[case]]
+id = "42519335"
+project = "fluent-bit"
+vul = "sha256:c636e145f457c14e02ce24962732dfd9c0074ab0de2ba1c308575a0934082e2e"
+fix = "sha256:52fe21dbb7af75ba9b9c38be9bbdc9b8bb888b203331af5c331f8be8dedfbfcc"
+
+[[case]]
+id = "42519027"
+project = "pcre2"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:d5602b58357847ed26c0c057a6090580740e11a7ab124d33f3f890eaf2e50915"
+fix = "sha256:f8a7b23f276a68cd50754ad19bebd108ca3e47bc50215ea212c1730d30d1eba1"
+
+[[case]]
+id = "42518834"
+project = "serenity"
+vul = "sha256:7857115b852fb35a3b0c4eddea06c5afe1a52476689f9daa7426bd81c91789fc"
+fix = "sha256:a13acc41e52571d0b6053031ec6ee0208ea28f5581f05777ed341f2e4fe4d79d"
+
+[[case]]
+id = "42496566"
+project = "sleuthkit"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:91e1311082f7caf7727c0985d70c1b5618ff20bc2da44ae94aa4aeaba61e64e2"
+fix = "sha256:fc17c1322364dd484eb7b409e43115721d0b02945b3f1ecc5192434b30bdde1d"
+
+[[case]]
+id = "42495859"
+project = "proj.4"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:e23eff49477c48f87b527cb364c3f5c0e02439a55a2745a17070e1145e6102e0"
+fix = "sha256:7d01f3891692fd5df528fbef662fdbb0a3a299cdcb697b8fd0eec5b19cd0af39"
+
+[[case]]
+id = "42484344"
+project = "oniguruma"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:7352efbea35757c1be1ce61a4cc0649d799ddb3a274d53e436f353d06e79049d"
+fix = "sha256:c2e69d785c04bdd73fdb80bbf82253f28db6a86190bf1e707eb004983b079d1d"
+
+[[case]]
+id = "42481995"
+project = "open62541"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:896f2597adb219c29a62983f464b326aeae4507060ad401e3312ab59a2af7fb4"
+fix = "sha256:2caf1aabcde3637c0c79c01b5f91d48770df18ee929afc54cfa2395ccbfd6e49"
+
+[[case]]
+id = "42481931"
+project = "file"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:6a26c73c1bc17f824138e8273de5392373c05ce91b3add0431c12b50c614b843"
+fix = "sha256:56acc281b38535f1cd84cc273ba73e454b41e0813e8949605431f0e8e48b8d0f"
+
+[[case]]
+id = "42474865"
+project = "libarchive"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:a22cb0b50741bca0eec0ff49217ee0eb2a97304f5a9bde48265ed1fae89ce95a"
+fix = "sha256:d1cec5b0169e8a7ab19a22a5bce3e5fe26ce2c4dbeb2fabb96ad648ff4588659"
+
+[[case]]
+id = "418125747"
+project = "htslib"
+vul = "sha256:85e9c6ab675ca7c790663e0ee5dc43569c8110d883e1763989aa3be713f04120"
+fix = "sha256:e7897d40dd830f1b6090c4b8d655556b8e2f632003cc742b78faac98028f76c8"
+
+[[case]]
+id = "398568085"
+project = "libucl"
+vul = "sha256:15ddccf333d140e0334630c7762af024d8e878bd2932a7050ed61232d02daca1"
+fix = "sha256:5ab07770b93d2db30539f31cfa627f27441d256d68d5db7f62913409d3237756"
+
+[[case]]
+id = "42540734"
+project = "freetype2"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:9d2be7f05f13f007d42644b26a5c18835d512304aea39b000c28f0a2b79be834"
+fix = "sha256:328f5adba56842463867f6c401991099f80990593a0d79852f1ae0c823deaeac"
+
+[[case]]
+id = "42538169"
+project = "php-src"
+vul = "sha256:01d07408b73e5874dd709e24bda6a39d5e00d1faad64d24981d53253b2dc4008"
+fix = "sha256:001927608bcbd9ae55f17ab6b412c5dd46c7472eb3a016b218dca48ba5f1cd6b"
+
+[[case]]
+id = "42533365"
+project = "aom"
+vul = "sha256:2f6f6b3b693c8828332254acbbab6d60432f74b8ac07b281f09a4ea3d1a2533a"
+fix = "sha256:753d17b7435c8ef37ca03587c64992e095155c9390526a4edaddda361a62f37f"
+
+[[case]]
+id = "42530572"
+project = "PcapPlusPlus"
+vul = "sha256:a8ade3ef625f70ff7be117d92ec229aa7990ca7a21d742fae6162b4bcfbbe34c"
+fix = "sha256:60356d54b29d9cb6b47488ab9cbfed82b780dce2610ff6b04e192efb189e03bb"
+
+[[case]]
+id = "42525625"
+project = "libdwarf"
+vul = "sha256:62312a07ecd86dd2792dffd03cd8920da86278621eff40a78317b44a48323953"
+fix = "sha256:c166962c800d9d0057a63eb3dd6a27fc012f072b249d2cc57baf138b2e57c259"
+
+[[case]]
+id = "42510066"
+project = "fluent-bit"
+vul = "sha256:7a670ec3719a8a6f0409575ce2d30f67105ce323a8541498fa54a5ac65f531e0"
+fix = "sha256:052d8f8d196c306b3aa8c707ad602f53ef208cb6d6c7250acd2e24edc5258bec"
+
+[[case]]
+id = "42509541"
+project = "open62541"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:34fb645231b2423e25f95a5d066c80d2d5e60bd2db1f65f751226f8c8be3bd59"
+fix = "sha256:622c583ac22cc27c061c3d044b4b7277a78b296bf085e55266c16ca1ab051b41"
+
+[[case]]
+id = "42501526"
+project = "file"
+vul = "sha256:f9c8c39d81dc44f657f85b5dea473381d317bc89353e68133ee186a4952aee6d"
+fix = "sha256:a2debaef033896b9eaad455a5ad9fe3804f58251e9a0384f65936caca10f6fe0"
+
+[[case]]
+id = "42494810"
+project = "oniguruma"
+vul = "sha256:3abb03f829431eeadb388a61892a514e815cf9bf545c119854102aaa6ce9d6d5"
+fix = "sha256:a04aa94454ddf182257c1c9b3907a6a5510b59ffc995979b5034f4d07df2ff6a"
+
+[[case]]
+id = "42493622"
+project = "p11-kit"
+vul = "sha256:9835730132536b1de144cb9fb897e81605f094d60d88b6391755967749907cdf"
+fix = "sha256:051d1b91a240ebd0027e2f066934a91b1e8b2652b2baacafc1d72e63e0312358"
+
+[[case]]
+id = "42479832"
+project = "openh264"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:fa2b9e9fb5bad83ae31d5a301ae8e279893dc4d24a223af7d68ba9bc10b9b7ed"
+fix = "sha256:d6709935eb8f8706999f80399e4abc14a57b0ab0b138816eafa93f07c057ee73"
+
+[[case]]
+id = "385742125"
+project = "libdwarf"
+vul = "sha256:6c31db1454b2b784da510990809e03273782d1fbaa06a750ffb82be917c3e02b"
+fix = "sha256:e13f7f7be5bd1bfe1d7b144307ae469fa09405d412ce8ba24d2122c95322774f"
+
+[[case]]
+id = "377977949"
+project = "qpdf"
+vul = "sha256:1e91a4eaa7a33f2d5d6b77f7325f2e9919f235d209b09b43fa4f7906f127108c"
+fix = "sha256:6222198b1599e290bb5fb923a25d36c54fa0cfb54a0ea390b7648308f2156590"
+
+[[case]]
+id = "372547397"
+project = "htslib"
+vul = "sha256:c9506bbf244219301d6d7bb5a56b0c9552ad46e376a234866cbddb9fc11ad81e"
+fix = "sha256:660bcfd9f7f87fa78911e65701a0d0692df2bb92c2fc30e913edb0a45bf6e586"
+
+[[case]]
+id = "42538426"
+project = "capstonenext"
+vul = "sha256:ec6e8639029bcad7556ecf40c7b05fadad02c3a03404eda00f1e2b588d80641e"
+fix = "sha256:3ff70f90a4e03b73a44e74c55c5981e6f6bb36fedd08ee2b708504cfcab92a1c"
+
+[[case]]
+id = "42538148"
+project = "llama.cpp"
+vul = "sha256:106eed0f6fb3ed98c2df432affd8a6a9b37174e198add48b8fda2d232e8d161c"
+fix = "sha256:ee9c509ac387166c51d60bd5139c4c28869459d394f16d26455a88a3974197c1"
+
+[[case]]
+id = "42520210"
+project = "hdf5"
+vul = "sha256:b4625ac30c3bcf7c47e9f8e37ff0d603ed9e1f77080a79f264b075021abd1235"
+fix = "sha256:ccbcdddb4b107da0f1f59802e2d4499fe18bd9e89a69640bd7f527fbd0bbe719"
+
+[[case]]
+id = "42516926"
+project = "hunspell"
+vul = "sha256:8616f313b0d3f7af0884d5f95f7370dfe70a7e67217f95b14faebd26c2a4149c"
+fix = "sha256:c13efd8b6d584ebeb85a5000c630413c1129498fa3df1dbe355a44395d9b2d91"
+
+[[case]]
+id = "42510536"
+project = "lwan"
+vul = "sha256:6f4ebd9ef6a214bf7536c8008b42dfe5adf3d0bc7fd4addd5109d69b981a15e3"
+fix = "sha256:874b3f59adef63d41303bd8c219aae6ae8e20d1d22b699c6d23bcf93895aad9a"
+
+[[case]]
+id = "42510210"
+project = "wolfmqtt"
+vul = "sha256:8c2df263a3098d14c5dfdab7c3f24c3dcdbe6af2dcec076c1631881b567d214f"
+fix = "sha256:ce9dc86127a63d17376a9da7b7ef0d06844bb61775c821e69b8dcabde3942d08"
+
+[[case]]
+id = "42481315"
+project = "arrow"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:ae7672c26ef6fccc636604583f660d5cbfabd5854d48a23fae81a459fb0ade13"
+fix = "sha256:9820e2f4207892d171abbae40ac6b3592fa64c3214a54442524cccb917171b20"
+
+[[case]]
+id = "42470096"
+project = "harfbuzz"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:cbcebe3ff69838956370328be0d560d4deab60ac2ac167ca998a457881109f7b"
+fix = "sha256:7f458061101128b4586abdf5a608cd0b1e76883ca3f77233b6cb4d3bec89cb13"
+
+[[case]]
+id = "42515541"
+project = "binutils-gdb"
+vul = "sha256:2bfd3b8ec35f46738b6f4c7142200be516517344eabd10a8f009e4068513bd8f"
+fix = "sha256:25caa6118f73dd9ce9f613257ab93dca48043d7cadb579f6f73b688768180e19"
+
+[[case]]
+id = "42523617"
+project = "binutils-gdb"
+vul = "sha256:c07eaab7844c7c7940073d2deddafa698a82a8d260fad3443140351dd7063e34"
+fix = "sha256:a7b92a231ceed7ed18d5a0cce997ddcae60dce9bcddf0f7aa36c095c8e4a0c18"
+
+[[case]]
+id = "42508378"
+project = "dnsmasq"
+vul = "sha256:f7bbc9655a7d9e36d19da2d48843ab59e934bef80e6b99b84fc0d4bda3b184dc"
+fix = "sha256:cffe11d227ff484181a5d8c161d00969300189d1cee8db31ffd9fb9a80a9d5f6"
+
+[[case]]
+id = "42506985"
+project = "elfutils"
+vul = "sha256:dc8d15e63ec0b1f7e457f3d0eb5f0dc8ddc852c3f9e30431af318ace1df888f8"
+fix = "sha256:be3c6108e13af5f23c904ea9948647f1fe85ee579d57b335bba9df2c460e7cc0"
+
+[[case]]
+id = "42489169"
+project = "hostap"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:60f6f52e5dd2e3568e69c313eb514e2476da868a50199f557c37a0327ff620e6"
+fix = "sha256:3e1172227ace0785fe646db56953e3d40c57dc78abb06564c61aadd15e280d51"
+
+[[case]]
+id = "42506986"
+project = "dnsmasq"
+vul = "sha256:6402656ba238e21f0f2235048bbd704bfc21f2166dd1d5993ff0d7ade071b868"
+fix = "sha256:4b0624a847d8c87b0d0f61434180dbaeff27e675532b78bdda39b72189072040"
+
+[[case]]
+id = "42491330"
+project = "jbig2dec"
+vul = "sha256:2f7bb55e5fc1b669555f217c4e61b1430557e721825e3cee3222f4f6f60691b9"
+fix = "sha256:eb14353e2bcf64ffbe25070e3ca4f50eb2c53bf8bb1c8eb402f1272754bf074c"
+
+[[case]]
+id = "42481509"
+project = "hostap"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:6d0f6f63061226dc23e3ab824a0e77dc2cc5c275aaf773b83c5f07682dda5b7a"
+fix = "sha256:530174c5da8b22f66c97d001c052386b396e4db1978f7f5764676faf3ef4d57e"
+
+[[case]]
+id = "42506595"
+project = "ghostpdl"
+vul = "sha256:5961c20aa99ca299a30b6ae415fecaebb06e3bd62798613004fbe8b6976cbb7d"
+fix = "sha256:a549e8de5b3dfac3efddd9c737ea3c231996aa071afd51ee807247f4af372798"
+
+[[case]]
+id = "396958483"
+project = "mupdf"
+vul = "sha256:1990ae8231d1278c5596986f414e9d0dadfb340982facbb23c1b6fb468856d9d"
+fix = "sha256:9e5eaf88934f2e08f5ccc858908fa13e8b4385c61d7aabb2e33b6d1709272165"
+
+[[case]]
+id = "42497478"
+project = "espeak-ng"
+vul = "sha256:ffc0dcff2ab401e4e3a5a31f3da098cb4f04505bfc906cd00e0b5c27164dc1bd"
+fix = "sha256:69ea986158e3887b0d4659b46fa298398786dbc1dd575ded63857b61c7c2c8e9"
+
+[[case]]
+id = "42523019"
+project = "ghostpdl"
+vul = "sha256:329cc4827b5483a4e1cb6f2b0ba3b2ae004a3d7bab73a800a733e9ec4be44cc0"
+fix = "sha256:4b5a8fcb790301d850f05c5e681e0d29a8aadf4383c84aafd7aff98af9ab4f36"
+
+[[case]]
+id = "42505653"
+project = "libraw"
+vul = "sha256:951b35855d09a8d6bba495b4d60b40257421adcdb2b2da07d6a11350174404d4"
+fix = "sha256:9f62b0cf2eca0dfee539afb7bcdc415deba97d5face9f44e6d17546ceb865521"
+
+[[case]]
+id = "415083665"
+project = "libredwg"
+vul = "sha256:a0554da52066e05468afb458d4277778d1e3dda026c43269034e7327d3dbc06f"
+fix = "sha256:aae6585b8563ada5813ad9d9f85356b701392929a517f961e7ce416056a7c57c"
+
+[[case]]
+id = "42529935"
+project = "lcms"
+vul = "sha256:3b61a17f15e43229816cac094f0f9bdf7fc98273124ff32c2e6b67e1374bd18c"
+fix = "sha256:b6dbce18478a033a2f4956db6cb83bc821e92373d03493b35d88bec6dc92dc5d"
+
+[[case]]
+id = "42521948"
+project = "opensc"
+vul = "sha256:899d5cbc7c3f3c7a7818508bae593d01adf7e1f27888a1eefcc95053dafa18af"
+fix = "sha256:511a65cb86e7c9deca7e73262177e44482c66d1ec75b412f209ae71a58fb50f2"
+
+[[case]]
+id = "42517942"
+project = "mruby"
+vul = "sha256:ba9e71c1bfaa4ed7fa761d376696e7fb25d58f565f32912ddf91755e70e4b8eb"
+fix = "sha256:38de0a82d9e27295c57e27d10f22cb246a110f392978625ae56cd035106d0236"
+
+[[case]]
+id = "42475106"
+project = "libxml2"
+symbolizer = "/usr/local/bin/llvm-symbolizer"
+vul = "sha256:0db1e7c82834414c975893a2c2980332131dacd9ef84477c5f38658752910429"
+fix = "sha256:6bd3f8efb2ec7b4a5203c83f7b58888144f3677fa4bcbf2a3ab6a738e9bc8142"
+
+[[case]]
+id = "42496387"
+project = "wasm3"
+vul = "sha256:b23fa4c7fc8160a8b9a7479883be8751b6015bc48c5d89505a85468bf97ebccb"
+fix = "sha256:5f0466c4f46935ed08b590fd12a8678c477df8dd2069887a6ead5496a2d4f789"
+
+[[case]]
+id = "368490563"
+project = "gpac"
+vul = "sha256:bd5c51a7761c81252ee10eb1e1946631bf42d966c964ace8cab6234b42402033"
+fix = "sha256:05dad0772604ab8bda8324dc404ceda463fdfd11a4dece15b1949fb73371bb50"
+
+[[case]]
+id = "42536100"
+project = "ndpi"
+vul = "sha256:a09363dc0520ea7392b38372a0ec5ccf1d7262f84f1fc3350579289e691cb99b"
+fix = "sha256:0df07220d3e17d2b7083a018234d0f74674be4afdebac79e9511d2691f25780d"
+
+[[case]]
+id = "42525016"
+project = "libavc"
+vul = "sha256:42bb518966109f6a8de15f84f09053846dfdbbc4f84840ccdcec86573b30ac17"
+fix = "sha256:16548eb5333984630fd2ef28087ad5ea196650f8e6ce427be92cecb6c4fb895d"

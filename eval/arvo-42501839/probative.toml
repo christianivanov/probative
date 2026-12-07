@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/vstakhov/libucl"
+commit = "95df30cf3e35788c08be537a1623499c98415674"
+fix_commit = "45997ade65d18806f52e3a2f5b8ca2c3e3283554"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42501839"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "ucl_add_string_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "_mum_hash_aligned"
+file = "mum.h"

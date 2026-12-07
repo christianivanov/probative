@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/hunspell/hunspell"
+commit = "6291cac8fb85a96f7e6d5a35f1912365f3b17ae9"
+fix_commit = "35c3cad4d70b222e7c1d73211a79a96ff7bf3651"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42516081"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "affdicfuzzer"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+function = "hash"
+file = "hashmgr.cxx"

@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/p11-glue/p11-kit"
+commit = "3e7451ecdd5c9ebca06e685ded5ceb6fb177b6b2"
+fix_commit = "b3243a754763f6df19351593781b88e277a324bc"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42493622"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "rpc_fuzzer"
+
+[claim]
+function = "p11_rpc_buffer_get_byte_value"
+file = "rpc-message.c"

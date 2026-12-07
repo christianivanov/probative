@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://chromium.googlesource.com/chromiumos/third_party/tpm2"
 commit = "1a68fe6fa860f563e8b45e3826110ceec75d61a8"
+fix_commit = "65c804e123ea391008f7675bec4b4108669a0f58"
 
 [build]
 recipe = "arvo"

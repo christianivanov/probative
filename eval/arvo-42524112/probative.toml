@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/google/bloaty"
+commit = "04e9a62d8a600e5626651bcc955ea855d9d10602"
+fix_commit = "a68fed2525f10662b3ce8a4c12279030404e1d10"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42524112"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_target"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "bloaty::DisassembleFindReferences"
+file = "disassemble.cc"

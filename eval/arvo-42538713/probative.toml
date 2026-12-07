@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/khaledhosny/ots"
+commit = "a8331139244d601706ae3dfe2db0cc4a9fc27b96"
+fix_commit = "63ff19f4a887cca099d2e4b3b1b7d6a9a131233b"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42538713"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "ots-fuzzer"
+
+[claim]
+function = "ots::Buffer::ReadU16"
+file = "ots.h"

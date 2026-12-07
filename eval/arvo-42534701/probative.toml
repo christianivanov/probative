@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/FreeRDP/FreeRDP"
+commit = "839f3e8408f112b5935215d58e8a724967829f53"
+fix_commit = "c2e899b6dfb14986b2e54b542067fd97892d0678"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42534701"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "TestFuzzCoreClient"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "redirection_free_array"
+file = "redirection.c"

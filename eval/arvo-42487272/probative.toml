@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libsndfile/libsndfile"
+commit = "d8f82d88dc555fd1cc93067d0b7db5c5a8a8caf0"
+fix_commit = "1875f49bbf75d471de72da25db66d50008311545"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42487272"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "sndfile_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "psf_nms_adpcm_decode_block"
+file = "nms_adpcm.c"

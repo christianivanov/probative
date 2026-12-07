@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/php/php-src"
+commit = "a1464877395efe467f712e792281bf2a316206e7"
+fix_commit = "be46545ee03261d90b3df644dade64b9ed01d21b"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42531102"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "php-fuzz-tracing-jit"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "pcre_get_compiled_regex_cache_ex"
+file = "php_pcre.c"

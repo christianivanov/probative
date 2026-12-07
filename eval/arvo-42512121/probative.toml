@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/tmux/tmux"
+commit = "67960dcc9ad3ed0bde23c1a7c8202c9b2aeec34f"
+fix_commit = "56390e0a394aa8a22fee5bfdcaf842062ca6ee74"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42512121"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "input-fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "input_osc_52"
+file = "input.c"

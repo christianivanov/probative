@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/mm2/Little-CMS"
+commit = "d2c7f4360e9a6fdf3a9949bc9a12ab5eeb02b538"
+fix_commit = "1c9021be51ad9fbeabdd4f55d9453c394d8d52ae"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42537072"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "cms_virtual_profile_fuzzer"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+function = "UnrollChunkyBytes"
+file = "cmspack.c"

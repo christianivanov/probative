@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/DanBloomberg/leptonica"
+commit = "f6f7c9c4737e554b724ac8b5091698df67b570cb"
+fix_commit = "06be827457d2224dec04de406d7c2df6130eacc6"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42532498"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "pixa_recog_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "bmfGetWidth"
+file = "bmf.c"

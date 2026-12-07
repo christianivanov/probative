@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libvips/libvips"
+commit = "f6cc2a9055809f9cdda2eec6ab306b8156bbf8d5"
+fix_commit = "e129d8533012e2462114b7f26e0dcb2cadf1d906"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42477534"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "jpegsave_file_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "vips_foreign_load_gif_scan_image"
+file = "gifload.c"

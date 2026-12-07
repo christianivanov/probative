@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "0f48055c40e3a10da6a535ce70407b25ea7fe855"
+fix_commit = "249541f12f1b03559faa4f96861fc4e6725e3f16"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42478821"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "curl_fuzzer_http"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "seturl"
+file = "urlapi.c"

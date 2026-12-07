@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://gitlab.gnome.org/GNOME/libxml2"
+commit = "074180119fc90d5fd04ef9e8a5ee1910d6f9ad8e"
+fix_commit = "a2b5317834360d8ca4eca23e9a2af554d0d00e1c"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42475106"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "libxml2_xml_read_memory_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "xmlAddDefAttrs"
+file = "parser.c"

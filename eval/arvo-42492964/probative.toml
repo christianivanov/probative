@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/google/flatbuffers"
+commit = "6f3e45eca1fde7a68cb72fd4499a3647f719c9db"
+fix_commit = "1b88655b00af78b4088dce39b77c2caeef8844ff"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42492964"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "parser_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "flatbuffers::vector_downward::fill"
+file = "flatbuffers.h"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/davea42/libdwarf-code"
+commit = "52a8e4b9bd0fe8cff9d7e7fcb8ea6682d60c45b9"
+fix_commit = "375d102768ee1ff953f97a93345318db3f63ea3c"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "385742125"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_die_cu_print"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "dwarf_decode_leb128"
+file = "dwarf_leb.c"

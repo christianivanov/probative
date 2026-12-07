@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/cisco/openh264"
+commit = "0152b1ed1505da2ee6f32b9f6e0eff98a3e91800"
+fix_commit = "4b41984f86d6e46f8e92af17a3515151aa282976"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42479832"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "decoder_fuzzer"
+
+[claim]
+function = "WelsDec::CWelsDecoder::DecodeFrame2WithCtx"
+file = "welsDecoderExt.cpp"

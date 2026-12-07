@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://github.com/WebAssembly/wabt"
 commit = "c74e612ff9d95d6afd1bbfb6d9656655aa6d70ed"
+fix_commit = "ef0d3789f229e1176910e45fc47600336ae3aed9"
 
 [build]
 recipe = "arvo"

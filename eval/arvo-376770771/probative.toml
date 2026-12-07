@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ggerganov/llama.cpp"
+commit = "c5b0f4b5d90297f3e729fca7f78ddb25fcab5ddc"
+fix_commit = "e597e50794f07ec8dc24b9efb18f94ec6386fda0"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "376770771"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_tokenizer_command_r"
+
+[claim]
+function = "llama_output_reserve"
+file = "llama.cpp"

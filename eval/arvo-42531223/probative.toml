@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/jqlang/jq"
+commit = "95c50a2d0d9a982d348aa772d32d3b4352227cdc"
+fix_commit = "b86ff49f46a4a37e5a8e75a140cb5fd6e1331384"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42531223"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "jq_fuzz_fixed"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "write"
+function = "decNumberCopy"
+file = "decNumber.c"

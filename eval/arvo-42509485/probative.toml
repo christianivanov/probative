@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/OSGeo/gdal"
+commit = "72d5b2b578fb889cb36552c4747d56d5f9bccbe2"
+fix_commit = "d6219704404dae6e81a8d385668b70c7072b59ea"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42509485"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "mitab_tab_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "TABFile::GetINDFileRef"
+file = "mitab_tabfile.cpp"

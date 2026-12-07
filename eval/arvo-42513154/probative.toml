@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/the-tcpdump-group/libpcap"
+commit = "4e7f6e838acb98d70ba7680c02cb1edd4fd8ad99"
+fix_commit = "e2c0fd75e48a3cbf1bf48b8afe28fff50d8e0877"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42513154"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_pcap"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "fixup_pcap_pkthdr"
+file = "pcap-common.c"

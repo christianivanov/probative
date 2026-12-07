@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://github.com/fluent/fluent-bit"
 commit = "37c5627d0fa45bf014fb8fcbbe954930db843826"
+fix_commit = "8e310e6586ed66d1ac4e6880b2c89d2180b38916"
 
 [build]
 recipe = "arvo"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/VirusTotal/yara"
+commit = "7f01792a8b94c730a9b740e178cf2f5a478368df"
+fix_commit = "7ed3cc413635b51ea34006cd6094a8cd8455b526"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42509043"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "dotnet_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "dotnet_parse_tilde_2"
+file = "dotnet.c"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/rnpgp/rnp"
+commit = "29ab1870c84737b836fd6ea7ee1d7cd9d1ecfafb"
+fix_commit = "6a5fb890eb30a59f7aa46b3e915a236d4bbe4176"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42487077"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_keyring_kbx"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "ru32"
+file = "key_store_kbx.cpp"

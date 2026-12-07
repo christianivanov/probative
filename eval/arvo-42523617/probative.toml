@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://sourceware.org/git/binutils-gdb"
+commit = "eaf4a97352bc4b051eda197244a2dafa2a23b42a"
+fix_commit = "25035d2122ea23c943f0c77360dfc0770750a2e6"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42523617"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_objcopy"
+
+[claim]
+function = "coff_mangle_symbols"
+file = "coffgen.c"

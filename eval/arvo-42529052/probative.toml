@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/SerenityOS/serenity"
+commit = "ed84a6f6ee4a620e936c53f91407cd04fe2b7106"
+fix_commit = "fd157b9a711dfd908392b2ddbaf13cb0ef292886"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42529052"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "FuzzICOLoader"
+
+[claim]
+function = "Gfx::InputStreamer::read_u8"
+file = "BMPLoader.cpp"

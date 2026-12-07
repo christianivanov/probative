@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/google/glog"
+commit = "3411d58669fe07e70335b252299432a00d1e7c6c"
+fix_commit = "857df01007020bc4767d9f819891fb1b2da7cb86"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42528894"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_demangle"
+
+[claim]
+function = "ParseOneCharToken"
+file = "demangle.cc"

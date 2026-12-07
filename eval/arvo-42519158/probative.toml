@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/videolan/vlc"
+commit = "d4f5bd58b94daf98575ca091c195c678f34ee004"
+fix_commit = "4e64551d00d1f2ee3bbb58bcd42e4c13662534b5"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42519158"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "vlc-demux-dec-libfuzzer"
+
+[claim]
+function = "vlc_vaLogCallback"
+file = "messages.c"

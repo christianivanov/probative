@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/open-source-parsers/jsoncpp"
+commit = "c4bc6da87d9588032a3ce54abf59c7548af58f7f"
+fix_commit = "2e33c218cbd53b8d016e9230c2f600411b6146b8"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42479029"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "jsoncpp_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "getNextChar"
+file = "json_reader.cpp"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/OSGeo/proj.4"
+commit = "be3fc4c5d92dc4f42b42792d569289bf6912c0df"
+fix_commit = "fe3e7fd972682e3fec6926a7cc66ededeab55701"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42499204"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "standard_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "write"
+function = "pj_projection_specific_setup_lsat"
+file = "PJ_lsat.c"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ntop/nDPI"
+commit = "c34b692a4b33886525c147a94469745609f416ad"
+fix_commit = "47569042224bc277454ba138d1033d8b334e6be8"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "388326072"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_quic_get_crypto_data"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "quic_len"
+file = "quic.c"

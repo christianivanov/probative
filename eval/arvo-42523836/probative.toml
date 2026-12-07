@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/xiph/flac"
+commit = "9382c5375bb66872cdedb0fd36e68e371fae8721"
+fix_commit = "22fffdceb86f019a57d5122aeaac2829812d0b54"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42523836"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzzer_tool_flac"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+function = "dump_stats"
+file = "analyze.c"

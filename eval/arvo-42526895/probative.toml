@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/jqlang/jq"
+commit = "680baeffeb7983e7570b5e68db07fe47f94db8c7"
+fix_commit = "4cf1408e0bbac8fc714b051fe420921905128efd"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42526895"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "jq_fuzz_compile"
+
+[claim]
+function = "decUnitCompare"
+file = "decNumber.c"

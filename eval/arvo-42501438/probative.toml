@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/Blosc/c-blosc"
+commit = "41f3a2e95301e05579c321dc710a877732792733"
+fix_commit = "8f702156e8c9ecc8bbcbabfc0d8ee38bc294dddd"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42501438"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "compress_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "blosclz_compress"
+file = "blosclz.c"

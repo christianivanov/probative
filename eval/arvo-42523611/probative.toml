@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ittiam-systems/libavc"
+commit = "992407f6c3e77c9ff84684c77072b913eaa3152b"
+fix_commit = "84f955dd77e42ffb57cb05a869cb8c8bf68f1e13"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42523611"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "svc_dec_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "ih264_inter_pred_luma_vert_ssse3"
+file = "ih264_inter_pred_filters_ssse3.c"

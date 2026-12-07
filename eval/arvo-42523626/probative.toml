@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libssh2/libssh2"
+commit = "fdf824d6f4c945bb28d825ae173a1b390bb8ceed"
+fix_commit = "88a960a86b9ffbabd17a4bbcf767e26514c4678e"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42523626"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "ssh2_client_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "_libssh2_ntohu32"
+file = "misc.c"

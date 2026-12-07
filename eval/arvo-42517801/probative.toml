@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/kkos/oniguruma"
+commit = "f7ff8bc6e9535b0227e2d146e596befc920beca2"
+fix_commit = "34eac8830181bc348dab845932ae3368d1bcf3ff"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42517801"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "gb18030_mbc_enc_len"
+file = "gb18030.c"

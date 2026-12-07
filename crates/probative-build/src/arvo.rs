@@ -185,7 +185,7 @@ mod tests {
     #[test]
     fn the_table_is_valid() {
         let cases = cases().unwrap();
-        assert_eq!(cases.len(), 23);
+        assert_eq!(cases.len(), 301);
         for case in &cases {
             assert!(!case.project.is_empty());
             assert_ne!(case.vulnerable, case.fixed, "{}", case.id);

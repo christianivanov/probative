@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://github.com/google/libultrahdr"
 commit = "6b5acee2fb863507515398442dbc9b5fd08eba87"
+fix_commit = "3fafca08620678f2690fc797615b847c5e98bd8b"
 
 [build]
 recipe = "arvo"

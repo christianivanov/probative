@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/eclipse/mosquitto"
+commit = "3c6ad454895f7a07082d44c1241ed3c89c8eaf08"
+fix_commit = "747fcacd67b938040aade6026b600760b5f43c63"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42523423"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "dynsec_fuzz_load"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "dynsec_clients__find"
+file = "clients.c"

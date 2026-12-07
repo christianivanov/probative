@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libgd/libgd"
+commit = "b214ab236acac1fb5cf84491894b544027bccba5"
+fix_commit = "ba14dec6efe9d87fe80fa1d7bd3d5b0583e1320e"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42500743"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "gif_target"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "gdImageColorTransparent"
+file = "gd.c"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/krb5/krb5"
+commit = "70f61d417261ca17efe3d60d180033bea2da60b0"
+fix_commit = "a9705a1e0b2cf0cde3e6f8dee14c25ffc074c00a"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42516329"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "Fuzz_json"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "parse_string"
+file = "json.c"

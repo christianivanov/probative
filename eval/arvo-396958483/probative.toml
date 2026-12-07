@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ArtifexSoftware/mupdf"
+commit = "6a0b735fbf12fbd1c12b20c777bb55cbcf2205a8"
+fix_commit = "2e315681ce88535b714a679631bd25a4eaa88050"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "396958483"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "pdf_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "convert_to_boxes"
+file = "html-parse.c"

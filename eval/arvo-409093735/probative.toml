@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://invent.kde.org/frameworks/karchive"
+commit = "c376b9d49dd5d1e30574e17d5823a0d7ffae616b"
+fix_commit = "e4dd2566e999aaa6ffc811dc59343458e5137da4"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "409093735"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "karchive_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "GetUi32"
+file = "k7zip.cpp"

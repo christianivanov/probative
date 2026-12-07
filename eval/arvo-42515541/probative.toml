@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://sourceware.org/git/binutils-gdb"
+commit = "5513527b59e95a53802b5960821aa3c98a280ac8"
+fix_commit = "491cf3178f718e48d71a54e50475e37dd831a51d"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42515541"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_disas_ext-bfd_arch_arm"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "print_insn_cde"
+file = "arm-dis.c"

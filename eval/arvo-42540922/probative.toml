@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://aomedia.googlesource.com/aom"
+commit = "0b327c296d9ce7a5ac79cb64470188beba2284ad"
+fix_commit = "0f07c06e8fea5a672962c1ef363960665e722c57"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42540922"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "av1_dec_fuzzer_threaded"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "segfeature_active"
+file = "seg_common.h"

@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/OSGeo/gdal"
+commit = "72d5b2b578fb889cb36552c4747d56d5f9bccbe2"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42493571"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "ogr_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "OGRVRTLayer::FullInitialize"
+file = "ogrvrtlayer.cpp"

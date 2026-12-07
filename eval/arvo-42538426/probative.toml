@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/capstone-engine/capstone"
+commit = "af1ed2fb3d9d67926389a71e12531bef76f50482"
+fix_commit = "21f7bc85f9026ece8adc34d02b6e23863f6185ae"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42538426"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_disasmnext"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "readBytes48"
+file = "utils.c"

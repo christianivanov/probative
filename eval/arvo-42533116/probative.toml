@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/LibreDWG/libredwg"
+commit = "a06d461bf19a9542204ad9761f2b38dc57c9d23d"
+fix_commit = "e3e4d8701fa8380ad82fa37a27720027d26ec5dc"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42533116"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "llvmfuzz"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "dxf_tables_read"
+file = "in_dxf.c"

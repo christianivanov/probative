@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/kamailio/kamailio"
+commit = "199f13a7dfac8cd817850c6a6afe5ba510835418"
+fix_commit = "4de3270830c08641e3bc3e5858513244083b106e"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "404844413"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_parse_msg"
+
+[claim]
+function = "extract_sess_version"
+file = "sdp_helpr_funcs.c"

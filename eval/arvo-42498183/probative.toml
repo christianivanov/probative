@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/Unidata/netcdf-c"
+commit = "1a7ee7170ad46167362981ce201a268bc1923c15"
+fix_commit = "fb75ad65884bb1fd903648ca0ff48c338b7f1f44"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42498183"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_open"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "ncx_get_uint64"
+file = "ncx.c"

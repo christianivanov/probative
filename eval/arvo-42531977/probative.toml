@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/randombit/botan"
+commit = "5fcc1c70d7ae2b2bac8598629e576a7a484b770a"
+fix_commit = "45edefdf92ced2fdbf16bd9ecfea8de24732dc52"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42531977"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "pkcs8"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "Botan::bigint_monty_redc"
+file = "mp_monty.cpp"

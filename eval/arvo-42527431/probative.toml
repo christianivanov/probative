@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/strukturag/libheif"
+commit = "fa63922230fedaceea1fc677779d3fe13b954904"
+fix_commit = "cd6274a9e5e106ea990fb150e781d79848b74337"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42527431"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "file_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "HeifContext::interpret_heif_file"
+file = "context.cc"

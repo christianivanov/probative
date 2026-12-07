@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "wide"
+notes = "ARVO 399138502 (libraw, c++); kind from the crash output, ARVO's crash_type says heap-use-after-free"

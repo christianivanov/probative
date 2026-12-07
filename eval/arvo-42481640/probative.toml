@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/cisco/openh264"
+commit = "4b41984f86d6e46f8e92af17a3515151aa282976"
+fix_commit = "68b51e8aed5ea83bcbb9da90af03023ce54a5427"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42481640"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "decoder_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "WelsDec::WelsReorderRefList"
+file = "manage_dec_ref.cpp"

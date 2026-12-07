@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://android.googlesource.com/platform/external/aac"
+commit = "e76ca4d9acee82700e1eecf84928f0faa4b56564"
+fix_commit = "0bfa3fc1cd1c7ef3e563aa5506ee16cfb1ed4494"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42485310"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "aacDecoder_DecodeFrame"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+function = "Pred_lt4"
+file = "usacdec_ace_ltp.cpp"

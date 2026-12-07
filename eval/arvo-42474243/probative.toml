@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/h2o/picotls"
+commit = "254a1801ede6ed8f4b0c86303c0a9cb8dab9b40f"
+fix_commit = "1e5f9b01d7ee4b623cd47332a44ef1ddd21c1fe6"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42474243"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz-asn1"
+
+[claim]
+function = "ptls_asn1_validation_recursive"
+file = "asn1.c"

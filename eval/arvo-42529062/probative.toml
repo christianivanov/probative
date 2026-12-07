@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://gitlab.isc.org/isc-projects/bind9"
+commit = "ba20c4fbe14969cfa94cea7fbf5a8a704d19af95"
+fix_commit = "77ea29e4165b3d6e4934ceee9e4b665ff9ee8450"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42529062"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "dns_message_checksig_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "add_link"
+file = "qp.c"

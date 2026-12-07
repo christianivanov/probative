@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/samtools/htslib"
+commit = "ca920611fcd8be1180045589ac11bff2f04eafd8"
+fix_commit = "4c1acb8f31a64c07f4a8f8fb07c087bc67e766a7"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "372547397"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "hts_open_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "cram_encode_container"
+file = "cram_encode.c"

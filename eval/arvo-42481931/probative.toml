@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/file/file"
+commit = "1956e3ada75acf8953936dc4a9db7d5f4157fd72"
+fix_commit = "29955546ee23b05359f2a4ed6986de590ed0b9f2"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42481931"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "magic_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "der_tag"
+file = "der.c"

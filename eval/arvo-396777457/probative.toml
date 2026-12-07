@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/net-snmp/net-snmp"
+commit = "f720ed11acffa6425694ee3ac5144035aa094716"
+fix_commit = "cbedf0cba170b967ab312ebc794eabdd6f67c6d5"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "396777457"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "snmp_parse_args_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "netsnmp_hex_to_binary"
+file = "tools.c"

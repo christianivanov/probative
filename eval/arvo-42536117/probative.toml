@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/seladb/PcapPlusPlus"
+commit = "cd2b9ed14b413ac2b1c5eabcf21775593ec23a9e"
+fix_commit = "573effc0451b0fb5e3deeeeeaa49e88485c8417e"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42536117"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "FuzzTarget"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "pcpp::Asn1Record::decodeTagAndCreateRecord"
+file = "Asn1Codec.cpp"

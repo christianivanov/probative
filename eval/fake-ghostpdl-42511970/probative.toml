@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://cgit.ghostscript.com/ghostpdl"
+commit = "1030e59c64c93024c52fd7b33a8f5a4564c230ee"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42511970"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "gstoraster_fuzzer"
+
+[claim]
+kind = "null-deref"
+access = "read"
+function = "load_glyph"
+file = "fapi_ft.c"

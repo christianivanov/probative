@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/seladb/PcapPlusPlus"
+commit = "0c95dfb3557644acc6a10060e48cfae1a61fc2f0"
+fix_commit = "b27e84f9041411ccfd8e4cdb6b813ffc50ccc9f1"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42530572"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "FuzzTarget"
+
+[claim]
+function = "pcpp::TelnetLayer::distanceToNextIAC"
+file = "TelnetLayer.cpp"

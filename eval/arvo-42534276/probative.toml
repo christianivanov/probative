@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/imagemagick/imagemagick"
+commit = "7ce0aff242f44ec6ba8650aa4536abb846c0f0cf"
+fix_commit = "cc2fa33b00357b9f9aa7eed6b95d31e32ff9bed8"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42534276"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "encoder_dcm_fuzzer"
+
+[claim]
+function = "RelinquishMagickMemory"
+file = "memory.c"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://gitlab.com/systerel/S2OPC"
+commit = "e481cdc3a11af9ac555dbb307563b2b30602707d"
+fix_commit = "567efabe975f93a5f0f5d98784f9a69b8a4423d6"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42532535"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "decode_fuzzer"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "ReadVariantArrayBuiltInType"
+file = "sopc_encoder.c"

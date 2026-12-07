@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/darktable-org/rawspeed"
+commit = "52da2b8fda29aa257088d91fb11877f909d578a2"
+fix_commit = "f1806ea3d0abd164e38da2fafe3d3479feb1d3e8"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42486414"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "TiffParserFuzzer-GetDecoder-Decode"
+
+[claim]
+function = "rawspeed::MosDecoder::decodeRawInternal"
+file = "MosDecoder.cpp"

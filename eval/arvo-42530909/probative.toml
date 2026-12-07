@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/SELinuxProject/selinux"
+commit = "89dd980c1e9a800f104c1db2b4c9e77be532ca35"
+fix_commit = "5939fb960ba45294ee419a73919690652767f7c0"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42530909"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "binpolicy-fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "is_decl_requires_met"
+file = "link.c"

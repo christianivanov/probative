@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/openvswitch/ovs"
+commit = "418a7a84245f5fbe589dd1267463fc9ba27a1dd6"
+fix_commit = "5740843c4404caba7a38e1920fd0ed8a23a84084"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42489816"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "ofp_print_target"
+
+[claim]
+kind = "heap-use-after-free"
+access = "write"
+function = "decode_NXAST_RAW_ENCAP"
+file = "ofp-actions.c"

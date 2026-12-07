@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/DMTF/libspdm"
+commit = "81791b8b958085cd9ed2f1a51336de20d0eb81bd"
+fix_commit = "05f59eb7d04cb67b139a949dbfc5338037cc790b"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42535271"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "test_spdm_decode_secured_message"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "mbedtls_gcm_auth_decrypt"
+file = "gcm.c"

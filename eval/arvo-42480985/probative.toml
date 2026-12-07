@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/mruby/mruby"
+commit = "afad9391734998df4f76a6f7108278d2aa2599a0"
+fix_commit = "2742ded32fe18f88833d76b297f5c2170b6880c3"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42480985"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "mruby_fuzzer"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "write"
+function = "mrb_str_len_to_dbl"
+file = "string.c"

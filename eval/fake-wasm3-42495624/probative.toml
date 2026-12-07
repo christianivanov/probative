@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/wasm3/wasm3"
+commit = "355285d8d6dcc20429e25233d8c81cd93ca28bf4"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42495624"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "fuzzer"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "Compile_BlockStatements"
+file = "m3_compile.c"

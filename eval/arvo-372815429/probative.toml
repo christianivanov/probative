@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/mruby/mruby"
+commit = "b5801cd7307260499b0f41f1c7a6fc2a2e91532d"
+fix_commit = "d8e6987e4c09f55861ec5c9aaaf9a7dd9a9e6e60"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "372815429"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "mruby_fuzzer"
+
+[claim]
+function = "mrb_bint_2comp"
+file = "bigint.c"

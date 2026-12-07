@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/mz-automation/libiec61850"
+commit = "5b0db88aa18d3c936856544b4feb42786380870b"
+fix_commit = "aac6caaa22c2c6f017d3926856c54646155ff898"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42493694"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_mms_decode"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "getIndefiniteLength"
+file = "ber_decode.c"

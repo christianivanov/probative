@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/cesanta/mongoose"
+commit = "736e7a2cf96b4768e2c5c32985becad839750947"
+fix_commit = "bd5e4dba262f1d43259f592be1831b4920d260fb"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42528913"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz"
+
+[claim]
+function = "skip_chunk"
+file = "http.c"

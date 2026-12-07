@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/OSGeo/proj.4"
+commit = "c3603d763122efd296eff8dc5f102f901ac9b6e8"
+fix_commit = "3c58c97d877efeb601a19a698a400116ab569839"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42495859"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "standard_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "reverse_obs"
+file = "PJ_unitconvert.c"

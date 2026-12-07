@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libjxl/libjxl"
+commit = "b7076f1869914eee47b3eae107750f3a3ce43a76"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42512333"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "djxl_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "LoadLE64"
+file = "byte_order.h"

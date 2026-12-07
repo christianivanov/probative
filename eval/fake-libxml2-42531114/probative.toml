@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://gitlab.gnome.org/GNOME/libxml2"
+commit = "4e23892cf04cdbe470b4e09c81cc1ed79c86fd10"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42531114"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "xslt"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "xmlDictHashName"
+file = "dict.c"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/WizardMac/ReadStat"
+commit = "54874a7ac5bbf13fdabcd023ddabdabf5f8092f4"
+fix_commit = "1f7a3bdc3f173b914a942cde12cbb0a67baa60c7"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42475596"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_format_spss_commands"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "write"
+function = "readstat_copy_quoted"
+file = "readstat_copy.c"

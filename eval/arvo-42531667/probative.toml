@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/stefanberger/libtpms"
+commit = "db997a843b306b9aa588a76060f6c147bccafaca"
+fix_commit = "23ab02a1c27edc17469f2b1aaa2a1261f9efa711"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42531667"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "RsaAdjustPrimeCandidate_New"
+file = "CryptPrime.c"

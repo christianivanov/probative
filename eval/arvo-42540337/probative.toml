@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/aquynh/capstone"
+commit = "41a60af86f7f4b68f95ab251b3f142663707f3b1"
+fix_commit = "2b054af69301a87c49a03a2cbd1a6795c46c8376"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42540337"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_disasmmaster"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "printT2AddrModeSoRegOperand"
+file = "ARMInstPrinter.c"

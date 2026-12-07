@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/simdutf/simdutf"
+commit = "59b81c798c0c88ca4c573ebde77c3b38eb0352cb"
+fix_commit = "c708a9e4c1dc880241c252bec76fada53ab84da3"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42532259"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "roundtrip"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "store_ascii_as_utf32"
+file = "simdutf.cpp"

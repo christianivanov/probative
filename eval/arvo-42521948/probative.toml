@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/OpenSC/OpenSC"
+commit = "da37a0d5ece632080351c529ac87f00495eddbfa"
+fix_commit = "34f6ca6ed1cdd6eeb0faac4087634467ff604a26"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42521948"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_pkcs15init"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "sc_path_print"
+file = "sc.c"

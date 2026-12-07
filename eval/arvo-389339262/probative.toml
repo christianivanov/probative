@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/assimp/assimp"
+commit = "0c4d5909f8ca1931f3ca5c66ab5f0c37ea2efc2e"
+fix_commit = "1933313ec82fe5f5a2feca949bced04cf194dda6"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "389339262"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "assimp_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "Assimp::FBXExporter::WriteObjects"
+file = "FBXExporter.cpp"

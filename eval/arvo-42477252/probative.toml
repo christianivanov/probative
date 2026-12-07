@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/facebook/zstd"
+commit = "9ad7ea44ec9644c618c2e82be5960d868e48745d"
+fix_commit = "54ad33448c1dc993444b1ce51e73cfec13abfa97"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42477252"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "simple_decompress"
+
+[claim]
+function = "ZSTD_decodeLiteralsBlock"
+file = "zstd_v02.c"

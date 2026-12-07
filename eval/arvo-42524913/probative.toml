@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/opencv/opencv"
+commit = "6ad77b23193bdf7e40db83e6077789284ac08781"
+fix_commit = "c71d4952733a0e1dd1f88ac87066c802f1119d97"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42524913"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "imdecode_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "opj_jp2_apply_pclr"
+file = "jp2.c"

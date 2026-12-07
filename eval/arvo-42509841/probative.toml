@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/OpenSC/OpenSC"
+commit = "3d1acdf7d82eb2c532b525cc8d9229d6d0bdf72c"
+fix_commit = "fdf343bfcd80d8041f6d199492cf5508dec7b2f8"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42509841"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_pkcs15init"
+
+[claim]
+kind = "stack-use-after-return"
+access = "read"
+function = "template_sanity_check"
+file = "profile.c"

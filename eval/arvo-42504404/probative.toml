@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/apache/httpd"
+commit = "6c44dd11d551ffad1f0d9d3f8cbb065f202c844c"
+fix_commit = "6b1247e8a6ce5708d57187cb33db5f6da96f86dc"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42504404"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_preq"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "apreq_header_attribute"
+file = "apreq_util.c"

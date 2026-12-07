@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/gpac/gpac"
+commit = "b9b3a432953fb4f2fd2133b0535b5da5cc991da1"
+fix_commit = "856674b226d6cbe28a941ad223be38194cbf7d37"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "431836200"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_probe_analyze"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "gf_ac4_parser_bs"
+file = "av_parsers.c"

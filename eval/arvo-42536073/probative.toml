@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/bblanchon/ArduinoJson"
+commit = "5b88b2c1f6bd78af21fc2036f2357253b563accb"
+fix_commit = "208e7a33043784d4b9939fb236c84f56cd58e6f5"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42536073"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "msgpack_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "readBytes"
+file = "IteratorReader.hpp"

@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/wasm3/wasm3"
+commit = "bc32ee0367d6736edd41c4d94b96cca5d096aaa8"
+fix_commit = "f6b7ad6c7a331fb1e31c2e8ec945796b015c01b8"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42504992"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "DeallocateSlot"
+file = "m3_compile.c"

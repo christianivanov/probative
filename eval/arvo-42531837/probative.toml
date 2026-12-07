@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/OpenSC/OpenSC"
+commit = "773fcc6bd0d047aa629dd297e87244ca3add5b16"
+fix_commit = "c3545018d059b4debde33b9f34de719dd41e5531"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42531837"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_pkcs15init"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "iasecc_delete_file"
+file = "card-iasecc.c"

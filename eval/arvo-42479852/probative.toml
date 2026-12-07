@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libgit2/libgit2"
+commit = "b246bed5ab83035d8aef95f1b7ff10dd746db7cb"
+fix_commit = "36bfc27a45ac34e8425271c9d3c79ce62564e195"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42479852"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "patch_parse_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "git_buf_decode_base85"
+file = "buffer.c"

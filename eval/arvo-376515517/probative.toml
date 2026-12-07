@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/file/file"
+commit = "93ddf99bc1d4e3dd526d5ae5367c3b4c4800354f"
+fix_commit = "81a0cbd10c347496bdee7dde78f7e47a16b4e79f"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "376515517"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "magic_fuzzer_loaddb"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "parse"
+file = "apprentice.c"

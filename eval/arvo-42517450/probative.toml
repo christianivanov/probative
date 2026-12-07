@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/AcademySoftwareFoundation/openexr"
+commit = "115e42ee34bd34899a8ea29b1118efdf543588b1"
+fix_commit = "063a881e7a5cd57156dbd0c9b6ad4d30f7023e55"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42517450"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "openexr_exrcorecheck_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "fasthuf_read_bits"
+file = "internal_huf.c"

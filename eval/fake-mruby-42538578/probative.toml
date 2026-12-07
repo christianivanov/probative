@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/mruby/mruby"
+commit = "320c757186ad4c0bd21679e276d36a3e7cfcfb9f"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42538578"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "mruby_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "mrb_vm_exec"
+file = "vm.c"

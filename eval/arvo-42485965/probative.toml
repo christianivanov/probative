@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/rnpgp/rnp"
+commit = "0ca02493ef85c442511e84db3de47ee9825419ef"
+fix_commit = "a6b0e613bb9c6869103b1cf83bd6ed135ed4b8a4"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42485965"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_dump"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "armor_read_crc"
+file = "stream-armor.cpp"

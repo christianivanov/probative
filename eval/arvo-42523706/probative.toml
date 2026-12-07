@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/knik0/faad2"
+commit = "2332fe2eccb1cef2cfbd31c6132e6f6215a94e54"
+fix_commit = "cc975b255e9335400981a47b47245f72be43b50d"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42523706"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_decode"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "decode_sce_lfe"
+file = "syntax.c"

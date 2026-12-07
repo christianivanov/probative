@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ittiam-systems/libavc"
+commit = "37beb9729249a1cde472545e2a19d80660e40edc"
+fix_commit = "3916f3eea4a89090d017aa04981022e1cb49f207"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42538616"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "mvc_dec_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "ih264d_read_coeff4x4_cabac"
+file = "ih264d_parse_cabac.c"

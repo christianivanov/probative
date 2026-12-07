@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/nothings/stb"
+commit = "af1a5bc352164740c1cc1354942b1c6b72eacb8a"
+fix_commit = "5736b15f7ea0ffb08dd38af21067c314d6a3aae9"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42501527"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "stbi_read_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "stbi__convert_16_to_8"
+file = "stb_image.h"

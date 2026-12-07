@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/openthread/openthread"
+commit = "10366cb3bfb0c2c82873ce6876d2bcd7fccdd7e9"
+fix_commit = "151444f7dd808aa8fb1431804a6f5649e0569b17"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "385180600"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "ot-ncp-hdlc-received-fuzzer"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+function = "ot::MeshCoP::Dataset::ReadTimestamp"
+file = "dataset.cpp"

@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ittiam-systems/libavc"
+commit = "9783b509ac174fb51e510548ba1953e3997f07ab"
+fix_commit = "3cc9ff94db44f8739905d8ea9bff1723c19c2745"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42530523"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "svc_dec_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "isvcd_interlyr_motion_mode_pred"
+file = "isvcd_process_epslice.c"

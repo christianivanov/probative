@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ittiam-systems/libxaac"
+commit = "8da251033eee5a096dbd792405477830f33b37ac"
+fix_commit = "10a262f43c6e7113e1f67a2a034c4ff2e1d3f01a"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42529482"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "xaac_dec_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "ixheaacd_smooth_m1m2"
+file = "ixheaacd_mps_smoothing.c"

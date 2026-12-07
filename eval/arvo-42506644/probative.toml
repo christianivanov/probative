@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://github.com/open62541/open62541"
 commit = "b916bd061121852f7025f3610ae0074f8d597f7f"
+fix_commit = "f6cc3d5b0c3dff822d26489f9f85a846e197e5e2"
 
 [build]
 recipe = "arvo"

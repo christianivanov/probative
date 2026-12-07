@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/lua/lua"
+commit = "825ac8eca8e384d6ad2538b5670088c31e08a9d7"
+fix_commit = "4e47f81188d37e29027158b76271d02a781242e2"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42491771"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_lua"
+
+[claim]
+kind = "heap-use-after-free"
+access = "write"
+function = "lua_closeslot"
+file = "lapi.c"

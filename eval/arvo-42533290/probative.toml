@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/igraph/igraph"
+commit = "74b2e25f02b82b583ee6c38c52e024337571f443"
+fix_commit = "3d19cd132ca57040c6680b54c45a014c9f0f0ea7"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42533290"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "read_dl"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "igraph_dl_yylex"
+file = "dl-lexer.c"

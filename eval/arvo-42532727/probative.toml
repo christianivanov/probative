@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/FreeRADIUS/freeradius-server"
+commit = "c84bf604bb442d9fa4c5227d41bf4ccb265fee84"
+fix_commit = "47bc9446240ea20f17a3d0b479c83b376d49fe5d"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42532727"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzzer_dhcpv6"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "__covrec_88E4222CA2171C30"
+file = "decode.c"

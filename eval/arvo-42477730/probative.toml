@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://android.googlesource.com/platform/external/aac"
+commit = "c2eb64586d6dfc0f067ea66631b38d1922a106ed"
+fix_commit = "d929f68a05f5cbdd812dca287c8115a39439acf1"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42477730"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "aacDecoder_DecodeFrame"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "sbrGetChannelElement"
+file = "env_extr.cpp"

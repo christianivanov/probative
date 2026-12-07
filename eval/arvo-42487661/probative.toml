@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/AOMediaCodec/libavif"
+commit = "3c7cfd95cac1680c5722805ef30f71a247473567"
+fix_commit = "76556c4c24cb935039e1ba87006d80fb513a8d7b"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42487661"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "avif_decode_fuzzer"
+
+[claim]
+function = "avifRWDataSet"
+file = "rawdata.c"

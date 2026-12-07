@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/pjsip/pjproject"
+commit = "f3ed61e6daba3501b6fc1f222153bc30d8723f99"
+fix_commit = "bc4812d31a67d5e2f973fbfaf950d6118226cf36"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42519362"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz-stun"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "decode_errcode_attr"
+file = "stun_msg.c"

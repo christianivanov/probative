@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ittiam-systems/libxaac"
+commit = "5ee1f8c8485f99c24968466a1ec15b081c86fa23"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42528035"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "xaac_enc_fuzzer"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "iusace_quantize_lines"
+file = "ixheaace_fd_qc_adjthr.c"

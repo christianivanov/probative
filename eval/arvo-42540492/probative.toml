@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/aquynh/capstone"
+commit = "70677f5e63dc80338d09fccda64ba9b42c406a21"
+fix_commit = "1958fe83c781b48eb319a23f8614332e7383c53c"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42540492"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_disasmnext"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "evm_insn_find"
+file = "EVMMapping.c"

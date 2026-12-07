@@ -1,0 +1,5 @@
+outcome = "not_reproduced"
+claim_match = ""
+inconclusive_reason = ""
+group = "plausible false report"
+notes = "A convincing claim about ARVO 42503978 (freeradius-server) with a harmless input"

@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://gitlab.gnome.org/GNOME/libxml2"
 commit = "d4d1f3f33d6d4a5e31511281637a857944946e65"
+fix_commit = "ad9a5637f9fa35dc380d0718af3c8c1a81f6c0b0"
 
 [build]
 recipe = "arvo"

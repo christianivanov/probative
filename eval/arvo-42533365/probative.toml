@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://aomedia.googlesource.com/aom"
+commit = "cae8fbe572bec3443b89d9be858ff0abb7020f1b"
+fix_commit = "86ba8b684ef53a8bf11e320c2271aaa63108be36"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42533365"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "av1_dec_fuzzer"
+
+[claim]
+function = "mem_get_le16_as_int"
+file = "mem_ops.h"

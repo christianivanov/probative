@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://thekelleys.org.uk/git/dnsmasq"
+commit = "96f6444958c29a670f4254722d787f328153605c"
+fix_commit = "03345ecefeb0d82e3c3a4c28f27c3554f0611b39"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42506986"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_rfc1035"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "extract_name"
+file = "rfc1035.c"

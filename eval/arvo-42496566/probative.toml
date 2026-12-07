@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/sleuthkit/sleuthkit"
+commit = "34f995dc10eb15fcbd34dd85ac03d050bc29b39c"
+fix_commit = "0763730bc2a49bbd26fccb75fce93ff8e0cd0718"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42496566"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "sleuthkit_fls_iso9660_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "iso9660_load_inodes_dir"
+file = "iso9660.c"

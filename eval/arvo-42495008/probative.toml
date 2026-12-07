@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/lxc/lxc"
+commit = "27df2528171f36d88f4761abbfcfc4bb4d31a55f"
+fix_commit = "6a374b65e718d24b3764588d159175222de70e1f"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42495008"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz-lxc-config-read"
+
+[claim]
+function = "lxc_free_netdev"
+file = "confile_utils.c"

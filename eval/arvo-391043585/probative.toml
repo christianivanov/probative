@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/IUPAC-InChI/InChI"
+commit = "c1435ace66f67fdff09ee79cc8d6428aa6cd427a"
+fix_commit = "ca9a2bb480865d2ee6d8654ec497dc82343af026"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "391043585"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "inchi_input_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "CtPartFill"
+file = "ichican2.c"

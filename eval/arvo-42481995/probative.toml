@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/open62541/open62541"
+commit = "ac0d94217d06a229c9c671cfa0e37b497114848a"
+fix_commit = "62046561d7feb1ae5ba9533905a1ab7fff53c7f3"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42481995"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_json_decode_encode"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "writeJsonObjStart"
+file = "ua_types_encoding_json.c"

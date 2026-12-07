@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/gpac/gpac"
+commit = "e44a4e2b0d193566619ada71599e70255699da94"
+fix_commit = "91f5e9735703008a5b83052d3ea93fbb643acd95"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "438309779"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_probe_analyze"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "gf_odf_ac4_cfg_clean_list"
+file = "descriptors.c"

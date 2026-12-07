@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/duckdb/duckdb"
+commit = "18b0f76fb5841359523a77a4220e7108a3f56bc1"
+fix_commit = "8e2e97528127d9720690fc3097af5f3768ff9d74"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42497615"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "parse_fuzz_test"
+
+[claim]
+function = "duckdb::Transformer::TransformTypeName"
+file = "transform_typename.cpp"

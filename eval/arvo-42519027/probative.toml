@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/PCRE2Project/pcre2"
+commit = "7ca875b1db1cfea0db18d826b6c33fa5e1489932"
+fix_commit = "7a5b9625094af7e3e8608a297d99e2ff4b60b33f"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42519027"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "pcre2_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "match"
+file = "pcre2_match.c"

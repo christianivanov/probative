@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/rdkit/rdkit"
+commit = "7e575db3c495d5546832be2317291861fa7b1030"
+fix_commit = "7053e97a1511f3a716d4cf8320ea9ef6518dc745"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42508331"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "smiles_string_to_mol_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "getChiralTag"
+file = "Atom.h"

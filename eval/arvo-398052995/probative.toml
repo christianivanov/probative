@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/net-snmp/net-snmp"
+commit = "0eeb1c0b18d1b5ea594c1e2300725977c7dcf20c"
+fix_commit = "b4d94476f02769a92be7d2122bc8926f39aa6980"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "398052995"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "snmp_parse_args_fuzzer"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+function = "se_read_conf"
+file = "snmp_enum.c"

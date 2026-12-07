@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/aquynh/capstone"
+commit = "70677f5e63dc80338d09fccda64ba9b42c406a21"
+fix_commit = "c956cc0631f9cffe50874644ce223c543fe6532a"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42540504"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_disasmnext"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "printRegisterList"
+file = "MipsInstPrinter.c"

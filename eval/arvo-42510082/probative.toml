@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/Blosc/c-blosc2"
+commit = "8f241418f213f72c2da635e6a94653f3c3f6847e"
+fix_commit = "cb21c695959f0dd887101d2b17912b95f39f6733"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42510082"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "decompress_chunk_fuzzer"
+
+[claim]
+function = "ZSTD_freeCCtx"
+file = "zstd_compress.c"

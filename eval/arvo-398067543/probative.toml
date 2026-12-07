@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/net-snmp/net-snmp"
+commit = "f720ed11acffa6425694ee3ac5144035aa094716"
+fix_commit = "f23617df54f4d09d346bbc3452528abe3cc7947e"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "398067543"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "snmp_parse_args_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "snmp_in_options"
+file = "mib.c"

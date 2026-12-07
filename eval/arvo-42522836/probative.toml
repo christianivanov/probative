@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/apache/arrow"
+commit = "928827515bfbd99060d04ccb754646a76a20f7ec"
+fix_commit = "7e19111f2f81a4c0a8b3465f04a6b9f3ba4a06f1"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42522836"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "arrow-ipc-stream-fuzz"
+
+[claim]
+function = "PopCount"
+file = "bit_util.h"

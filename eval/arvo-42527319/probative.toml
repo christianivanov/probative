@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://gitlab.com/gpsd/gpsd"
+commit = "97733d06e933132de3267b0c22aeb5dc0546e640"
+fix_commit = "964806dd6dac70232ef1e39f31034b12e4517013"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42527319"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "FuzzPacket"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+function = "crc24q_hash"
+file = "crc24q.c"

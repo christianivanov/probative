@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/php/php-src"
+commit = "b7d90f09d4a1688f2692f2fa9067d0a07f78cc7d"
+fix_commit = "03a9f03822abba0e2ed97b3ebff1eebcceab77b7"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "419085594"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "php-fuzz-tracing-jit"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "zval_get_type"
+file = "zend_types.h"

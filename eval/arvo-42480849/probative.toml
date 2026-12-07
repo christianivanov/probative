@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://gitlab.freedesktop.org/libspectre/libspectre"
+commit = "1a367871cbe7dab1a70be0779ba1b0306e41e760"
+fix_commit = "920c30cf1d4353b28266fc91f88b2ae72e0f5e4f"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42480849"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "spectre_read_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "gc_mark_string"
+file = "igcstr.c"

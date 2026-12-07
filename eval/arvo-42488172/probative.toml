@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/obgm/libcoap"
+commit = "4ca959ca536c850c1806746601a0b560bc57b6c5"
+fix_commit = "f681525272c1ab2d1abbeed0cfb03edba23d8936"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42488172"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "pdu_parse_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "coap_opt_length"
+file = "option.c"

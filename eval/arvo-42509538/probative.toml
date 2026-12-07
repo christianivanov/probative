@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/cisco/openh264"
+commit = "27d06a2032d1792ad486bfbf4acd0183b964cdf4"
+fix_commit = "ef270363115315a592685967901ebf462ea74dea"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42509538"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "decoder_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "WelsDec::WelsInitRefList"
+file = "manage_dec_ref.cpp"

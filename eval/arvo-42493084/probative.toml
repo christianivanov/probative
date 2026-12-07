@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/WebAssembly/wabt"
+commit = "09ac53e41d959ce8e14e703e627327971e67f6d3"
+fix_commit = "e808dfe3fc7ec890be4ef59d4772afaa19af4847"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42493084"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "wasm2wat_fuzzer"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "wabt::GetRelocTypeName"
+file = "common.h"

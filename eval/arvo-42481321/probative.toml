@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/apache/arrow"
+commit = "f743c1b6f3c7ca05321351166dc9563d8b12befb"
+fix_commit = "3dc281397f42dd26bf77e45c7ba4ebeb1eb9aba8"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42481321"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "arrow-ipc-stream-fuzz"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "Visit"
+file = "validate.cc"

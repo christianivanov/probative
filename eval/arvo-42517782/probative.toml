@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/cesanta/mongoose"
+commit = "1f85fcc9b040635483b775fae4ae74a5c945e60a"
+fix_commit = "f498d69b7d5cdb9a7ca39ee4f4d20f011c0f2e4b"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42517782"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "rx_ip"
+file = "mip.c"

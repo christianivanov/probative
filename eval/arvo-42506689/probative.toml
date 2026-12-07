@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/sleuthkit/sleuthkit"
+commit = "9cabe33ee9c6f1098e7866c0d05217d948e0b19c"
+fix_commit = "042f791a6028cf9ed58a71d0ea7b5bd78b63fc7b"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42506689"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "sleuthkit_fls_hfs_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "hfs_dir_open_meta_cb"
+file = "hfs_dent.c"

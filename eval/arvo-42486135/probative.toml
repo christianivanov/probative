@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/rnpgp/rnp"
+commit = "16811384589ce1753ef1165fc28b27f39ce8c108"
+fix_commit = "8507acfd5612dd8026a092e6630c179fb60a6b0c"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42486135"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_dump"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+function = "vsnprinthex"
+file = "stream-dump.cpp"

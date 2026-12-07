@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ittiam-systems/libmpeg2"
+commit = "9fcdebef07c9f30dc8a64f9236078a4b1caaa8e1"
+fix_commit = "87c991c90c773ad97cad036246e7219f5843708e"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42522077"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "mpeg2_dec_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "impeg2d_dec_1mv"
+file = "impeg2d_mv_dec.c"

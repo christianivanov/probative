@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/lpereira/lwan"
+commit = "0e9355a0aac992fe321abcc5b547602306fe4343"
+fix_commit = "7a7baf683f9ffd844ef97e535d5f22571596200a"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42510536"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "h2_huffman_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "read64be"
+file = "lwan-h2-huffman.c"

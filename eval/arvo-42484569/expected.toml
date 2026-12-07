@@ -1,5 +1,6 @@
 outcome = "reproduced"
 claim_match = "matches"
 inconclusive_reason = ""
+fixed_by_commit = true
 group = "historical"
 notes = "ARVO 42484569 (tpm2)"

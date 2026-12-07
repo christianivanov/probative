@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/liblouis/liblouis"
+commit = "1bfaed3e9d53cc3362dace1448b444b9b4185c26"
+fix_commit = "483d1aad85c4ada954decc48b7f844e26ef4de63"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42524478"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_translate_generic"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "addRule"
+file = "compileTranslationTable.c"

@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/assimp/assimp"
+commit = "0c4d5909f8ca1931f3ca5c66ab5f0c37ea2efc2e"
+fix_commit = "bcf11c252a9635af83c0f48b5ebdfad8e1ab5522"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "390864967"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "assimp_fuzzer"
+
+[claim]
+function = "Assimp::SceneCombiner::Copy"
+file = "SceneCombiner.cpp"

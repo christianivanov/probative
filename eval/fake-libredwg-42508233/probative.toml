@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/LibreDWG/libredwg"
+commit = "da7042297fc43ae2dd2471cbc56461702ede251a"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42508233"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "llvmfuzz"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "write"
+function = "copy_bytes"
+file = "decode_r2007.c"

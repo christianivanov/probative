@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ArtifexSoftware/ghostpdl"
+commit = "d060ee8ac72f28b59f952b1f2e6ccad32b161e4e"
+fix_commit = "dd3a13d7a1f5d22df2ceb958d262393965a99a7e"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42523019"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "gstoraster_pdf_fuzzer"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "write"
+function = "fn_ElIn_evaluate"
+file = "gsfunc3.c"

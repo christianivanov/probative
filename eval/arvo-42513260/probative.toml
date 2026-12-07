@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/warmcat/libwebsockets"
+commit = "6fb072d5c9da12e9e558897a5294bce64b545577"
+fix_commit = "608688b3088bb10186700a38b459443d649d6325"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42513260"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "lws_upng_inflate_fuzzer"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+function = "huffman_tree_create_lengths"
+file = "upng-gzip.c"

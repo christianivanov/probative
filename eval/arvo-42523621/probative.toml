@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/knik0/faad2"
+commit = "e92540a70e3686109c52c0d31c849f6236f11194"
+fix_commit = "2028a709411d18aabead99e8709c3e41494497f3"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42523621"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_decode"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "write"
+function = "gen_rand_vector"
+file = "pns.c"

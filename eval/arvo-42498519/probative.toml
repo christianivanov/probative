@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/sleuthkit/sleuthkit"
+commit = "b6d09c03d3a2b65fddf7d1b36c37c343f1802df0"
+fix_commit = "3a32d25c88a771892c9db1d2055395ae4523a682"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42498519"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "sleuthkit_fls_fat_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "tsk_fs_attr_set_run"
+file = "fs_attr.c"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/lpereira/lwan"
+commit = "f3aaf8f603b69f89343c06b33d234dd0a1ea8149"
+fix_commit = "ab882fe013ec880425bd918e0bcbf9e798361585"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42479388"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "config_fuzzer"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "backup"
+file = "lwan-config.c"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/eclipse-cyclonedds/cyclonedds"
+commit = "f663cb17460c1202b8b069173c8fb786346623d9"
+fix_commit = "748f19f0c5da7ecec73d350772c784e46c7d9d64"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42526096"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_type_object"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "xt_valid_enum_values"
+file = "ddsi_typewrap.c"

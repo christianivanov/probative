@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/gpac/gpac"
+commit = "df8121066cf8fb25cc70adf7ca8b35bda82fe216"
+fix_commit = "deb5bc655ebb6dbd63653e159a260a8a2c8c13de"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42537907"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_probe_analyze"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "write"
+function = "gf_hevc_compute_ref_list"
+file = "av_parsers.c"

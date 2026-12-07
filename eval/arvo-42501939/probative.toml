@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libarchive/libarchive"
+commit = "d3ae4163e1d51b1b0c039fd2140e9f3aae4c6559"
+fix_commit = "cfaa28168a07ea4a53276b63068f94fce37d6aff"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42501939"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "libarchive_fuzzer"
+
+[claim]
+function = "zip_read_data_zipx_lzma_alone"
+file = "archive_read_support_format_zip.c"

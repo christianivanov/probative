@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ArtifexSoftware/ghostpdl"
+commit = "6a4847cd2566e8446753fd0ba17fe2f42c6e0315"
+fix_commit = "c7cd63be10c23c712921d9ad7359ddbe5d282e44"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42506595"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "gstoraster_fuzzer"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "pdfi_dict_get"
+file = "pdf_dict.c"

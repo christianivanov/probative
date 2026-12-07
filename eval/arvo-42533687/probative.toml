@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://github.com/samtools/htslib"
 commit = "9e1ffd856614fcfc0bb3b89501600827cc8705e7"
+fix_commit = "78e507dbd8a0567c7f3c8c1e265d36218e3f0e77"
 
 [build]
 recipe = "arvo"

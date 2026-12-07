@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/util-linux/util-linux"
+commit = "77da12e7b4e0e33fe02e735a7907784cc346164e"
+fix_commit = "46ce48b6a5bf13f95318d579e2af4fde189d049a"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42520285"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "test_blkid_fuzz"
+
+[claim]
+function = "probe_bcachefs_sb_fields"
+file = "bcache.c"

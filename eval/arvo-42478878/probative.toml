@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/weinrank/usrsctp"
+commit = "57651c0980c46832c62cd6c1e26d397837a831ab"
+fix_commit = "e08eacffd438cb0760c926fbe60ccda011f6ce70"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42478878"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzzer_connect"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "sctp_notify_peer_addr_change"
+file = "sctputil.c"

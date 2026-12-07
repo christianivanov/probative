@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/mdbtools/mdbtools"
+commit = "c46c8b0e4d6f5bd85051f4045c6198cc6c86d257"
+fix_commit = "9e883cb100bc68f9c469f1d88fe06a2f7fc85597"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42490855"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_mdb"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "mdb_get_int32"
+file = "file.c"

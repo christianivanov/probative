@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ntop/nDPI"
+commit = "45323e3bf8a0fc56fd5f74c12f78e2f27429e701"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "383911300"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "fuzz_ndpi_reader_pl7m_simplest_internal"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "search_valid_dns"
+file = "dns.c"

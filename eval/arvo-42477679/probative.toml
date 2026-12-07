@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://android.googlesource.com/platform/external/libhevc"
+commit = "a469393436a31721cc47533e6479ace24e81f6a4"
+fix_commit = "d28f2210ee8e65afdfb07a1fd6582285d3d178e0"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42477679"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "hevc_dec_fuzzer"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "ihevcd_unpack_coeffs"
+file = "ihevcd_iquant_itrans_recon_ctb.c"

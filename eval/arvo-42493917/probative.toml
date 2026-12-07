@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/lua/lua"
+commit = "c03c527fd207b4ad8f5a8e0f4f2c176bd227c979"
+fix_commit = "dbdc74dc5502c2e05e1c1e2ac894943f418c8431"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42493917"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_lua"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "luaG_getfuncline"
+file = "ldebug.c"

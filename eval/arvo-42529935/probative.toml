@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/mm2/Little-CMS"
+commit = "d2c7f4360e9a6fdf3a9949bc9a12ab5eeb02b538"
+fix_commit = "4842f9b0745fa11a7988ae2d404225d59daae0c0"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42529935"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "cms_virtual_profile_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "CheckOne"
+file = "cmsvirt.c"

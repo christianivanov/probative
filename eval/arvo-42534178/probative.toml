@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libraw/libraw"
+commit = "0d011198b2f75ffa3ede51566616b9b2797104e9"
+fix_commit = "e58e8e43ae9fb349563c954cd56e922c59e1fde2"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42534178"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "libraw_nef_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "libraw_sget4_static"
+file = "read_utils.cpp"

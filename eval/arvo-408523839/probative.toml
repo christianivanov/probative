@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/liblouis/liblouis"
+commit = "2019676a3d34ed97c38aed2c39f17dfcceb8d413"
+fix_commit = "9daf4a9fb9f54d3a9b6b7c7803ad61102910fd0a"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "408523839"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_translate_generic"
+
+[claim]
+function = "_lou_handlePassVariableAction"
+file = "commonTranslationFunctions.c"

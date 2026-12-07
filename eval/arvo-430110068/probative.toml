@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/upx/upx"
+commit = "b728b0e021bc499e9b32ef2011c2f9f0f5fdf1cc"
+fix_commit = "bbb886ae4d6f3d3e35c7e0475a0506d9e93aeb41"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "430110068"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "list_packed_file_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "get_ne32"
+file = "bele.h"

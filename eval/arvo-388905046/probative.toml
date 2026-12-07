@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libbpf/libbpf"
+commit = "fc064eb41e9de925beaeaf5b656ecf0f5ff83c08"
+fix_commit = "42a6ef63161a8dc4288172b27f3870e50b3606f7"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "388905046"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "bpf-object-fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "btf_ext_parse_info"
+file = "btf.c"

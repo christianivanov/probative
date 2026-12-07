@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libexif/libexif"
+commit = "30e50906596aa69a484c1044abb07eaa0ffda2dd"
+fix_commit = "4f42b6ea0641aaad1bf9835988616c52ac111fc3"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42510992"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "exif_from_data_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "exif_get_slong"
+file = "exif-utils.c"

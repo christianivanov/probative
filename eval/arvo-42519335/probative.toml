@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/fluent/fluent-bit"
+commit = "6016eb575e9309965f793ab69ec50604cf47e962"
+fix_commit = "16eae107868bf03da2fce6ca4acd3f6ab2d3c4ff"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42519335"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "flb-it-fuzz-config_random_fuzzer_OSSFUZZ"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "alt_merge_opt_exact_info"
+file = "regcomp.c"

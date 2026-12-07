@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/stefanberger/libtpms"
+commit = "e56316617c226ade88887a3f6abdb9212997fbb1"
+fix_commit = "034a5c02488cf7f0048e130177fc71c9e626e135"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42499399"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+function = "INDEX_ORDERLY_RAM_Marshal"
+file = "NVMarshal.c"

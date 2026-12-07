@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/gpac/gpac"
+commit = "ccc6a76a67e08814e20ca678b84899653102b1f5"
+fix_commit = "94d231f3c45bf2cccc9463058ca1df713306deb0"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "368490563"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_m2ts_probe"
+
+[claim]
+function = "gf_m2ts_section_complete"
+file = "mpegts.c"

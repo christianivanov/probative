@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/beltoforion/muparser"
+commit = "e6c369c90c36e9c3443f465ad1d9cec9e42d38b6"
+fix_commit = "1f97b7eeab0d1dc2f68ff396a4bf741d0c602b50"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42484565"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "set_eval_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "mu::ParserBase::ParseCmdCodeBulk"
+file = "muParserBase.cpp"

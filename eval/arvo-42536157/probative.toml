@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://github.com/lpereira/lwan"
 commit = "2fbd55d5fc0fcefd2fa6ac748c9e5ce50ab9f424"
+fix_commit = "e693e0261ce00d2ca0b70de1188d856d70e6614f"
 
 [build]
 recipe = "arvo"

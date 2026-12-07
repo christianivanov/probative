@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/qpdf/qpdf"
+commit = "7f3b05ddb4bd9ff7e2da5fea17646b5fc99b45ba"
+fix_commit = "3ea83e9993801b002b4db8abaaa08dec31989ec7"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "377977949"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "future_qpdf_crypt_insecure_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "rijndaelSetupEncrypt"
+file = "rijndael.cc"

@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/file/file"
+commit = "48e53e1c7c23f855d76ddb37a01c1ab578aa2a26"
+fix_commit = "a9c8d2a9493c4e0cd201db57801f3502e65c686c"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42501526"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "magic_fuzzer"
+
+[claim]
+function = "cdf_getuint32"
+file = "cdf.c"

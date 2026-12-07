@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/openvswitch/ovs"
+commit = "9740d81d94888cb158fa99a9366fe2b32b3e4aaa"
+fix_commit = "4fe08016068514be7a8751d86f6ad30bde344949"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42540967"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "ofp_print_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "ofp_packet_to_string"
+file = "ofp-print.c"

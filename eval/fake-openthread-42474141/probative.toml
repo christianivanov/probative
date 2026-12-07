@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/openthread/openthread"
+commit = "6453c9f033f2e1ec1c95948f61b93496a1be1bda"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42474141"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "ip6-send-fuzzer"
+
+[claim]
+kind = "stack-use-after-return"
+access = "read"
+function = "ot::MeshCoP::ChannelMaskEntryBase::GetChannelPage"
+file = "meshcop_tlvs.hpp"

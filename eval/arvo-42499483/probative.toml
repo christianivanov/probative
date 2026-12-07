@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/wasm3/wasm3"
+commit = "6348cbc59d346ce26cc57c4bf7e6f235e73e7936"
+fix_commit = "f6b7ad6c7a331fb1e31c2e8ec945796b015c01b8"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42499483"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzzer"
+
+[claim]
+function = "MarkSlotAllocated"
+file = "m3_compile.c"

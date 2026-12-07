@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://git.osgeo.org/gitea/geos/geos"
+commit = "22b5f61cfcc9fb331fb66d7d71706d614656ae37"
+fix_commit = "1342a8124e53fb548fa9dd7f7ba61fa4c10b5a80"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42504817"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_geo2"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "geos::geomgraph::PlanarGraph::~PlanarGraph"
+file = "PlanarGraph.cpp"

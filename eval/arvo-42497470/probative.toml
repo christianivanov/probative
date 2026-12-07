@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/openssl/openssl"
+commit = "9e84a42db497e06a38f804b5acd09b6aa4f87db3"
+fix_commit = "b92d7b62f585357cb88462cc3c8e2685ca646f8f"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42497470"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "client"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "tls1_set_ec_id"
+file = "t1_lib.c"

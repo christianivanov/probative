@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/SELinuxProject/selinux"
+commit = "2304becd8154eeab084a7ef31b29048c0a780e84"
+fix_commit = "023abcab42aaaa8ffa5de5d09c46db21355388c9"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "428041877"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "secilc-fuzzer"
+
+[claim]
+function = "cil_list_remove"
+file = "cil_list.c"

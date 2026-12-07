@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/OSGeo/gdal"
+commit = "6533d8057d0e2b2b75e4313b86d328f9efb99837"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42534332"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "shape_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "DGNParseTagSet"
+file = "dgnread.cpp"

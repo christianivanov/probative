@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/Exiv2/exiv2"
+commit = "5ed9fb4120c9dd376bb468403d9af2e30f3c2e64"
+fix_commit = "b8cb4e096f61b3f03df13a14fc0915512aea865f"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42509966"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz-read-print-write"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "Exiv2::getULong"
+file = "types.cpp"

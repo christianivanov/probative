@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/h2o/h2o"
+commit = "14dd3f9c8e40f4aaae5cd9bf6f5fc2760bb7d2fb"
+fix_commit = "772568b9cf6fbb256f51d3ddd55ce14bc7c49c37"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42498509"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "h2o-fuzzer-http3"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "decode_header_value_literal"
+file = "qpack.c"

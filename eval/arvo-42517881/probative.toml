@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libjpeg-turbo/libjpeg-turbo"
+commit = "bf01ed2fbc02c15e86f414ff4946b66b4e5a00f1"
+fix_commit = "6002720c37ec724dc20971ec77d73547a0feed9f"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42517881"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "transform_fuzzer_dev"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "emit_symbol"
+file = "jcphuff.c"

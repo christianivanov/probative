@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/tmux/tmux"
+commit = "3a76a5682481804541aaddcce27dfa566a7e4cae"
+fix_commit = "742e67080586e212f3c6adbdc1c59bf56b0712b1"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42493434"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "input-fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "input_osc_parse_colour"
+file = "input.c"

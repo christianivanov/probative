@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/stefanberger/libtpms"
+commit = "ee141c60e04a4687900878c50c72712b569aea39"
+fix_commit = "92ab42119406d6c8f9adda8d202205e82eb99d79"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42537128"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz"
+
+[claim]
+function = "RuntimeCommandsCheckEnabled"
+file = "RuntimeCommands.c"

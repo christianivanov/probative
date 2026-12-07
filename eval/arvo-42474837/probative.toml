@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/facebook/zstd"
+commit = "9ad7ea44ec9644c618c2e82be5960d868e48745d"
+fix_commit = "b758250eb1a8c5d81e36bc9111a427472d7946c2"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42474837"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "stream_decompress"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "MEM_read32"
+file = "mem.h"

@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://github.com/eclipse/mosquitto"
 commit = "be688e883b734fc421e1dc1931a349b4d9afea49"
+fix_commit = "11cb25ee00ed858394fbf4103be2254ce13805e7"
 
 [build]
 recipe = "arvo"

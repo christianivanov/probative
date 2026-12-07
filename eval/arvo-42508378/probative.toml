@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://thekelleys.org.uk/git/dnsmasq"
+commit = "e426c2d3bc182d790f83039b77a09d55230ca71f"
+fix_commit = "03345ecefeb0d82e3c3a4c28f27c3554f0611b39"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42508378"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_dhcp6"
+
+[claim]
+function = "opt6_find"
+file = "rfc3315.c"

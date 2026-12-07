@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/OSGeo/proj.4"
+commit = "27960224ba6759ef4bbeebf039d49c84f4b20b66"
+fix_commit = "1f48f4c333bfe135296d3be643ef4981dc401c38"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42507797"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "standard_fuzzer"
+
+[claim]
+function = "reverse_obs"
+file = "PJ_axisswap.c"

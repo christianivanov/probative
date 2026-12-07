@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/apache/arrow"
+commit = "e405170e27186b8bdc63c3c49aba42fdd66143f6"
+fix_commit = "3dc281397f42dd26bf77e45c7ba4ebeb1eb9aba8"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42481315"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "arrow-ipc-stream-fuzz"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "arrow::internal::CountSetBits"
+file = "bit_util.cc"

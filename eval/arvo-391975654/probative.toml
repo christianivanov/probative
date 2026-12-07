@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/kamailio/kamailio"
+commit = "199f13a7dfac8cd817850c6a6afe5ba510835418"
+fix_commit = "200cdb318569191cd012dfe99b252f98fe9623b9"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "391975654"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_parse_msg"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "extract_mediaip"
+file = "sdp_helpr_funcs.c"

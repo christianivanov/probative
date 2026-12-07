@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/haproxy/haproxy"
+commit = "3bb6eea6d56d0328437ed34ac97d4479051ee2c9"
+fix_commit = "8b0d1a41136dede6b414b2432ecdcbfc821b37e0"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "416231227"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_cfg_parser"
+
+[claim]
+function = "sanitize_for_printing"
+file = "tools.c"

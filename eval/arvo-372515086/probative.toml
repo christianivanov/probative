@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/uber/h3"
+commit = "e8b16611b582275bdb9815bc5a80e0559a811758"
+fix_commit = "a99f03e4d7b30169eb835db9844aba3a7c2e2827"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "372515086"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzzerPolygonToCellsExperimental"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "polygonToCellsExperimental"
+file = "polyfill.c"

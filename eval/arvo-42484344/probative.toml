@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/kkos/oniguruma"
+commit = "bcccd7929f794d3ab5cb59c9fb1146322cd5510b"
+fix_commit = "86f9fc7c620fa0e41f63b09bfd95e758d1e1f405"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42484344"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "parse_exp"
+file = "regparse.c"

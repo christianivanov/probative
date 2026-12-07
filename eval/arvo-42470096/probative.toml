@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/harfbuzz/harfbuzz"
+commit = "a26806801005c28115ae9e48bdcf3bbbc1bcd767"
+fix_commit = "fee0f41c6c1e50621d10b07802ca36a9b295b53d"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42470096"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "hb-subset-fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "OT::Coverage::intersects"
+file = "hb-ot-layout-common.hh"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/radare/radare2"
+commit = "ade7df45e8bd1c64e5d646d5aaf8943302205947"
+fix_commit = "d7fd30df8ef0f1a9081863b91a0197f26408dc6b"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42475763"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "ia_fuzz"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "cin_get"
+file = "calc.c"

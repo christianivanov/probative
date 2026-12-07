@@ -3,6 +3,7 @@ schema_version = "0.1"
 [target]
 repo_url = "https://skia.googlesource.com/skcms"
 commit = "c8a56c57ab7c5547ad29e2112ccf02e8dd91ce91"
+fix_commit = "411e27776f5c0ec8359508f0e2cabb1538375e53"
 
 [build]
 recipe = "arvo"

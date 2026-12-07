@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/open62541/open62541"
+commit = "0de0660976b5d819b86ada798692cfdd21d7fbc8"
+fix_commit = "9b00f88b13a521c3237c5fc9b5c9e7e7849caff6"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42509541"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_binary_message"
+
+[claim]
+function = "writeArrayDimensionsAttribute"
+file = "ua_services_attribute.c"

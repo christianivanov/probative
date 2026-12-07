@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://cgit.ghostscript.com/ghostpdl"
+commit = "441c9e3a4ca08fa7f7c00063af33196b0d88ebaf"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42517406"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "gs_device_pdfwrite_fuzzer"
+
+[claim]
+kind = "stack-use-after-return"
+access = "read"
+function = "gs_type2_interpret"
+file = "gstype2.c"

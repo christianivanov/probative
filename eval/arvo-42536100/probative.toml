@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ntop/nDPI"
+commit = "b90d39c4ac039464798a323ef96dc92262504852"
+fix_commit = "312dc424bdf93f6680562e7f925e782c766383e6"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42536100"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_ndpi_reader"
+
+[claim]
+function = "ndpi_search_zoom"
+file = "zoom.c"

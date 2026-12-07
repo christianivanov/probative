@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/samtools/htslib"
+commit = "3f1467a08b3c62e0495182117dc4d7093440b859"
+fix_commit = "b8dfa3ad7f1ac6a165f01625fe1f3f6cb60a417c"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "418125747"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "hts_open_fuzzer"
+
+[claim]
+function = "cram_decode_slice"
+file = "cram_decode.c"

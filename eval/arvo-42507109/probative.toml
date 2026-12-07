@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libssh2/libssh2"
+commit = "13ad7b2f5cd67e0dc843098ce19ce8b208368c29"
+fix_commit = "b89858b83d68d7e29e0c5b0bb803f8a68271710c"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42507109"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "ssh2_client_fuzzer"
+
+[claim]
+kind = "null-deref"
+access = "read"
+function = "session_startup"
+file = "session.c"

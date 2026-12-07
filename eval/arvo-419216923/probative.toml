@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/bellard/quickjs"
+commit = "1021e3c7297cbe1f5e5f3ebbc6ee7a25b4095d52"
+fix_commit = "bb986e55ff563ea9791d1a98450c3ca57e88366c"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "419216923"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_eval"
+
+[claim]
+kind = "heap-use-after-free"
+access = "write"
+function = "list_del"
+file = "list.h"

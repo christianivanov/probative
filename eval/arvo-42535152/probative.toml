@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/qpdf/qpdf"
+commit = "a1fe40a4f03029a8ce999f6d8e162893e01c902d"
+fix_commit = "973edb4f2ddecafff11830c1b2f52bcb86d38d22"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42535152"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "qpdf_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "QPDFXRefEntry::getType"
+file = "QPDFXRefEntry.cc"

@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/davea42/libdwarf-code"
+commit = "52a8e4b9bd0fe8cff9d7e7fcb8ea6682d60c45b9"
+fix_commit = "0bf73a21035510aaa51d508670c7e6d02bef76a7"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42525625"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_set_frame_all"
+
+[claim]
+function = "_dwarf_exec_frame_instr"
+file = "dwarf_frame.c"

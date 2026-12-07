@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://sourceware.org/git/elfutils"
+commit = "9f70a762ab88ceebb8a48a7c9c3ce39ff7f205af"
+fix_commit = "04a5fd7400429398e096ccd1b32f71a1f1c8db76"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42506985"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz-dwfl-core"
+
+[claim]
+function = "read_addrs"
+file = "link_map.c"

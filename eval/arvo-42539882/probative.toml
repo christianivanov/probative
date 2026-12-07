@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/openthread/openthread"
+commit = "9c59d032f3fb0e39bd56977346b521eb8ff4c7a3"
+fix_commit = "243642272a891fbd92bd30b8f5325d380d1bf9d4"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42539882"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "ip6-send-fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "ot::RouterTable::Allocate"
+file = "router_table.cpp"

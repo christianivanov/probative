@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/LibreDWG/libredwg"
+commit = "47a07e5fadfd335adf63cb3ff995edbda86565a3"
+fix_commit = "b9a2494135a52c1fbc357b93d4238315e17763b6"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "415083665"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "llvmfuzz"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "dwg_decode_eed_data"
+file = "decode.c"

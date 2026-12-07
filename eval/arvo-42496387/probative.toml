@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/wasm3/wasm3"
+commit = "4f0b769629fa8f2ba6e7baa9195ef9f1bf5dc310"
+fix_commit = "3c0a7c159a77a58bbe128324091d39b02e77822f"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42496387"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "ForEachModule"
+file = "m3_env.c"

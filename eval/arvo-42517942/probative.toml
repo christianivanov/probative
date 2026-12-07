@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/mruby/mruby"
+commit = "98cc66070be74da84804544ea357d571b709055f"
+fix_commit = "6bcbfed8bb955a4412e0ca79da0244f97076ba18"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42517942"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "mruby_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "str_init_embed"
+file = "string.c"

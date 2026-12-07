@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/danielaparker/jsoncons"
+commit = "72154479e9b9c6daa66a5339d69f49286e7bf650"
+fix_commit = "cf54d049e1f765ae137fc0539ef492304e3022b9"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42497553"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_bson_encoder"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "jsoncons::bson::decimal128_from_chars"
+file = "bson_decimal128.hpp"

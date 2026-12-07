@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/rockdaboot/libpsl"
+commit = "304ca775222f022699c91a782eb777604106924a"
+fix_commit = "1023a9ad12d146608ba6326a3114f9b23b812124"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42502671"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "libpsl_load_fuzzer"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "write"
+function = "domain_to_punycode"
+file = "psl.c"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/mm2/Little-CMS"
+commit = "a9796f61c682f5320ff572c888062ee34315b836"
+fix_commit = "f3f6b7bceb629bc4b6f1dea3e45b44dc3f8674af"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42513913"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "cms_transform_all_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "cmsFreeNamedColorList"
+file = "cmsnamed.c"

@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/imagemagick/imagemagick"
+commit = "7e6f42e4e949a4df98380761378f2b5b4332c081"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42518038"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+fuzz_target = "encoder_g3_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "HuffmanEncodeImage"
+file = "compress.c"

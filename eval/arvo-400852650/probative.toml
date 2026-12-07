@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/apache/qpid-proton"
+commit = "3d4a8c00fc9482ea3188194ec8c2b1cf50d5ce5c"
+fix_commit = "cfa3fb5c9daa8a652e71b14a8ed71e31eaa9d645"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "400852650"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz-connection-driver"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "pn_string_setn"
+file = "string.c"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/FreeRADIUS/freeradius-server"
+commit = "5776998db7f703188bb85c4a29e691d4e1bb90ef"
+fix_commit = "3d0368cc80d21346100f9ff3b60f4a0c95d2358a"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42503978"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzzer_util"
+
+[claim]
+kind = "global-buffer-overflow"
+access = "read"
+function = "fr_unix_time_from_tm"
+file = "time.c"

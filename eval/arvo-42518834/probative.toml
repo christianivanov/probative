@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/SerenityOS/serenity"
+commit = "eb5651870e41f08e35e9c7bd02d9e50b3be27a46"
+fix_commit = "c8510b58a36632096784c984d391e655ebb1fb23"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42518834"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "FuzzVP9Decoder"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "Video::VP9::Parser::get_uv_tx_size"
+file = "Parser.cpp"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/assimp/assimp"
+commit = "cb3e846a190072e6317202963803dc97175e449a"
+fix_commit = "df33d33e8f9004adcaa6f3c1ad8e03800dca0c9a"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42522920"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "assimp_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "aiScene::~aiScene"
+file = "Version.cpp"

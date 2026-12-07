@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/Blosc/c-blosc2"
+commit = "969fb4cbb617801876fb5ddefc73778935ff1a56"
+fix_commit = "81c2fcd59368a9c57da77416066e731a7183a57d"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42493450"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "decompress_frame_fuzzer"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "sw32_"
+file = "blosc-private.h"

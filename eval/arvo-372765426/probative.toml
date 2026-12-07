@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/pocoproject/poco"
+commit = "3a8c6a72b13d1a6ce4e45e4f0f1a428b308b531e"
+fix_commit = "be2748de0f34f7c48d5055c268bd12ecd32f8dc0"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "372765426"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "http_message_fuzzer"
+
+[claim]
+function = "Poco::UTF16Encoding::queryConvert"
+file = "UTF16Encoding.cpp"

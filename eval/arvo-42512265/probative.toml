@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/duckdb/duckdb"
+commit = "cdfb9f92ffb04669d46bd531de5c88e85ade9d43"
+fix_commit = "ddaebeaa25566cf61ce66b81ee3a7d81b35c49db"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42512265"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "parse_fuzz_test"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "id"
+file = "types.hpp"

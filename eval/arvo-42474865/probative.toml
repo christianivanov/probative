@@ -1,0 +1,21 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libarchive/libarchive"
+commit = "64e68f2034e6c5c6fd20d6b274b67fbdb88c3804"
+fix_commit = "ba641f73f3d758d9032b3f0e5597a9c6e593a505"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42474865"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "libarchive_fuzzer"
+
+[claim]
+kind = "out-of-bounds-index"
+function = "parse_file_extra_owner"
+file = "archive_read_support_format_rar5.c"

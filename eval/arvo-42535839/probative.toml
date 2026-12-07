@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/Blosc/c-blosc2"
+commit = "c4c8c7cb7f22323cda796575f699ad4c953b6661"
+fix_commit = "34db770e436aa4ceaa9b9110948f8dac1f1f443d"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42535839"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "decompress_frame_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "MEM_read64"
+file = "mem.h"

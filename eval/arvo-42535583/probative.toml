@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/tbeu/matio"
+commit = "36aa91bb702a9217ec05c866f932c78f1e0b2647"
+fix_commit = "0b3bf18e8520b17eae3fab143a17f3b05c8cad42"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42535583"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "matio_fuzzer"
+
+[claim]
+function = "Mat_VarPrint"
+file = "mat.c"

@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://gitlab.freedesktop.org/freetype/freetype"
+commit = "a632fb547e23fe129a579fabf60a992fd7d98d02"
+fix_commit = "207ca38fb5e99a638e9ea86d86b28fc895661122"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42540734"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "ftfuzzer"
+
+[claim]
+function = "TT_Load_Glyph_Header"
+file = "ttgload.c"

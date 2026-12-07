@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/radareorg/radare2"
+commit = "1ae0100bd4f683f82dd4129a5d796f53fc45a7aa"
+fix_commit = "28b3b5f40352f2817b096de43ebb0092fc25c603"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42530675"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "ia_fuzz"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "r_bin_xcoff_init_ldsyms"
+file = "coff.c"

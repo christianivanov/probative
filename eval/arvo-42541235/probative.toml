@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/PCRE2Project/pcre2"
+commit = "5ea9f6b0f157886aca20fcd9e444abfddccd840f"
+fix_commit = "775481293a22f30e9003d7f2361dbcb5aac7a599"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42541235"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "pcre2_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "_pcre2_auto_possessify_8"
+file = "pcre2_auto_possess.c"

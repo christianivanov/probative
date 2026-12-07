@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libjpeg-turbo/libjpeg-turbo"
+commit = "d147be83e9a9f904918ba7f834b0fb28e09de9b5"
+fix_commit = "4de8f6922a9be7d0a51a429e367283fd40031b26"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42495916"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "libjpeg_turbo_fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "decode_mcu_fast"
+file = "jdhuff.c"

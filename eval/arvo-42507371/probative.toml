@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/mity/md4c"
+commit = "f7c8db7588573f3b0de166166a6f6756baf222dc"
+fix_commit = "e25ea3d1826dddf53ee5df9075cc43b91e3d8bbf"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42507371"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz-mdhtml"
+
+[claim]
+function = "md_build_attribute"
+file = "md4c.c"

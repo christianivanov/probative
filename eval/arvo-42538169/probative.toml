@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/php/php-src"
+commit = "5ed1659039ecd3644ac13a4ab890c11eb077b09e"
+fix_commit = "e2da65de2acae5eb17de4dd6a34bd1f8f5d8c007"
+
+[build]
+recipe = "arvo"
+sanitizer = "undefined"
+arvo_id = "42538169"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "php-fuzz-execute"
+
+[claim]
+function = "zend_gc_delref"
+file = "zend_types.h"

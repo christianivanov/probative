@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/ggerganov/llama.cpp"
+commit = "a47667cff41f5a198eb791974e0afcc1cddd3229"
+fix_commit = "e597e50794f07ec8dc24b9efb18f94ec6386fda0"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42538148"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "fuzz_inference"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "gguf_get_tensor_offset"
+file = "ggml.c"

@@ -1,0 +1,20 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/libraw/libraw"
+commit = "0d011198b2f75ffa3ede51566616b9b2797104e9"
+fix_commit = "73d6daa053e1537e29b28eca9b34ab802fdd06e1"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42534139"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "libraw_cr2_fuzzer"
+
+[claim]
+function = "libraw_sget4_static"
+file = "read_utils.cpp"

@@ -1,0 +1,22 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/wolfSSL/wolfMQTT"
+commit = "52653a609f99bcd6be7402891b5f5aca288f3e78"
+fix_commit = "c9232928ca79e81871a218aa0728bbc7c18d7561"
+
+[build]
+recipe = "arvo"
+sanitizer = "address"
+arvo_id = "42510210"
+
+[poc]
+type = "fuzz_input"
+file = "poc/testcase"
+fuzz_target = "wolfmqtt-fuzzer"
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+function = "MqttDecode_Num"
+file = "mqtt_packet.c"

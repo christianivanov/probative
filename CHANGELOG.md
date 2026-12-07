@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- `serde_json` updated from 1.0.154 to 1.0.157 for RUSTSEC-2026-0649 and RUSTSEC-2026-0650, both about its private `RawValue` marker. Probative does not enable `serde_json`'s `raw_value` feature, so neither reaches it; `cargo deny` refuses versions with advisories.
+
 ### Fixed
 
 - An AddressSanitizer report that the program ran out of memory (`out-of-memory`, `allocation-size-too-big`, `rss-limit-exceeded`) is no longer a finding. It counted as one of kind `other`, so a harmless input that only made the target ask for a huge buffer could be judged `reproduced`. The run now counts like one stopped by the memory limit: without two runs agreeing on a memory error the case is `inconclusive` with `resource_limit` and the detail `sanitizer_out_of_memory`, as libFuzzer's out-of-memory events already were. A new synthetic C++ fixture (`asan-new-out-of-memory`) covers it. Threat model C11 and T12 updated.

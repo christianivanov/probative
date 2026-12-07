@@ -166,6 +166,31 @@ fn build_error(error: BuildError) -> VerifyError {
     }
 }
 
+/// The kind of a refused build plan: a policy refusal, or a recipe Probative
+/// does not accept (an unsupported Dockerfile, a base image outside the
+/// reviewed table, an invalid project or recipe). `None` for errors of
+/// Probative, Docker or the network, which stay errors.
+fn plan_refusal(error: &VerifyError) -> Option<&'static str> {
+    match error {
+        VerifyError::Policy(_) => Some("policy"),
+        VerifyError::Tool(e) => match e.downcast_ref::<BuildError>()? {
+            BuildError::Dockerfile(_) => Some("unsupported Dockerfile"),
+            BuildError::UnknownBaseImage(_) => Some("base image not in the reviewed table"),
+            BuildError::OssFuzzProject(_) => Some("OSS-Fuzz project"),
+            BuildError::RecipeInvalid(_) | BuildError::RecipeNotFound(_) => Some("recipe"),
+            BuildError::FuzzTarget(_) | BuildError::CliBinary { .. } => Some("PoC target"),
+            _ => None,
+        },
+    }
+}
+
+fn error_text(error: &VerifyError) -> String {
+    match error {
+        VerifyError::Policy(message) => message.clone(),
+        VerifyError::Tool(e) => format!("{e:#}"),
+    }
+}
+
 /// The plan, recipe information and recipe for one commit.
 struct Prepared {
     plan: BuildPlan,
@@ -332,8 +357,8 @@ pub struct SideResult {
     pub decision: Decision,
     /// The build image, if the build succeeded.
     pub build_image_digest: Option<String>,
-    /// The pinned base image of the recipe.
-    pub base_image_digest: String,
+    /// The pinned base image of the recipe, unless the plan was refused.
+    pub base_image_digest: Option<String>,
     /// The run image, if the build succeeded.
     pub run_image_digest: Option<String>,
 }
@@ -362,12 +387,44 @@ async fn side(
         Variant::Fixed => "fix commit",
     };
     progress(&format!("building the {label} {}", &commit.as_str()[..12]));
-    let prepared = prepare(backend, loaded, config, config_path, commit, variant).await?;
-    let base_image_digest = base_image_digest(&prepared.plan);
     let claim = &loaded.manifest.claim;
     let options = DecideOptions {
         in_process_poc: matches!(loaded.manifest.poc, PocSpec::Harness { .. }),
     };
+    // On the fix commit, a refusal is recorded instead of ending the
+    // verification: the affected commit already has its decision, and the
+    // fix control becomes inconclusive. Nothing is built from a refused plan
+    // or an unreachable commit.
+    let fix_refused = |detail: &str, why: &str| {
+        tracing::warn!(detail, "the fix commit was not built: {why}");
+        progress(&format!("the fix commit was not built ({detail})"));
+        SideResult {
+            decision: decide(
+                Runs::BuildFailed {
+                    detail: Some(detail),
+                },
+                claim,
+                options,
+            ),
+            build_image_digest: None,
+            base_image_digest: None,
+            run_image_digest: None,
+        }
+    };
+    let prepared = match prepare(backend, loaded, config, config_path, commit, variant).await {
+        Ok(prepared) => prepared,
+        Err(error) if variant == Variant::Fixed => match plan_refusal(&error) {
+            Some(kind) => {
+                return Ok(fix_refused(
+                    &format!("fix_plan_refused: {kind}"),
+                    &error_text(&error),
+                ));
+            }
+            None => return Err(error),
+        },
+        Err(error) => return Err(error),
+    };
+    let base_image_digest = Some(base_image_digest(&prepared.plan));
     let built: BuiltImage = match backend
         .ensure_build_image(&prepared.plan, &config.limits.build)
         .await
@@ -397,12 +454,11 @@ async fn side(
             });
         }
         Err(SandboxError::CommitNotReachable { repo_url, commit }) => {
-            return Err(VerifyError::Policy(commit_not_reachable(
-                &repo_url,
-                &commit,
-                config,
-                config_path,
-            )));
+            let message = commit_not_reachable(&repo_url, &commit, config, config_path);
+            if variant == Variant::Fixed {
+                return Ok(fix_refused("fix_commit_not_reachable", &message));
+            }
+            return Err(VerifyError::Policy(message));
         }
         Err(e) => return Err(e.into()),
     };
@@ -781,7 +837,7 @@ pub async fn evaluate(
     };
     if vulnerable.build_image_digest.is_some() {
         build.build_image_digest = vulnerable.build_image_digest.clone();
-        build.base_image_digest = Some(vulnerable.base_image_digest.clone());
+        build.base_image_digest = vulnerable.base_image_digest.clone();
     }
     let manifest_file = args.manifest.file_name().map_or_else(
         || "probative.toml".to_owned(),

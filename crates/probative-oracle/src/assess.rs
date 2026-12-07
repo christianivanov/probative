@@ -150,13 +150,14 @@ pub fn fix_control(vulnerable: &Decision, fix: &Decision) -> FixControl {
             None,
             Some("the fix commit reproduces a different bug".to_owned()),
         ),
-        (Outcome::Reproduced, Outcome::Inconclusive) => (
-            None,
-            Some(format!(
-                "the fix commit is inconclusive ({})",
-                fix.reason().map_or("unknown", |r| r.as_str())
-            )),
-        ),
+        (Outcome::Reproduced, Outcome::Inconclusive) => {
+            let reason = fix.reason().map_or("unknown", |r| r.as_str());
+            let note = match fix.detail() {
+                Some(detail) => format!("the fix commit is inconclusive ({reason}: {detail})"),
+                None => format!("the fix commit is inconclusive ({reason})"),
+            };
+            (None, Some(note))
+        }
         _ => (
             None,
             Some("the affected commit did not reproduce, so the fix cannot be judged".to_owned()),
@@ -391,6 +392,21 @@ mod tests {
         let c = fix_control(&reproduced, &flaky);
         assert_eq!(c.fixed_by_commit(), None);
         assert!(c.note().unwrap().contains("flaky"));
+
+        // A fix commit that was not built: the note keeps the detail.
+        let refused = decide(
+            Runs::BuildFailed {
+                detail: Some("fix_commit_not_reachable"),
+            },
+            &ClaimedBug::default(),
+            DecideOptions::default(),
+        );
+        let c = fix_control(&reproduced, &refused);
+        assert_eq!(c.fixed_by_commit(), None);
+        assert_eq!(
+            c.note(),
+            Some("the fix commit is inconclusive (build_failed: fix_commit_not_reachable)")
+        );
 
         // Nothing to fix: the affected commit did not reproduce.
         for vulnerable in [&not_reproduced, &flaky] {

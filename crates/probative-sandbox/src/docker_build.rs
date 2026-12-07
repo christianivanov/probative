@@ -80,6 +80,9 @@ const PROBATIVE_REFS: &str = "refs/probative/";
 const WORK_DIR: &str = "/work";
 /// Where `fetch_tree` checks a repository out.
 const TREE_DIR: &str = "/probative/tree";
+/// Where `fetch_tree` fetches the commits of every branch and tag, without
+/// trees or blobs, to check that a commit is reachable.
+const REACH_DIR: &str = "/probative/reach";
 /// How long to wait for a killed container to stop.
 const KILL_GRACE: Duration = Duration::from_secs(10);
 
@@ -745,12 +748,14 @@ impl DockerBackend {
     }
 
     /// Fetches `dir` of `repo` at `commit` with a sparse, blobless checkout,
-    /// and caches the result as an image.
+    /// and caches the result as an image. With `reachable_only`, first
+    /// refuses the commit unless a branch or tag of `repo` contains it.
     pub(crate) async fn fetch_tree_files(
         &self,
         tool: &PinnedImage,
         repo: &RepoUrl,
         commit: &GitSha,
+        reachable_only: bool,
         dir: &str,
         limits: &BuildLimits,
     ) -> Result<Vec<TreeFile>, SandboxError> {
@@ -759,11 +764,14 @@ impl DockerBackend {
                 "{dir:?} is not a plain relative directory"
             )));
         }
+        // A tree fetched without the check is never reused for a request
+        // that needs it.
         let key = Sha256::of(
             format!(
-                "{repo}\n{commit}\n{dir}",
+                "{repo}\n{commit}\n{dir}{checked}",
                 repo = repo.as_str(),
-                commit = commit.as_str()
+                commit = commit.as_str(),
+                checked = if reachable_only { "\nreachable" } else { "" },
             )
             .as_bytes(),
         );
@@ -789,6 +797,10 @@ impl DockerBackend {
         let id = self.start_idle(&state, limits, "tree").await?;
         let result = async {
             let env = vec!["GIT_TERMINAL_PROMPT=0".to_owned()];
+            if reachable_only {
+                self.check_reachable(&id, repo, commit, &env, deadline)
+                    .await?;
+            }
             let sparse = format!("/{dir}/");
             let steps: [Vec<String>; 5] = [
                 vec!["git".into(), "init".into(), "-q".into(), TREE_DIR.into()],
@@ -843,6 +855,88 @@ impl DockerBackend {
         .await;
         self.remove(&id).await;
         result
+    }
+
+    /// Fetches the commits of every branch and tag of `repo` into a separate
+    /// repository, without trees or blobs, and refuses `commit` unless one of
+    /// them contains it. Only commits already fetched are walked, so the
+    /// commit itself is never downloaded on demand.
+    async fn check_reachable(
+        &self,
+        id: &str,
+        repo: &RepoUrl,
+        commit: &GitSha,
+        env: &[String],
+        deadline: Instant,
+    ) -> Result<(), SandboxError> {
+        let heads = format!("+refs/heads/*:{PROBATIVE_REFS}heads/*");
+        let tags = format!("+refs/tags/*:{PROBATIVE_REFS}tags/*");
+        let glob = format!("--glob={PROBATIVE_REFS}");
+        let steps: [(Vec<String>, &str); 3] = [
+            (
+                vec!["git".into(), "init".into(), "-q".into(), REACH_DIR.into()],
+                "git init",
+            ),
+            (
+                git(REACH_DIR, &["remote", "add", "origin", repo.as_str()]),
+                "git remote",
+            ),
+            (
+                git(
+                    REACH_DIR,
+                    &[
+                        "fetch",
+                        "--quiet",
+                        "--no-tags",
+                        "--filter=tree:0",
+                        "origin",
+                        &heads,
+                        &tags,
+                    ],
+                ),
+                "git fetch",
+            ),
+        ];
+        for (argv, tool) in steps {
+            let output = self
+                .exec(id, argv, env.to_vec(), LOG_TAIL_BYTES, deadline)
+                .await?;
+            if !output.ok() {
+                return Err(output.failure("fetching the branches and tags", tool));
+            }
+        }
+        let listed = self
+            .exec(
+                id,
+                git(REACH_DIR, &["rev-list", &glob]),
+                env.to_vec(),
+                MAX_GIT_OUTPUT_BYTES,
+                deadline,
+            )
+            .await?;
+        if !listed.ok() || listed.stdout_truncated {
+            return Err(listed.failure(
+                "listing the commits of the branches and tags",
+                "git rev-list",
+            ));
+        }
+        if listed
+            .stdout_text()
+            .lines()
+            .any(|line| line == commit.as_str())
+        {
+            tracing::info!(
+                commit = commit.as_str(),
+                "the commit is on a branch or tag of {}",
+                repo.as_str()
+            );
+            Ok(())
+        } else {
+            Err(SandboxError::CommitNotReachable {
+                repo_url: repo.as_str().to_owned(),
+                commit: commit.as_str().to_owned(),
+            })
+        }
     }
 
     /// Builds the image of `plan`, or returns it from the cache.

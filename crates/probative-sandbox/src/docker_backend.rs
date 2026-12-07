@@ -563,10 +563,12 @@ impl SandboxBackend for DockerBackend {
         tool: &PinnedImage,
         repo: &RepoUrl,
         commit: &GitSha,
+        reachable_only: bool,
         dir: &str,
         limits: &BuildLimits,
     ) -> Result<Vec<TreeFile>, SandboxError> {
-        self.fetch_tree_files(tool, repo, commit, dir, limits).await
+        self.fetch_tree_files(tool, repo, commit, reachable_only, dir, limits)
+            .await
     }
 
     async fn compile_harness(

@@ -13,10 +13,17 @@
 //!    helper.py sets: `FUZZING_ENGINE=libfuzzer`, `SANITIZER`,
 //!    `ARCHITECTURE=x86_64`, `PROJECT_NAME`, `HELPER=True` and
 //!    `FUZZING_LANGUAGE`.
+//!
+//! The OSS-Fuzz commit is the configuration's unless the manifest sets one.
+//! A manifest's commit must be on a branch or tag of OSS-Fuzz, unless the
+//! operator listed it; in strict mode it must be the configuration's or
+//! listed ([`oss_fuzz_commit`]). The project's `main_repo` must be the
+//! manifest's repository, so a manifest cannot pick another project that
+//! happens to clone it.
 
 use std::collections::BTreeMap;
 
-use probative_core::config::BuildLimits;
+use probative_core::config::{BuildLimits, OssFuzzConfig};
 use probative_core::{GitSha, PinnedImage, RepoUrl, Sanitizer, Sha256};
 use probative_sandbox::plan::{CompileSpec, SourceSpec, StepsPlan, TreeFile};
 use probative_sandbox::{BuildPlan, SandboxBackend};
@@ -41,6 +48,12 @@ pub struct OssFuzzBuild<'a> {
     pub oss_fuzz_repo: &'a RepoUrl,
     /// The pinned OSS-Fuzz commit.
     pub oss_fuzz_commit: &'a GitSha,
+    /// Whether `oss_fuzz_commit` must be on a branch or tag of
+    /// `oss_fuzz_repo`, as [`oss_fuzz_commit`] decides.
+    pub oss_fuzz_commit_reachable_only: bool,
+    /// The repository the operator vouches for this project
+    /// (`[oss_fuzz.main_repos]`), in place of its `main_repo`.
+    pub operator_main_repo: Option<&'a RepoUrl>,
     /// The target repository.
     pub repo_url: &'a RepoUrl,
     /// The target commit.
@@ -97,6 +110,49 @@ pub fn base_images() -> Result<Vec<PinnedImage>, BuildError> {
                 .map_err(|e| BuildError::BaseImageTable(e.to_string()))
         })
         .collect()
+}
+
+/// The OSS-Fuzz commit to build with, and whether it must be on a branch or
+/// tag of OSS-Fuzz: the configuration's commit and commits the operator
+/// listed in `[allowlist] commits` are trusted; any other commit from the
+/// manifest must be reachable, and in strict mode is refused.
+pub fn oss_fuzz_commit<'a>(
+    manifest: Option<&'a GitSha>,
+    config: &'a OssFuzzConfig,
+    allowed_commits: &[GitSha],
+) -> Result<(&'a GitSha, bool), BuildError> {
+    match manifest {
+        None => Ok((&config.commit, false)),
+        Some(commit) if *commit == config.commit || allowed_commits.contains(commit) => {
+            Ok((commit, false))
+        }
+        Some(commit) if config.strict => {
+            Err(BuildError::OssFuzzCommitRefused(commit.as_str().to_owned()))
+        }
+        Some(commit) => Ok((commit, true)),
+    }
+}
+
+/// The `main_repo` of a project.yaml, as written.
+fn main_repo(project_yaml: &str) -> Option<&str> {
+    project_yaml
+        .lines()
+        .find_map(|line| line.strip_prefix("main_repo:"))
+        .map(|v| v.trim().trim_matches(['"', '\'']))
+        .filter(|v| !v.is_empty())
+}
+
+/// Whether a `main_repo` names `repo_url`: the same URL once the host is
+/// lowercased and a trailing slash or `.git` is removed. Any other scheme,
+/// such as `git://`, never matches.
+fn names_repo(main_repo: &str, repo_url: &RepoUrl) -> bool {
+    let Some(rest) = main_repo.strip_prefix("https://") else {
+        return false;
+    };
+    let rest = rest.trim_end_matches('/');
+    let rest = rest.strip_suffix(".git").unwrap_or(rest);
+    let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
+    format!("https://{}/{path}", host.to_ascii_lowercase()) == repo_url.as_str()
 }
 
 fn is_project_name(name: &str) -> bool {
@@ -172,8 +228,23 @@ pub fn plan_from_files(
     {
         return Err(BuildError::FuzzTarget(target.chars().take(80).collect()));
     }
+    let project_yaml = text_file(files, "project.yaml")?;
+    let builds_repo = match build.operator_main_repo {
+        Some(repo) => repo == build.repo_url,
+        None => main_repo(project_yaml).is_some_and(|r| names_repo(r, build.repo_url)),
+    };
+    if !builds_repo {
+        return Err(BuildError::OssFuzzMainRepo {
+            project: build.project.to_owned(),
+            main_repo: match build.operator_main_repo {
+                Some(repo) => Some(repo.as_str().to_owned()),
+                None => main_repo(project_yaml).map(|r| r.chars().take(200).collect()),
+            },
+            repo_url: build.repo_url.as_str().to_owned(),
+        });
+    }
     let parsed = dockerfile::parse(text_file(files, "Dockerfile")?, files)?;
-    let language = language(text_file(files, "project.yaml")?)?;
+    let language = language(project_yaml)?;
     let base = base_image(&parsed.from)?;
     let sanitizer = sanitizer_name(build.sanitizer);
 
@@ -275,6 +346,7 @@ pub async fn plan(
             &tool,
             build.oss_fuzz_repo,
             build.oss_fuzz_commit,
+            build.oss_fuzz_commit_reachable_only,
             &format!("projects/{}", build.project),
             limits,
         )
@@ -311,7 +383,9 @@ mod tests {
             file("build.sh", "#!/bin/bash -eu\n", 0o755),
             file(
                 "project.yaml",
-                &format!("homepage: x\nlanguage: {language}\n"),
+                &format!(
+                    "homepage: x\nlanguage: {language}\nmain_repo: 'https://github.com/davea42/libdwarf-code.git'\n"
+                ),
                 0o644,
             ),
         ]
@@ -338,6 +412,8 @@ mod tests {
             project: "libdwarf",
             oss_fuzz_repo: &i.oss_fuzz,
             oss_fuzz_commit: &i.oss_fuzz_commit,
+            oss_fuzz_commit_reachable_only: false,
+            operator_main_repo: None,
             repo_url: &i.repo,
             commit: &i.commit,
             sanitizer: Sanitizer::Address,
@@ -407,6 +483,7 @@ mod tests {
             },
             OssFuzzBuild {
                 repo_url: &other_repo,
+                operator_main_repo: Some(&other_repo),
                 ..build(&i)
             },
             OssFuzzBuild {
@@ -522,5 +599,113 @@ mod tests {
             plan_from_files(&build(&i), &missing),
             Err(BuildError::OssFuzzProject(_))
         ));
+    }
+
+    fn with_project_yaml(yaml: &str) -> Vec<TreeFile> {
+        files(DOCKERFILE, "c")
+            .into_iter()
+            .map(|f| {
+                if f.path == "project.yaml" {
+                    TreeFile {
+                        bytes: yaml.as_bytes().to_vec(),
+                        ..f
+                    }
+                } else {
+                    f
+                }
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_project_must_build_the_manifests_repository() {
+        let i = inputs();
+        for main_repo in [
+            "https://github.com/davea42/libdwarf-code",
+            "https://github.com/davea42/libdwarf-code.git",
+            "https://GitHub.com/davea42/libdwarf-code/",
+            "\"https://github.com/davea42/libdwarf-code\"",
+        ] {
+            let yaml = format!("language: c\nmain_repo: {main_repo}\n");
+            assert!(
+                plan_from_files(&build(&i), &with_project_yaml(&yaml)).is_ok(),
+                "{main_repo}"
+            );
+        }
+        for yaml in [
+            "language: c\n",
+            "language: c\nmain_repo: https://github.com/someone/libdwarf-code\n",
+            "language: c\nmain_repo: https://github.com/davea42/libdwarf\n",
+            "language: c\nmain_repo: git://github.com/davea42/libdwarf-code\n",
+            "language: c\nmain_repo: http://github.com/davea42/libdwarf-code\n",
+            "language: c\nmain_repo:\n",
+        ] {
+            assert!(
+                matches!(
+                    plan_from_files(&build(&i), &with_project_yaml(yaml)),
+                    Err(BuildError::OssFuzzMainRepo { .. })
+                ),
+                "{yaml}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_operator_can_vouch_for_a_projects_repository() {
+        let i = inputs();
+        let yaml = with_project_yaml("language: c\n");
+        let vouched = OssFuzzBuild {
+            operator_main_repo: Some(&i.repo),
+            ..build(&i)
+        };
+        assert!(plan_from_files(&vouched, &yaml).is_ok());
+        // The operator's entry replaces main_repo: another repository is
+        // refused even when project.yaml names the manifest's.
+        let other = RepoUrl::new("https://github.com/someone/libdwarf-code").unwrap();
+        let elsewhere = OssFuzzBuild {
+            operator_main_repo: Some(&other),
+            ..build(&i)
+        };
+        assert!(matches!(
+            plan_from_files(&elsewhere, &files(DOCKERFILE, "c")),
+            Err(BuildError::OssFuzzMainRepo {
+                main_repo: Some(_),
+                ..
+            })
+        ));
+    }
+
+    #[test]
+    fn only_a_manifests_unlisted_oss_fuzz_commit_must_be_reachable() {
+        let config = OssFuzzConfig {
+            repo: RepoUrl::new("https://github.com/google/oss-fuzz").unwrap(),
+            commit: GitSha::new("13df93cc67be7b3e0208a65cd82e1d9a875aee44").unwrap(),
+            strict: false,
+            main_repos: BTreeMap::new(),
+        };
+        let listed = GitSha::new("0123456789abcdef0123456789abcdef01234567").unwrap();
+        let other = GitSha::new("89abcdef0123456789abcdef0123456789abcdef").unwrap();
+        let allowed = [listed.clone()];
+
+        let (commit, check) = oss_fuzz_commit(None, &config, &allowed).unwrap();
+        assert_eq!((commit, check), (&config.commit, false));
+        let (commit, check) = oss_fuzz_commit(Some(&config.commit), &config, &allowed).unwrap();
+        assert_eq!((commit, check), (&config.commit, false));
+        let (commit, check) = oss_fuzz_commit(Some(&listed), &config, &allowed).unwrap();
+        assert_eq!((commit, check), (&listed, false));
+        let (commit, check) = oss_fuzz_commit(Some(&other), &config, &allowed).unwrap();
+        assert_eq!((commit, check), (&other, true));
+
+        let strict = OssFuzzConfig {
+            strict: true,
+            ..config.clone()
+        };
+        assert!(matches!(
+            oss_fuzz_commit(Some(&other), &strict, &allowed),
+            Err(BuildError::OssFuzzCommitRefused(c)) if c == other.as_str()
+        ));
+        assert!(oss_fuzz_commit(Some(&listed), &strict, &allowed).is_ok());
+        assert!(oss_fuzz_commit(Some(&strict.commit), &strict, &allowed).is_ok());
+        assert!(oss_fuzz_commit(None, &strict, &allowed).is_ok());
     }
 }

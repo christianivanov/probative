@@ -366,11 +366,17 @@ pub trait SandboxBackend: Send + Sync {
     /// Fetches the files under `dir` of `repo` at `commit`, with the git of
     /// the `tool` image, in the build zone. Nothing from the repository runs.
     /// Used to read trusted configuration such as an OSS-Fuzz project.
+    ///
+    /// With `reachable_only`, the commit is refused with
+    /// [`SandboxError::CommitNotReachable`] unless a branch or tag of `repo`
+    /// contains it, checked before anything is checked out; for a commit
+    /// that comes from a manifest rather than from the configuration.
     async fn fetch_tree(
         &self,
         tool: &PinnedImage,
         repo: &RepoUrl,
         commit: &GitSha,
+        reachable_only: bool,
         dir: &str,
         limits: &BuildLimits,
     ) -> Result<Vec<TreeFile>, SandboxError>;
@@ -594,6 +600,7 @@ detect_stack_use_after_return=1:max_uar_stack_size_log=16:allocator_may_return_n
             _tool: &PinnedImage,
             _repo: &RepoUrl,
             _commit: &GitSha,
+            _reachable_only: bool,
             _dir: &str,
             _limits: &BuildLimits,
         ) -> Result<Vec<TreeFile>, SandboxError> {

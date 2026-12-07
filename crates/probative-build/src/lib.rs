@@ -52,6 +52,28 @@ pub enum BuildError {
     /// An OSS-Fuzz project that Probative cannot build.
     #[error("OSS-Fuzz project: {0}")]
     OssFuzzProject(String),
+    /// An `oss_fuzz_commit` from the manifest refused in strict mode: it is
+    /// neither the configuration's OSS-Fuzz commit nor in `[allowlist]
+    /// commits`. A policy refusal.
+    #[error(
+        "OSS-Fuzz commit {0} comes from the manifest; in strict mode only the configured OSS-Fuzz commit or a commit in [allowlist] commits is used"
+    )]
+    OssFuzzCommitRefused(String),
+    /// The OSS-Fuzz project does not build the manifest's repository: its
+    /// `main_repo` (or the operator's entry in `[oss_fuzz.main_repos]`) is
+    /// another repository, or missing. A policy refusal.
+    #[error(
+        "OSS-Fuzz project {project} builds {}, not {repo_url}",
+        main_repo.as_deref().unwrap_or("an unknown repository (its project.yaml has no main_repo)")
+    )]
+    OssFuzzMainRepo {
+        /// The OSS-Fuzz project.
+        project: String,
+        /// Its `main_repo`, or the operator's entry, if any.
+        main_repo: Option<String>,
+        /// The manifest's repository.
+        repo_url: String,
+    },
     /// A manual recipe that is not valid.
     #[error("invalid recipe {0}")]
     RecipeInvalid(String),

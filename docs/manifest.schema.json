@@ -41,11 +41,11 @@
           "default": "address"
         },
         "oss_fuzz_project": {
-          "description": "OSS-Fuzz project name (projects/<name>). Required with recipe = \"oss_fuzz\".",
+          "description": "OSS-Fuzz project name (projects/<name>). Required with recipe = \"oss_fuzz\". Its main_repo in project.yaml must be target.repo_url, unless the operator vouches for the project in [oss_fuzz.main_repos].",
           "$ref": "#/$defs/projectName"
         },
         "oss_fuzz_commit": {
-          "description": "OSS-Fuzz commit to use. Defaults to the one pinned in the configuration.",
+          "description": "OSS-Fuzz commit to use. Defaults to the one pinned in the configuration. Any other commit must be on a branch or tag of OSS-Fuzz, unless the operator lists it in [allowlist] commits; in strict mode only those two are used.",
           "$ref": "#/$defs/gitSha"
         },
         "arvo_id": {

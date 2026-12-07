@@ -10,6 +10,7 @@
 //! `~/Library/Application Support/probative/config.toml` on macOS), or wherever
 //! the `PROBATIVE_CONFIG` environment variable points.
 
+use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::fs::File;
 use std::io::Read;
@@ -126,6 +127,16 @@ pub struct OssFuzzConfig {
     /// manifest sets `oss_fuzz_commit`. Defaults to
     /// [`DEFAULT_OSS_FUZZ_COMMIT`].
     pub commit: GitSha,
+    /// Strict mode (`strict`): a manifest's `oss_fuzz_commit` is accepted
+    /// only if it is [`commit`](Self::commit) or listed in `[allowlist]
+    /// commits`. Otherwise it must be reachable from a branch or tag of
+    /// [`repo`](Self::repo).
+    pub strict: bool,
+    /// The repository the operator vouches for, per OSS-Fuzz project
+    /// (`[oss_fuzz.main_repos]`). It replaces the project's `main_repo` in
+    /// `project.yaml` when checking that the project builds the manifest's
+    /// `repo_url`, for projects without `main_repo` or that build a mirror.
+    pub main_repos: BTreeMap<String, RepoUrl>,
 }
 
 /// Resource limits for runs, builds and PoCs.
@@ -253,6 +264,8 @@ impl Config {
             oss_fuzz: OssFuzzConfig {
                 repo: default_oss_fuzz_repo(),
                 commit: default_oss_fuzz_commit(),
+                strict: false,
+                main_repos: BTreeMap::new(),
             },
             limits: Limits::default(),
             network: NetworkConfig::default(),
@@ -336,6 +349,25 @@ impl Config {
             }
         };
 
+        let main_repos = raw.oss_fuzz.main_repos.unwrap_or_default();
+        for project in main_repos.keys() {
+            let valid = !project.is_empty()
+                && project.len() <= 100
+                && project != "."
+                && project != ".."
+                && project
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"._-".contains(&b));
+            if !valid {
+                return Err(invalid(
+                    format!(
+                        "oss_fuzz.main_repos.{}",
+                        project.chars().take(80).collect::<String>()
+                    ),
+                    "must be an OSS-Fuzz project name",
+                ));
+            }
+        }
         let trusted_keys = raw.trust.keys.unwrap_or_default();
         for (i, key) in trusted_keys.iter().enumerate() {
             let valid = key
@@ -355,6 +387,8 @@ impl Config {
             oss_fuzz: OssFuzzConfig {
                 repo: raw.oss_fuzz.repo.unwrap_or(defaults.oss_fuzz.repo),
                 commit: raw.oss_fuzz.commit.unwrap_or(defaults.oss_fuzz.commit),
+                strict: raw.oss_fuzz.strict.unwrap_or(defaults.oss_fuzz.strict),
+                main_repos,
             },
             limits,
             network: NetworkConfig {
@@ -563,6 +597,8 @@ struct RawAllowlist {
 struct RawOssFuzz {
     repo: Option<RepoUrl>,
     commit: Option<GitSha>,
+    strict: Option<bool>,
+    main_repos: Option<BTreeMap<String, RepoUrl>>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -700,6 +736,10 @@ commits = ["89abcdef0123456789abcdef0123456789abcdef"]
 
 [oss_fuzz]
 commit = "0123456789abcdef0123456789abcdef01234567"
+strict = true
+
+[oss_fuzz.main_repos]
+"libxml2" = "https://github.com/gnome/libxml2"
 
 [limits.run]
 memory_mb = 1024
@@ -735,6 +775,15 @@ model = "local"
         assert_eq!(
             config.oss_fuzz.commit.as_str(),
             "0123456789abcdef0123456789abcdef01234567"
+        );
+        assert!(config.oss_fuzz.strict);
+        assert_eq!(
+            config
+                .oss_fuzz
+                .main_repos
+                .get("libxml2")
+                .map(RepoUrl::as_str),
+            Some("https://github.com/gnome/libxml2")
         );
         assert_eq!(config.limits.run.memory_mb, 1024);
         assert_eq!(config.limits.run.pids, 256);
@@ -780,6 +829,23 @@ model = "local"
                 "{text:?} was accepted"
             );
         }
+    }
+
+    #[test]
+    fn main_repos_keys_are_project_names() {
+        for project in ["Lib", "a/b", "..", ""] {
+            let text =
+                format!("[oss_fuzz.main_repos]\n\"{project}\" = \"https://github.com/curl/curl\"");
+            assert!(
+                invalid_field(&text).starts_with("oss_fuzz.main_repos."),
+                "{project:?} was accepted"
+            );
+        }
+        assert!(matches!(
+            parse("[oss_fuzz.main_repos]\ncurl = \"http://github.com/curl/curl\""),
+            Err(ConfigError::Toml(_))
+        ));
+        assert!(!parse("").unwrap().oss_fuzz.strict);
     }
 
     #[test]

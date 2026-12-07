@@ -17,13 +17,14 @@
 
 use std::time::Instant;
 
+use probative_build::BuildError;
 use probative_build::fuzz::fuzz_input_exec;
 use probative_build::oss_fuzz::{self, OssFuzzBuild};
 use probative_core::config::{BuildLimits, RunLimits};
 use probative_core::{GitSha, PocBundle, RepoUrl, Sanitizer, Sha256};
 use probative_oracle::parse_report;
 use probative_sandbox::docker::DockerHost;
-use probative_sandbox::{DockerBackend, SandboxBackend};
+use probative_sandbox::{DockerBackend, SandboxBackend, SandboxError};
 
 /// The OSS-Fuzz commit of Probative's default configuration.
 const OSS_FUZZ_COMMIT: &str = "13df93cc67be7b3e0208a65cd82e1d9a875aee44";
@@ -84,6 +85,8 @@ async fn three_oss_fuzz_projects_build_at_a_recent_commit() {
             project,
             oss_fuzz_repo: &oss_fuzz_repo,
             oss_fuzz_commit: &oss_fuzz_commit,
+            oss_fuzz_commit_reachable_only: false,
+            operator_main_repo: None,
             repo_url: &repo_url,
             commit: &commit_sha,
             sanitizer: Sanitizer::Address,
@@ -136,4 +139,49 @@ async fn three_oss_fuzz_projects_build_at_a_recent_commit() {
         }
     }
     assert!(failures.is_empty(), "projects that failed: {failures:?}");
+}
+
+/// A manifest's OSS-Fuzz commit must be on a branch or tag of OSS-Fuzz
+/// (threat model C21): the pinned commit passes the check, and a commit on
+/// no branch or tag is refused before anything is checked out. Only the
+/// commits of OSS-Fuzz are downloaded, no trees, so this takes a minute.
+#[tokio::test]
+#[ignore = "needs Docker, network and PROBATIVE_OSS_FUZZ=1"]
+async fn a_manifests_oss_fuzz_commit_must_be_on_a_branch_or_tag() {
+    if !enabled() {
+        eprintln!("skipped: set PROBATIVE_OSS_FUZZ=1 to check OSS-Fuzz commits");
+        return;
+    }
+    let backend = DockerBackend::new(&DockerHost::connect().unwrap());
+    let limits = BuildLimits::default();
+    let oss_fuzz_repo = RepoUrl::new("https://github.com/google/oss-fuzz").unwrap();
+    let pinned = GitSha::new(OSS_FUZZ_COMMIT).unwrap();
+    let nowhere = GitSha::new("0123456789abcdef0123456789abcdef01234567").unwrap();
+    let repo_url = RepoUrl::new(PROJECTS[0].1).unwrap();
+    let commit = GitSha::new(PROJECTS[0].2).unwrap();
+    let build = |oss_fuzz_commit| OssFuzzBuild {
+        project: PROJECTS[0].0,
+        oss_fuzz_repo: &oss_fuzz_repo,
+        oss_fuzz_commit,
+        oss_fuzz_commit_reachable_only: true,
+        operator_main_repo: None,
+        repo_url: &repo_url,
+        commit: &commit,
+        sanitizer: Sanitizer::Address,
+        operator_allowed: false,
+        fuzz_target: Some(PROJECTS[0].3),
+    };
+
+    let started = Instant::now();
+    oss_fuzz::plan(&backend, &build(&pinned), &limits)
+        .await
+        .unwrap();
+    println!("pinned commit checked in {} s", started.elapsed().as_secs());
+    match oss_fuzz::plan(&backend, &build(&nowhere), &limits).await {
+        Err(BuildError::Sandbox(SandboxError::CommitNotReachable { repo_url, commit })) => {
+            assert_eq!(repo_url, oss_fuzz_repo.as_str());
+            assert_eq!(commit, nowhere.as_str());
+        }
+        other => panic!("expected CommitNotReachable, got {other:?}"),
+    }
 }

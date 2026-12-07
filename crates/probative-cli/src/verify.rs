@@ -104,6 +104,46 @@ pub fn commit_not_reachable(
     )
 }
 
+/// The refusal of an OSS-Fuzz project whose `main_repo` is not the
+/// manifest's repository.
+pub fn main_repo_mismatch(
+    project: &str,
+    main_repo: Option<&str>,
+    repo_url: &str,
+    config_path: &Path,
+) -> String {
+    let builds = main_repo.map_or_else(
+        || "has no main_repo in its project.yaml".to_owned(),
+        |r| format!("builds {r}"),
+    );
+    format!(
+        "OSS-Fuzz project {project} {builds}, not {repo_url}, so it may not build the reported repository.\n\
+         If you have checked that it builds {repo_url}, set this line in the [oss_fuzz.main_repos] section of {path}:\n\n\
+         \"{project}\" = \"{repo_url}\"\n\n\
+         Probative never changes your configuration itself.",
+        path = config_path.display(),
+    )
+}
+
+/// The refusal of a manifest's `oss_fuzz_commit` in strict mode.
+pub fn oss_fuzz_commit_refused(commit: &str, config: &Config, config_path: &Path) -> String {
+    let mut commits: Vec<String> = config
+        .allowed_commits
+        .iter()
+        .map(|c| c.as_str().to_owned())
+        .collect();
+    commits.push(commit.to_owned());
+    format!(
+        "the manifest asks for OSS-Fuzz commit {commit}, and [oss_fuzz] strict only accepts the configured commit {configured} or a commit you listed.\n\
+         If you have reviewed it, set this line in the [allowlist] section of {path}:\n\n\
+         commits = {line}\n\n\
+         Probative never changes your configuration itself.",
+        configured = config.oss_fuzz.commit.as_str(),
+        path = config_path.display(),
+        line = toml_array(commits),
+    )
+}
+
 /// The refusal of a PoC over the size limit.
 pub fn poc_too_large(max: u64, config_path: &Path) -> String {
     format!(
@@ -142,6 +182,7 @@ async fn prepare(
     backend: &DockerBackend,
     loaded: &LoadedManifest,
     config: &Config,
+    config_path: &Path,
     commit: &GitSha,
     variant: Variant,
 ) -> Result<Prepared, VerifyError> {
@@ -165,10 +206,42 @@ async fn prepare(
                 PocSpec::FuzzInput { fuzz_target, .. } => Some(fuzz_target.as_str()),
                 _ => None,
             };
+            let refused = |error: BuildError| match error {
+                BuildError::Sandbox(SandboxError::CommitNotReachable { repo_url, commit }) => {
+                    VerifyError::Policy(commit_not_reachable(
+                        &repo_url,
+                        &commit,
+                        config,
+                        config_path,
+                    ))
+                }
+                BuildError::OssFuzzCommitRefused(commit) => {
+                    VerifyError::Policy(oss_fuzz_commit_refused(&commit, config, config_path))
+                }
+                BuildError::OssFuzzMainRepo {
+                    project,
+                    main_repo,
+                    repo_url,
+                } => VerifyError::Policy(main_repo_mismatch(
+                    &project,
+                    main_repo.as_deref(),
+                    &repo_url,
+                    config_path,
+                )),
+                other => build_error(other),
+            };
+            let (oss_fuzz_commit, oss_fuzz_commit_reachable_only) = oss_fuzz::oss_fuzz_commit(
+                oss_fuzz_commit.as_ref(),
+                &config.oss_fuzz,
+                &config.allowed_commits,
+            )
+            .map_err(refused)?;
             let build = OssFuzzBuild {
                 project,
                 oss_fuzz_repo: &config.oss_fuzz.repo,
-                oss_fuzz_commit: oss_fuzz_commit.as_ref().unwrap_or(&config.oss_fuzz.commit),
+                oss_fuzz_commit,
+                oss_fuzz_commit_reachable_only,
+                operator_main_repo: config.oss_fuzz.main_repos.get(project.as_str()),
                 repo_url: &manifest.target.repo_url,
                 commit,
                 sanitizer: manifest.build.sanitizer,
@@ -177,7 +250,7 @@ async fn prepare(
             };
             let plan = oss_fuzz::plan(backend, &build, &config.limits.build)
                 .await
-                .map_err(build_error)?;
+                .map_err(refused)?;
             Ok(Prepared {
                 plan,
                 manual: None,
@@ -283,7 +356,7 @@ async fn side(
         Variant::Fixed => "fix commit",
     };
     progress(&format!("building the {label} {}", &commit.as_str()[..12]));
-    let prepared = prepare(backend, loaded, config, commit, variant).await?;
+    let prepared = prepare(backend, loaded, config, config_path, commit, variant).await?;
     let base_image_digest = base_image_digest(&prepared.plan);
     let claim = &loaded.manifest.claim;
     let options = DecideOptions {
@@ -835,5 +908,49 @@ mod tests {
             .unwrap();
         let after = config(&format!("[limits.poc]\n{line}\n"));
         assert_eq!(after.limits.max_poc_bytes, 20);
+    }
+
+    #[test]
+    fn a_refused_oss_fuzz_project_gets_the_exact_line_to_add() {
+        let repo = "https://github.com/gnome/libxml2";
+        for main_repo in [None, Some("https://gitlab.gnome.org/GNOME/libxml2")] {
+            let message =
+                main_repo_mismatch("libxml2", main_repo, repo, Path::new("/cfg/config.toml"));
+            let line = message
+                .lines()
+                .find(|l| l.starts_with("\"libxml2\" = "))
+                .unwrap();
+            let after = config(&format!("[oss_fuzz.main_repos]\n{line}\n"));
+            assert_eq!(
+                after
+                    .oss_fuzz
+                    .main_repos
+                    .get("libxml2")
+                    .map(RepoUrl::as_str),
+                Some(repo)
+            );
+            assert!(message.contains("never changes your configuration"));
+        }
+    }
+
+    #[test]
+    fn a_refused_oss_fuzz_commit_gets_the_exact_line_to_add() {
+        let before = config("[oss_fuzz]\nstrict = true\n");
+        let commit = "0123456789abcdef0123456789abcdef01234567";
+        let message = oss_fuzz_commit_refused(commit, &before, Path::new("/cfg/config.toml"));
+        let line = message
+            .lines()
+            .find(|l| l.starts_with("commits = "))
+            .unwrap();
+        let after = config(&format!("[oss_fuzz]\nstrict = true\n[allowlist]\n{line}\n"));
+        let commit = GitSha::new(commit).unwrap();
+        assert!(
+            probative_build::oss_fuzz::oss_fuzz_commit(
+                Some(&commit),
+                &after.oss_fuzz,
+                &after.allowed_commits
+            )
+            .is_ok()
+        );
     }
 }

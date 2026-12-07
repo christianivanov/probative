@@ -23,6 +23,16 @@ repo = "https://github.com/google/oss-fuzz"
 # sets oss_fuzz_commit. A full 40-character commit hash. Probative's default
 # was reviewed for its release; review the OSS-Fuzz changes before moving it.
 commit = "13df93cc67be7b3e0208a65cd82e1d9a875aee44"
+# Any other OSS-Fuzz commit a manifest asks for must be on a branch or tag of
+# the OSS-Fuzz repository, unless [allowlist] commits lists it. With strict
+# mode, a manifest's commit is used only if it is the one above or listed.
+strict = false
+
+# The OSS-Fuzz project must build the manifest's repository: its main_repo in
+# project.yaml must name it. For a project without main_repo, or one whose
+# main_repo is a mirror of the repository you allowlist, vouch for it here:
+# "<project>" = "<repository>". The entry replaces main_repo.
+[oss_fuzz.main_repos]
 
 [limits.run]                # each of the three PoC runs; 0 is refused
 cpu_seconds = 60

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- Security hardening of the `arvo` recipe. The reviewed ARVO table now records, for every case, the repository and the commits its `-vul` and `-fix` images were built from (read from the git checkout inside each image), and `verify` refuses a manifest whose `repo_url`, `commit` or `fix_commit` differs from them, so a verdict never names code that was not built. Threat model C8 updated.
 - Security hardening of the `oss_fuzz` recipe. An `oss_fuzz_commit` set in a manifest must now be on a branch or tag of the OSS-Fuzz repository, like the target commit (threat model C21), unless it is the configured commit or the operator lists it in `[allowlist] commits`; a new `[oss_fuzz] strict` setting accepts only those two. The OSS-Fuzz project must also build the manifest's repository: its `main_repo` in `project.yaml` must be the manifest's `repo_url`, or the operator vouches for the project in the new `[oss_fuzz.main_repos]` section. Both refusals are policy errors that print the configuration line to add. Threat model T13, C8 and C21 updated; unit tests and an opt-in Docker test against OSS-Fuzz.
 - `serde_json` updated from 1.0.154 to 1.0.157 for RUSTSEC-2026-0649 and RUSTSEC-2026-0650, both about its private `RawValue` marker. Probative does not enable `serde_json`'s `raw_value` feature, so neither reaches it; `cargo deny` refuses versions with advisories.
 

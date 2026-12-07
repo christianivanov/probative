@@ -159,9 +159,9 @@ pub fn poc_too_large(max: u64, config_path: &Path) -> String {
 /// Turns errors that are policy refusals into [`VerifyError::Policy`].
 fn build_error(error: BuildError) -> VerifyError {
     match error {
-        BuildError::UnknownArvoId(_) | BuildError::RecipePolicy(_) => {
-            VerifyError::Policy(error.to_string())
-        }
+        BuildError::UnknownArvoId(_)
+        | BuildError::ArvoTarget { .. }
+        | BuildError::RecipePolicy(_) => VerifyError::Policy(error.to_string()),
         other => VerifyError::Tool(other.into()),
     }
 }
@@ -191,6 +191,12 @@ async fn prepare(
     match &manifest.build.recipe {
         Recipe::Arvo { id } => {
             let case = arvo::case(id).map_err(build_error)?;
+            case.check_target(
+                &manifest.target.repo_url,
+                &manifest.target.commit,
+                manifest.target.fix_commit.as_ref(),
+            )
+            .map_err(build_error)?;
             Ok(Prepared {
                 plan: case.build_plan(variant),
                 manual: None,

@@ -19,8 +19,14 @@
 //!   that runs `/out/<target> /tmp/poc` with ARVO's own sanitizer options.
 //!   Probative never runs that script: the run container replaces the
 //!   entrypoint with the fuzz target itself and sets its own options.
+//!
+//! The table also records the repository and the commits each case was
+//! built from, read from the `.git` of its images: a manifest that names an
+//! ARVO case must claim that repository and affected commit, and no other
+//! fix commit ([`ArvoCase::check_target`]), so a verdict never attributes the
+//! image's result to code that was not built.
 
-use probative_core::PinnedImage;
+use probative_core::{GitSha, PinnedImage, RepoUrl};
 use probative_sandbox::BuildPlan;
 use serde::Deserialize;
 
@@ -64,6 +70,12 @@ pub struct ArvoCase {
     pub vulnerable: PinnedImage,
     /// The fixed image.
     pub fixed: PinnedImage,
+    /// The project's repository, as the `-vul` image's checkout names it.
+    pub repo: RepoUrl,
+    /// The commit the `-vul` image was built from.
+    pub commit: GitSha,
+    /// The commit the `-fix` image was built from.
+    pub fix_commit: GitSha,
 }
 
 impl ArvoCase {
@@ -73,6 +85,38 @@ impl ArvoCase {
             Variant::Vulnerable => &self.vulnerable,
             Variant::Fixed => &self.fixed,
         }
+    }
+
+    /// Refuses a manifest whose target is not what this case's images were
+    /// built from: another repository, another affected commit, or a fix
+    /// commit other than the `-fix` image's. A manifest may omit the fix
+    /// commit.
+    pub fn check_target(
+        &self,
+        repo_url: &RepoUrl,
+        commit: &GitSha,
+        fix_commit: Option<&GitSha>,
+    ) -> Result<(), BuildError> {
+        let mismatch = |field: &'static str, table: &str, manifest: &str| {
+            Err(BuildError::ArvoTarget {
+                id: self.id.clone(),
+                field,
+                table: table.to_owned(),
+                manifest: manifest.to_owned(),
+            })
+        };
+        if *repo_url != self.repo {
+            return mismatch("target.repo_url", self.repo.as_str(), repo_url.as_str());
+        }
+        if *commit != self.commit {
+            return mismatch("target.commit", self.commit.as_str(), commit.as_str());
+        }
+        if let Some(fix) = fix_commit
+            && *fix != self.fix_commit
+        {
+            return mismatch("target.fix_commit", self.fix_commit.as_str(), fix.as_str());
+        }
+        Ok(())
     }
 
     /// The build plan of one variant: the image, fetched by digest.
@@ -98,6 +142,9 @@ struct RawCase {
     repo_dir: Option<String>,
     #[serde(default)]
     symbolizer: Option<String>,
+    repo: String,
+    commit: String,
+    fix_commit: String,
     vul: String,
     fix: String,
 }
@@ -153,9 +200,25 @@ fn parse_table(text: &str) -> Result<Vec<ArvoCase>, BuildError> {
                 case.id
             )));
         }
+        let repo =
+            RepoUrl::new(case.repo).map_err(|e| invalid(format!("case {}: {e}", case.id)))?;
+        let sha = |value: String| {
+            GitSha::new(value).map_err(|e| invalid(format!("case {}: {e}", case.id)))
+        };
+        let commit = sha(case.commit)?;
+        let fix_commit = sha(case.fix_commit)?;
+        if commit == fix_commit {
+            return Err(invalid(format!(
+                "case {}: the commit and the fix commit are the same",
+                case.id
+            )));
+        }
         cases.push(ArvoCase {
             vulnerable: pin(&case.vul)?,
             fixed: pin(&case.fix)?,
+            repo,
+            commit,
+            fix_commit,
             id: case.id,
             project: case.project,
             repo_dir,
@@ -269,9 +332,12 @@ mod tests {
     #[test]
     fn invalid_tables_are_refused() {
         let digest = format!("sha256:{}", "a".repeat(64));
+        let target = "repo = \"https://github.com/example/p\"\n\
+            commit = \"0123456789abcdef0123456789abcdef01234567\"\n\
+            fix_commit = \"89abcdef0123456789abcdef0123456789abcdef\"\n";
         let entry = |id: &str, vul: &str| {
             format!(
-                "[[case]]\nid = \"{id}\"\nproject = \"p\"\nvul = \"{vul}\"\nfix = \"{digest}\"\n"
+                "[[case]]\nid = \"{id}\"\nproject = \"p\"\n{target}vul = \"{vul}\"\nfix = \"{digest}\"\n"
             )
         };
         assert!(parse_table(&entry("1", &digest)).is_ok());
@@ -291,11 +357,83 @@ mod tests {
             format!("{}repo_dir = \"/src/..\"\n", entry("1", &digest)),
             format!("{}repo_dir = \"/out/p\"\n", entry("1", &digest)),
             format!("{}symbolizer = \"/poc/x\"\n", entry("1", &digest)),
+            entry("1", &digest).replace(
+                "https://github.com/example/p",
+                "http://github.com/example/p",
+            ),
+            entry("1", &digest).replace(
+                "https://github.com/example/p",
+                "https://github.com/example/p.git",
+            ),
+            entry("1", &digest).replace("\"0123456789abcdef0123456789abcdef01234567\"", "\"main\""),
+            entry("1", &digest).replace(
+                "89abcdef0123456789abcdef0123456789abcdef",
+                "0123456789abcdef0123456789abcdef01234567",
+            ),
+            entry("1", &digest).replace(
+                "fix_commit = \"89abcdef0123456789abcdef0123456789abcdef\"\n",
+                "",
+            ),
         ] {
             assert!(
                 matches!(parse_table(&bad), Err(BuildError::ArvoTable(_))),
                 "{bad}"
             );
         }
+    }
+
+    #[test]
+    fn a_manifest_must_claim_what_the_images_were_built_from() {
+        let case = case("42522326").unwrap();
+        let repo = RepoUrl::new("https://github.com/p11-glue/p11-kit").unwrap();
+        let commit = GitSha::new("7fe7e5d95d9197e7f52aab314468d424acc6ac88").unwrap();
+        let fix = GitSha::new("80d25c5ec55243f5d74ec109cd8cbe54352ea9a8").unwrap();
+        let other = GitSha::new("0123456789abcdef0123456789abcdef01234567").unwrap();
+        let fork = RepoUrl::new("https://github.com/someone/p11-kit").unwrap();
+        assert!(case.check_target(&repo, &commit, Some(&fix)).is_ok());
+        assert!(case.check_target(&repo, &commit, None).is_ok());
+        for (repo, commit, fix, field) in [
+            (&fork, &commit, Some(&fix), "target.repo_url"),
+            (&repo, &other, Some(&fix), "target.commit"),
+            (&repo, &fix, None, "target.commit"),
+            (&repo, &commit, Some(&other), "target.fix_commit"),
+        ] {
+            assert!(matches!(
+                case.check_target(repo, commit, fix),
+                Err(BuildError::ArvoTarget { field: f, .. }) if f == field
+            ));
+        }
+    }
+
+    /// Every ARVO case of the evaluation claims what its images were built
+    /// from, so the benchmark never runs a manifest that `verify` refuses.
+    #[test]
+    fn every_eval_case_matches_the_table() {
+        let eval = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../eval");
+        let table = cases().unwrap();
+        let mut checked = 0;
+        for entry in std::fs::read_dir(eval).unwrap() {
+            let path = entry.unwrap().path().join("probative.toml");
+            let Ok(text) = std::fs::read_to_string(&path) else {
+                continue;
+            };
+            let manifest: toml::Table = toml::from_str(&text).unwrap();
+            let Some(id) = manifest["build"].get("arvo_id").and_then(|v| v.as_str()) else {
+                continue;
+            };
+            let target = &manifest["target"];
+            let field = |name: &str| target.get(name).and_then(|v| v.as_str());
+            let repo = RepoUrl::new(field("repo_url").unwrap()).unwrap();
+            let commit = GitSha::new(field("commit").unwrap()).unwrap();
+            let fix = field("fix_commit").map(|c| GitSha::new(c).unwrap());
+            table
+                .iter()
+                .find(|c| c.id == id)
+                .unwrap_or_else(|| panic!("{}: ARVO {id} is not in the table", path.display()))
+                .check_target(&repo, &commit, fix.as_ref())
+                .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+            checked += 1;
+        }
+        assert!(checked >= 330, "only {checked} ARVO cases checked");
     }
 }

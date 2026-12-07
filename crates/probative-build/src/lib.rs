@@ -35,6 +35,21 @@ pub enum BuildError {
         "ARVO case {0:?} is not in Probative's reviewed table of ARVO images (crates/probative-build/arvo-images.toml)"
     )]
     UnknownArvoId(String),
+    /// The manifest's target is not what the ARVO case's images were built
+    /// from. A policy refusal.
+    #[error(
+        "ARVO case {id} was built from {field} = {table:?}, but the manifest says {manifest:?}; Probative's reviewed table of ARVO images records what each image was built from"
+    )]
+    ArvoTarget {
+        /// The ARVO id.
+        id: String,
+        /// The manifest field, such as `target.commit`.
+        field: &'static str,
+        /// The value in the table.
+        table: String,
+        /// The value in the manifest.
+        manifest: String,
+    },
     /// The compiled-in table of ARVO images is invalid. Tests prevent this.
     #[error("the table of ARVO images is invalid: {0}")]
     ArvoTable(String),

@@ -260,10 +260,12 @@ async fn build_image() -> BuiltImage {
 #[tokio::test]
 #[ignore = "needs Docker, the pinned base-builder image (3 GB) and PROBATIVE_FIXTURES=1"]
 async fn generate_sanitizer_fixtures() {
-    if !enabled() {
-        println!("skipped: set PROBATIVE_FIXTURES=1 to build and run the synthetic fixtures");
-        return;
-    }
+    // An opt-in test fails without its variable rather than pass without
+    // running; `cargo test-docker` skips it by name.
+    assert!(
+        enabled(),
+        "set PROBATIVE_FIXTURES=1 to build and run the synthetic fixtures"
+    );
     let backend = DockerBackend::new(&DockerHost::connect().unwrap());
     let build = build_image().await;
     let out_dir = repo_root().join("fixtures/sanitizer/synthetic");

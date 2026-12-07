@@ -185,10 +185,12 @@ async fn a_python_server_peer_starts_first_and_is_contained() {
 #[tokio::test]
 #[ignore = "needs Docker, the base-builder image and PROBATIVE_NETWORK_C=1"]
 async fn a_c_client_peer_is_contained() {
-    if std::env::var("PROBATIVE_NETWORK_C").ok().as_deref() != Some("1") {
-        eprintln!("skipped: set PROBATIVE_NETWORK_C=1 to compile the C peer");
-        return;
-    }
+    // An opt-in test fails without its variable rather than pass without
+    // running; `cargo test-docker` skips it by name.
+    assert!(
+        std::env::var("PROBATIVE_NETWORK_C").is_ok_and(|v| v == "1"),
+        "set PROBATIVE_NETWORK_C=1 to compile the C peer"
+    );
     let backend = backend();
     let toolchain = backend
         .ensure_build_image(

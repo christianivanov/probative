@@ -151,10 +151,12 @@ async fn testcase(build: &BuiltImage) -> Vec<u8> {
 #[tokio::test]
 #[ignore = "needs Docker, ~3 GB of ARVO images and PROBATIVE_ARVO=1"]
 async fn five_arvo_cases_produce_an_asan_report() {
-    if !enabled() {
-        eprintln!("skipped: set PROBATIVE_ARVO=1 to pull the ARVO images and run these cases");
-        return;
-    }
+    // An opt-in test fails without its variable rather than pass without
+    // running; `cargo test-docker` skips it by name.
+    assert!(
+        enabled(),
+        "set PROBATIVE_ARVO=1 to pull the ARVO images and run these cases"
+    );
     let backend = DockerBackend::new(&DockerHost::connect().unwrap());
     let limits = RunLimits::default();
     let out_dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("arvo");

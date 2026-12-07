@@ -190,10 +190,9 @@ memory_mb = 5120    # below a 6 GiB Docker VM
 #[tokio::test]
 #[ignore = "needs Docker, network, builds and PROBATIVE_VERIFY=1"]
 async fn verify_runs_the_three_recipes_and_refuses_unreviewed_commits() {
-    if !enabled() {
-        eprintln!("skipped: set PROBATIVE_VERIFY=1 to run verify end to end");
-        return;
-    }
+    // An opt-in test fails without its variable rather than pass without
+    // running; `cargo test-docker` skips it by name.
+    assert!(enabled(), "set PROBATIVE_VERIFY=1 to run verify end to end");
     let root = tempfile::tempdir().unwrap();
     let root = root.path();
     let recipes = root.join("recipes");

@@ -59,10 +59,12 @@ fn enabled() -> bool {
 #[tokio::test]
 #[ignore = "needs Docker, network, tens of minutes and PROBATIVE_OSS_FUZZ=1"]
 async fn three_oss_fuzz_projects_build_at_a_recent_commit() {
-    if !enabled() {
-        eprintln!("skipped: set PROBATIVE_OSS_FUZZ=1 to build three OSS-Fuzz projects");
-        return;
-    }
+    // An opt-in test fails without its variable rather than pass without
+    // running; `cargo test-docker` skips it by name.
+    assert!(
+        enabled(),
+        "set PROBATIVE_OSS_FUZZ=1 to build three OSS-Fuzz projects"
+    );
     let backend = DockerBackend::new(&DockerHost::connect().unwrap());
     // The default limits, with memory below a 6 GiB Docker VM.
     let limits = BuildLimits {
@@ -148,10 +150,12 @@ async fn three_oss_fuzz_projects_build_at_a_recent_commit() {
 #[tokio::test]
 #[ignore = "needs Docker, network and PROBATIVE_OSS_FUZZ=1"]
 async fn a_manifests_oss_fuzz_commit_must_be_on_a_branch_or_tag() {
-    if !enabled() {
-        eprintln!("skipped: set PROBATIVE_OSS_FUZZ=1 to check OSS-Fuzz commits");
-        return;
-    }
+    // An opt-in test fails without its variable rather than pass without
+    // running; `cargo test-docker` skips it by name.
+    assert!(
+        enabled(),
+        "set PROBATIVE_OSS_FUZZ=1 to check OSS-Fuzz commits"
+    );
     let backend = DockerBackend::new(&DockerHost::connect().unwrap());
     let limits = BuildLimits::default();
     let oss_fuzz_repo = RepoUrl::new("https://github.com/google/oss-fuzz").unwrap();

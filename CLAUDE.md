@@ -27,7 +27,7 @@ Current phase: **verdict (F2)**. The Docker sandbox, the `arvo`, `oss_fuzz` and 
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
-cargo test --workspace -- --ignored   # tests that need Docker
+cargo test-docker                      # tests that need Docker, as CI runs them (alias in .cargo/config.toml)
 cargo deny check
 ```
 

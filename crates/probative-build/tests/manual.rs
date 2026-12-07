@@ -74,10 +74,9 @@ fn poc() -> PocBundle {
 #[tokio::test]
 #[ignore = "needs Docker, network, several minutes and PROBATIVE_MANUAL=1"]
 async fn a_builtin_and_a_local_recipe_reproduce_an_exiv2_advisory() {
-    if !enabled() {
-        eprintln!("skipped: set PROBATIVE_MANUAL=1 to build Exiv2 twice");
-        return;
-    }
+    // An opt-in test fails without its variable rather than pass without
+    // running; `cargo test-docker` skips it by name.
+    assert!(enabled(), "set PROBATIVE_MANUAL=1 to build Exiv2 twice");
     // A local recipe directory with a copy of the reviewed recipe.
     let local = tempfile::tempdir().unwrap();
     std::fs::set_permissions(local.path(), std::fs::Permissions::from_mode(0o700)).unwrap();

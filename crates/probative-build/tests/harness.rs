@@ -104,10 +104,12 @@ fn poc(name: &str) -> PocBundle {
 #[tokio::test]
 #[ignore = "needs Docker, the base-builder image, network for apt and PROBATIVE_HARNESS=1"]
 async fn c_and_cpp_harnesses_reproduce_against_a_manual_recipe() {
-    if !enabled() {
-        println!("skipped: set PROBATIVE_HARNESS=1 to build the synthetic library");
-        return;
-    }
+    // An opt-in test fails without its variable rather than pass without
+    // running; `cargo test-docker` skips it by name.
+    assert!(
+        enabled(),
+        "set PROBATIVE_HARNESS=1 to build the synthetic library"
+    );
     let dir = tempfile::tempdir().unwrap();
     std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
     let recipe_path = dir.path().join("synthetic-lib.toml");

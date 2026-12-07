@@ -2,7 +2,7 @@
 
 This document does two things. It names the concrete [ARVO](https://github.com/n132/arvo) cases used to evaluate the Reproduce phase, and it estimates how much of the real memory-safety reports that maintainers receive Probative would be able to handle. The estimate is a decision point: if more than half of the sample falls outside the scope, the plan must propose how to widen it before the Reproduce phase starts.
 
-**Status:** data collected on 2026-11-29. The classification was done by hand by one person, and every number below is an estimate with its sample and its biases stated, not a measurement. The [benchmark](BENCHMARK.md) is where measured results will be published.
+**Status:** data collected on 2026-11-29; group 5 selected on 2026-12-03 and 2026-12-04. The classification was done by hand by one person, and every number in the scope estimate is an estimate with its sample and its biases stated, not a measurement. Measured results are in the [benchmark](BENCHMARK.md).
 
 **Contents:** [ARVO cases](#arvo-cases-for-the-reproduce-phase) · [Scope estimate](#real-world-scope-estimate) · [Proposal](#proposal-to-widen-the-scope) · [Full sample](#appendix-a-full-sample) · [Image digests](#appendix-b-image-digests)
 
@@ -90,9 +90,29 @@ The manifest claims a function that is real and plausible but is not where the f
 
 The remaining groups of the Reproduce phase (plausible false reports and adversarial cases) are synthetic and are built with the sandbox tests, not taken from ARVO.
 
+### Group 5: wide sample (277 cases)
+
+Added in December 2026 to bring the benchmark to 299 real cases, from the same `arvo.db`. The rules are those of [how the cases were chosen](#how-the-cases-were-chosen), sharpened by what the first batch showed:
+
+- **The claim comes from the first report in ARVO's crash output**, not from its `crash_type` label, which disagrees with the output in some cases: libraw 399138502 is labeled heap-use-after-free but reports a heap-buffer-overflow, and rnp 42485965 prints a UBSan out-of-bounds index before the ASan report. Kind and access come from that report; function and file from the top frame of its stack. A first report of an unsigned integer overflow is skipped, as OSS-Fuzz silences it.
+- **The top frame is in the project's own code**: under `/src/<project>/`, and not in a vendored directory inside it (`third_party`, `vendor`, `deps`, `contrib`, `external`, `subprojects` and similar, or a versioned copy such as `ghostscript-9.50`), with at least three project frames in the stack.
+- **Spread over projects and bug kinds**: projects without a case first, then the rarest bug kinds first, with up to four cases per project, each of a different bug kind.
+- **The language is taken from the file of the top frame**, as in group 1.
+- **Repository and commits are read from the images**, from the git checkout in each image's `/src/<project>`, in containers that are never started: the affected commit from the `-vul` image and the fix commit from the `-fix` image. `arvo.db` has a `fix_commit` column, but it is the patch ARVO located, which differed from the `-fix` image's commit in 6 of the 7 cases checked and is sometimes a list of commits. Repositories that the images clone over `git://` are listed with their https equivalent; gnupg was left out because no https mirror was found. Probative's reviewed table of ARVO images records the repository and both commits, and `verify` refuses a manifest that claims anything else.
+
+Expected result: `reproduced`, with the claim `matches` and `fixed_by_commit = true`. Groups 1 and 4 now have fix commits too, so every real case of the benchmark is also a negative case with its fix; that replaces the five cases of group 3.
+
+**Plausible false reports.** Thirty more join the three of the first sample, one for each of thirty cases of this group, spread round robin over bug kinds: the case's real claim (kind, access, function and file) with a short, harmless text input. Expected result: `not_reproduced`.
+
+**Left out, with a proven cause.** libucl 398568085 was selected and then removed before the final run. Its testcase uses UCL's `.include`, `.try_include` and `.load` with relative and glob paths, so it reads other files of the image, and it only crashes when run from the image's working directory (`/src`), not from Probative's empty `/tmp`. Its digests stay in [appendix B](#appendix-b-image-digests).
+
+**Run conditions.** Twenty-two cases of the set are 32-bit (i386) builds. They must run natively, as on OSS-Fuzz's hosts: under the `qemu-i386` emulation that Colima registers, util-linux 42520285 does not crash. The [benchmark](BENCHMARK.md#where-it-runs) lists the settings of the run.
+
+The cases are in [`eval/`](../eval) (`group = "wide"` in `expected.toml`), one directory per case, with the ARVO id, project and language in its notes.
+
 ### Disk and download
 
-The 28 images above add up to about 23 GB compressed, and the largest is 1.6 GB. Cases run one at a time and `--prune-images` deletes each case's images when it finishes, so the disk only has to hold one case at a time.
+The 28 images of groups 1 to 4 add up to about 23 GB compressed, and the largest is 1.6 GB. Group 5 adds the images of 277 more cases. Cases run one at a time and `--prune-images` deletes each case's images when it finishes, so the disk only has to hold one case at a time; `eval/run.sh` does the same one ARVO case at a time, and resumes where it stopped.
 
 ## Real-world scope estimate
 

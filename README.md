@@ -11,11 +11,13 @@
   <a href="https://github.com/christianivanov/probative/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/christianivanov/probative/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0-only" src="https://img.shields.io/badge/license-AGPL--3.0--only-blue"></a>
   <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-orange">
-  <img alt="Written in Rust" src="https://img.shields.io/badge/written%20in-Rust-b7410e">
+  <a href="docs/BENCHMARK.md"><img alt="Benchmark: 0 false reproduced in 331 negative cases" src="https://img.shields.io/badge/benchmark-0%20false%20reproduced%20%C2%B7%20298%2F299%20real%20bugs-2ea44f"></a>
 </p>
 
 <p align="center">
   <a href="#why-probative">Why</a> ·
+  <a href="#benchmark">Benchmark</a> ·
+  <a href="#quickstart">Quickstart</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#a-case-in-one-file">Manifest</a> ·
   <a href="#verdicts">Verdicts</a> ·
@@ -26,19 +28,22 @@
 <br>
 
 <p align="center">
-  <img alt="probative verify reproduces a heap-buffer-overflow write in parse_chunk in 3 of 3 runs, confirms that the fix commit removes it, and signs the verdict" src="docs/assets/verify-demo.svg" width="860">
+  <img alt="A real run of probative verify on curl (ARVO case 42539533): it builds the affected commit, runs the PoC three times, builds the fix commit and runs it three times, and reports reproduced: a heap-buffer-overflow write in strcpy_url, the claim matches, severity hint high, fixed by the commit, verdict signed" src="docs/assets/verify-demo.svg" width="860">
 </p>
 
+**Probative is a self-hosted verifier for the people who receive vulnerability reports:** maintainers of C and C++ projects, and the product security teams and bug bounty triagers who decide what a report is worth.
+
+Give it a report about a memory-safety bug. Probative builds the affected commit with a sanitizer, runs the proof of concept in a locked-down sandbox, and lets the sanitizer decide whether the bug is real. **No person and no language model makes that call.** You get a signed verdict to attach to an issue, send back to the reporter, or hand to anyone who wants to check it for themselves.
+
+> [!NOTE]
+> **It works end to end today.** On [299 real bugs from 159 open-source projects](docs/BENCHMARK.md), Probative built each affected commit, ran its PoC three times and reproduced 298 of them with the finding the case claimed, then confirmed all 298 fixes. In 331 cases where `reproduced` would have been wrong, 33 convincing false reports and 298 fixed builds, it never said `reproduced`. The one miss is `inconclusive`, with its cause found.
+
 > [!IMPORTANT]
-> **Probative is pre-release.** `probative verify` builds the affected commit, runs the PoC three times in the sandbox, lets the oracle decide and signs the verdict, and `probative check` verifies it; the output above is illustrative. Signed pre-release binaries are built from version tags ([docs/RELEASES.md](docs/RELEASES.md)); the full public benchmark is still to come, and commands, file formats and outputs may change. Watch the repository to follow along, and see the [roadmap](#roadmap) for progress.
-
-**Probative is a self-hosted verifier for the people who receive vulnerability reports:** open-source maintainers and product security teams.
-
-Give it a report about a memory-safety bug in a C or C++ project. Probative builds the affected commit with a sanitizer, runs the proof of concept in a locked-down sandbox, and lets the sanitizer decide whether the bug is real. **No person and no language model makes that call.** You get a signed verdict to attach to an issue, send back to the reporter, or hand to anyone who wants to check it for themselves.
+> **Probative is pre-release.** Signed pre-release binaries are built from version tags ([docs/RELEASES.md](docs/RELEASES.md)), but commands, file formats and outputs may still change. The terminal above is a real run on one of the benchmark's cases, a heap-buffer-overflow in curl (ARVO 42539533). Watch the repository to follow along, and see the [roadmap](#roadmap) for progress.
 
 ## Why Probative
 
-Credible vulnerability reports are arriving faster than maintainers can reproduce them. Many are found with automated tools or AI assistance, and they look convincing. Reading a report takes minutes. Reproducing it can take hours: building the right version with the right flags, running an untrusted PoC safely, and working out what actually crashed and where.
+Credible vulnerability reports are arriving faster than maintainers can reproduce them. Many are found with automated tools or AI assistance, and they look convincing. On HackerOne, submissions in March 2026 were 76 % higher than a year earlier, and about three in four were still not confirmed exploitable ([HackerOne](https://www.hackerone.com/press-release/hackerone-introduces-h1-validation-help-enterprises-manage-surge-ai-discovered)). The largest AI and cloud companies are now [funding OpenSSF and Alpha-Omega](https://openssf.org/blog/2026/03/17/leading-tech-coalition-invests-12-5-million-through-openssf-and-alpha-omega-to-strengthen-open-source-security/) partly to help maintainers triage AI-generated security reports. Reading a report takes minutes. Reproducing it can take hours: building the right version with the right flags, running an untrusted PoC safely, and working out what actually crashed and where.
 
 |  | By hand | With Probative |
 | --- | --- | --- |
@@ -82,6 +87,42 @@ Verdicts are canonical JSON ([RFC 8785](https://www.rfc-editor.org/rfc/rfc8785))
 </tr>
 </table>
 
+## Benchmark
+
+Probative is measured in public on real, reproducible vulnerabilities: 299 historical bugs from the [ARVO](https://github.com/n132/arvo) dataset, from 159 C and C++ projects (curl, libxml2, FreeRDP, OpenSSL, harfbuzz, PHP and many more), each with its fix commit, plus 33 plausible false reports. One binary ran every case on one machine.
+
+| | Result |
+| --- | --- |
+| **False `reproduced`** | **0** in 331 negative cases: 0 of 33 false reports (95 % upper bound 10.4 %) and 0 of 298 fixed builds (1.3 %) |
+| **Real bugs reproduced** | 298 of 299 (99.7 %, 95 % CI 98.1 to 99.9 %), every one with the claimed finding |
+| **Fixes confirmed** | 298 of 298 |
+| **Not as expected** | 1 `inconclusive` (`flaky`), caused by the test machine's address-space randomization and reproduced once that was set as on OSS-Fuzz's hosts |
+| **Time** | 213 s per case on average, build and three runs included |
+
+The cases cover heap, stack and global buffer overflows, use-after-free, double free, stack use-after-return, null dereferences, wild accesses and UBSan out-of-bounds indexes, with ASan and UBSan, in C and C++, including 32-bit builds. Every case is a fuzzer input; the other PoC types are tested with synthetic bugs for now. [docs/BENCHMARK.md](docs/BENCHMARK.md) has every case, the method, the limits and the command that reproduces it all; [docs/EVAL_PLAN.md](docs/EVAL_PLAN.md) explains how the cases were chosen.
+
+## Quickstart
+
+You need Linux x86_64 or an Intel Mac, and Docker (on macOS, Colima or Docker Desktop). Download a signed pre-release binary from the [releases page](https://github.com/christianivanov/probative/releases) and verify it as [docs/RELEASES.md](docs/RELEASES.md) shows, or build it from source:
+
+```sh
+cargo install --locked --git https://github.com/christianivanov/probative probative-cli
+```
+
+Then:
+
+```sh
+probative doctor                                                  # checks Docker, the sandbox settings and your configuration
+probative keys init                                               # creates your signing key
+probative init --recipe arvo --type fuzz_input > probative.toml   # a commented manifest to fill in
+probative verify --manifest probative.toml --markdown             # build, run three times, decide, sign
+probative check ~/.local/share/probative/verdicts/<id>.json       # verify a verdict's signature
+```
+
+`verify` exits with 0 for `reproduced`, 10 for `not_reproduced` and 20 for `inconclusive`, and `--markdown` prints a summary to paste into an issue or advisory. `probative check verdict.json --rerun --manifest probative.toml` reproduces a verdict from scratch, and `probative eval eval/` runs a directory of evaluation cases, as the benchmark does. Repositories must be on the allowlist of your [configuration](docs/examples/config.toml) before Probative builds them; `verify` prints the exact line to add.
+
+Probative only talks to Docker through a local Unix socket: `/var/run/docker.sock`, or the `unix://` path in `DOCKER_HOST`. With Colima, run `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` first. On Linux, [rootless Docker](https://docs.docker.com/engine/security/rootless/) is recommended. Builds download code and packages, so run Probative on a network you are comfortable exposing to the build scripts of the projects you verify, not next to internal services or a cloud metadata endpoint.
+
 ## How it works
 
 <p align="center">
@@ -92,7 +133,7 @@ Verdicts are canonical JSON ([RFC 8785](https://www.rfc-editor.org/rfc/rfc8785))
 </p>
 
 1. **Describe the case.** A `probative.toml` manifest names the repository, the affected commit, the PoC and, optionally, what the report claims.
-2. **Build.** Probative compiles the commit with AddressSanitizer or UndefinedBehaviorSanitizer using a trusted recipe: an [OSS-Fuzz](https://github.com/google/oss-fuzz) project, an [ARVO](https://github.com/n132/arvo) image for historical cases, or a manual recipe, either reviewed in this repository or written by you for your own project. Recipes never come from the report, and only commits on the repository's branches or tags are built, so code pushed only to a fork or a pull request never runs.
+2. **Build.** Probative compiles the commit with AddressSanitizer or UndefinedBehaviorSanitizer using a trusted recipe: an [OSS-Fuzz](https://github.com/google/oss-fuzz) project, an [ARVO](https://github.com/n132/arvo) image for historical cases, or a manual recipe, either reviewed in this repository or written by you for your own project. Recipes never come from the report, and only commits on the branches or tags of the repository (and of OSS-Fuzz, for its recipes) are built, so code pushed only to a fork or a pull request never runs.
 3. **Run.** The PoC runs three times as an unprivileged user, with no network, no secrets, no capabilities, a read-only filesystem and strict CPU, memory, process and time limits.
 4. **Decide.** A deterministic oracle parses the sanitizer output, separates the project's frames from runtime and dependency frames, computes a stable deduplication signature and applies a fixed decision table.
 5. **Sign.** The verdict is canonicalized and signed. If you give a fix commit, Probative also checks that the fix makes the crash go away.
@@ -148,35 +189,38 @@ file     = "parser.c"
 Every `verify` run produces a signed JSON verdict with the outcome, the evidence and everything needed to reproduce it. Its format is defined by a [JSON Schema](docs/verdict.schema.json) and is the project's central contract: it does not change without an [architecture decision record](docs/adr/).
 
 <details>
-<summary><b>Excerpt of a signed verdict</b> (illustrative)</summary>
+<summary><b>Excerpt of a signed verdict</b> (the curl run above)</summary>
 
 ```json
 {
   "schema_version": "0.1",
   "outcome": "reproduced",
   "target": {
-    "repo_url": "https://github.com/example/libexample",
-    "commit": "0123456789abcdef0123456789abcdef01234567"
+    "repo_url": "https://github.com/curl/curl",
+    "commit": "ba67f7d65a42e63eccfe0bcc87f82682d6e4cc9e",
+    "fix_commit": "732d093835b165e7534e09fad7ef09e0e6098566"
   },
+  "build": { "recipe": "arvo", "arvo_id": "42539533", "sanitizer": "address", "build_image_digest": "sha256:9b5babc7…" },
   "finding": {
     "sanitizer": "address",
     "kind": "heap-buffer-overflow",
     "access": "write",
-    "top_project_frames": ["parse_chunk", "parse_document", "load_file"]
+    "summary_line": "SUMMARY: AddressSanitizer: heap-buffer-overflow /src/curl/lib/transfer.c:1540:9 in strcpy_url",
+    "top_project_frames": ["strcpy_url", "concat_url", "Curl_follow", "multi_runsingle", "curl_multi_perform"]
   },
   "claim_match": "matches",
-  "severity_hint": { "value": "high", "source": "heuristic" },
-  "fix": { "commit": "89abcdef0123456789abcdef0123456789abcdef", "fixed_by_commit": true },
-  "dedup_signature": "9c1e…",
-  "repro": { "command": "probative verify --manifest probative.toml" },
-  "signature": { "alg": "ed25519", "key_id": "3f9a1c2d4b5e6f70", "value": "…" }
+  "severity_hint": { "value": "high", "source": "heuristic", "rationale": "heap-buffer-overflow write: out-of-bounds write" },
+  "fix": { "commit": "732d093835b165e7534e09fad7ef09e0e6098566", "outcome": "not_reproduced", "fixed_by_commit": true },
+  "dedup_signature": "51fdc67e750a93339afd7b7a15f6badeba39c25e04464be7e9a4474550e9d782",
+  "repro": { "command": "probative verify --manifest probative.toml", "manifest_sha256": "e9baa0fd…" },
+  "signature": { "alg": "ed25519", "key_id": "16087292688e67eb", "value": "IYZCjW/qIxVJukuer0eP…" }
 }
 ```
 
 </details>
 
 <details>
-<summary><b>Summary ready to paste into an issue or advisory</b> (<code>verify --markdown</code>, illustrative)</summary>
+<summary><b>Summary ready to paste into an issue or advisory</b> (<code>verify --markdown</code>, the same case)</summary>
 
 <br>
 
@@ -184,14 +228,19 @@ Every `verify` run produces a signed JSON verdict with the outcome, the evidence
 >
 > | | |
 > | --- | --- |
-> | Finding | `heap-buffer-overflow` (write) in `parse_chunk`, `parser.c` |
-> | Runs | 3 of 3, same signature |
+> | Result | `reproduced` |
+> | Target | `https://github.com/curl/curl` at `ba67f7d65a42` |
+> | Finding | `heap-buffer-overflow` (write) in `strcpy_url` ← `concat_url` ← `Curl_follow` (AddressSanitizer) |
+> | Runs | 3 of 3 with the same signature |
 > | Report claim | matches |
-> | Fix `89abcde` | removes the crash |
 > | Severity hint | high (heuristic) |
-> | Verdict | `0192c5e0-…`, signed by key `3f9a1c2d4b5e6f70` |
+> | Fix `732d093835b1` | removes the crash |
+> | Duplicates | 1 earlier verdict(s) with the same signature |
+> | Verdict | `01a25067-b8b2-752e-9c98-d69c48109faf`, signed by key `16087292688e67eb` |
 >
-> Re-run with `probative verify --manifest probative.toml`. Confidential until disclosure.
+> Re-run with `probative verify --manifest probative.toml`, or check the signed verdict with `probative check`. Confidential until disclosure: do not post it publicly while the report is under embargo.
+
+The second run of the same case found the first verdict by its signature: that is the `Duplicates` line.
 
 </details>
 
@@ -213,10 +262,10 @@ $ probative check verdict.json --rerun --manifest probative.toml
 
 | Planned for the first release | Not yet |
 | --- | --- |
-| C and C++ projects that build with clang | Other languages (designed for it; Rust is the first candidate) |
+| C and C++ projects that build with clang | Other languages (the oracle interface is designed for them) |
 | AddressSanitizer and UndefinedBehaviorSanitizer findings | Logic bugs, web applications |
 | Fuzzer inputs, CLI invocations, C/C++ harnesses and loopback network PoCs in C, C++ or Python | PoCs that need the internet or external services |
-| Linux x86_64 containers (Docker, Docker rootless, Colima) | arm64 hosts |
+| Linux x86_64 containers (Docker, Docker rootless, Colima) | arm64 hosts, Apple Silicon included |
 | A single binary for Linux and macOS, with signed releases | |
 
 ## Roadmap
@@ -225,14 +274,10 @@ $ probative check verdict.json --rerun --manifest probative.toml
 | :-: | --- | --- |
 | ✅ | **Design** | [Threat model](docs/THREAT_MODEL.md), [architecture decision records](docs/adr/), [manifest](docs/manifest.schema.json) and [verdict](docs/verdict.schema.json) schemas, core types, [evaluation plan](docs/EVAL_PLAN.md) |
 | ✅ | **Reproduce** | Hardened Docker sandbox; a first end-to-end reproduction with ARVO images; sanitizer builds from OSS-Fuzz, manual and operator-local recipes |
-| 🚧 | **Verdict** | Sanitizer parser, deterministic oracle, deduplication, Ed25519 signing and `check`; harness and network PoCs; a guide to verifying verdicts without trusting their producer; a public benchmark; Markdown summaries; `probative init`; signed releases (static Linux binary, macOS, Homebrew) and a GitHub Action |
+| 🚧 | **Verdict** | Done: sanitizer parser, deterministic oracle, deduplication, Ed25519 signing and `check`; harness and network PoCs; a guide to verifying verdicts without trusting their producer; [a public benchmark](docs/BENCHMARK.md) on 299 real bugs; Markdown summaries; `probative init`; signed pre-releases (static Linux binary, macOS Intel). Still to come: a GitHub Action, and benchmark groups with real curl reports, adversarial cases and network PoCs |
 | ⬜ | **Assist** | Optional LLM-assisted manifest drafting and an [MCP](https://modelcontextprotocol.io) server |
 | ⬜ | **Harden** | A Firecracker microVM backend, required before running untrusted third-party PoCs anywhere other than the operator's own machine; GitHub Security Advisories integration |
-| ⬜ | **Beyond C and C++** | New ecosystems through the same oracle interface ([ADR-008](docs/adr/008-extensibility.md)), starting with Rust, only after the benchmark is public |
-
-### Benchmark
-
-The evaluation set is built from real, publicly reproducible vulnerabilities: hundreds of historical cases from [ARVO](https://github.com/n132/arvo) and real reports against curl. The results will be published with confidence intervals, the number of false `reproduced` verdicts and the coverage by PoC type, and anyone will be able to reproduce them with one command. **The success criterion is zero false `reproduced` verdicts.** See [docs/BENCHMARK.md](docs/BENCHMARK.md) for the method and [docs/EVAL_PLAN.md](docs/EVAL_PLAN.md) for the cases and the scope estimate.
+| ⬜ | **Beyond C and C++** | New ecosystems through the same oracle interface ([ADR-008](docs/adr/008-extensibility.md)) |
 
 ## FAQ
 
@@ -286,24 +331,22 @@ One crash can be noise. Requiring the same deduplication signature in at least t
 
 <br>
 
-Yes, for fuzzer inputs, CLI invocations, C/C++ harnesses and loopback network PoCs, from source or with a signed pre-release binary for Linux x86_64 or macOS Intel: [docs/RELEASES.md](docs/RELEASES.md) shows how to verify it before use. `probative keys init` creates your signing key. `probative init --recipe <recipe> --type <type>` prints a commented manifest template to fill in. `probative verify --manifest probative.toml` builds the affected commit with any of the three recipes, runs the PoC three times in the sandbox, lets the oracle decide, and signs and stores the verdict; its exit code is 0 for `reproduced`, 10 for `not_reproduced` and 20 for `inconclusive`, and `--markdown` prints a summary to paste into an issue or advisory. `probative check verdict.json` verifies a verdict's signature and says whether you trust its key, and `--rerun --manifest probative.toml` reproduces it from scratch. `probative eval eval/` runs a directory of evaluation cases and writes a report like the one in [docs/BENCHMARK.md](docs/BENCHMARK.md). `probative recipes list` shows the build recipes you can use and where each one comes from. `probative doctor` reads your configuration and checks the host, the Docker daemon (Linux x86_64 containers, seccomp, rootless mode, CPUs and memory), the network the builds will use and the base images. It never pulls an image or starts a container.
+Yes: see the [Quickstart](#quickstart). It handles fuzzer inputs, CLI invocations, C/C++ harnesses and loopback network PoCs, with OSS-Fuzz projects, ARVO images or a manual recipe. `probative recipes list` shows the build recipes you can use, and `probative doctor` checks the host, the Docker daemon (Linux x86_64 containers, seccomp, rootless mode, CPUs and memory), the network the builds will use and the base images, without pulling an image or starting a container. Apple Silicon Macs are not supported yet: emulated x86_64 can change results.
 
-```sh
-cargo install --locked --git https://github.com/christianivanov/probative probative-cli
-probative doctor
-probative keys init
-probative init --recipe arvo --type fuzz_input > probative.toml   # then fill it in
-probative verify --manifest probative.toml --markdown
-probative check ~/.local/share/probative/verdicts/<id>.json
-```
+</details>
 
-Probative only talks to Docker through a local Unix socket: `/var/run/docker.sock`, or the `unix://` path in `DOCKER_HOST`. With Colima, run `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` first. On Linux, [rootless Docker](https://docs.docker.com/engine/security/rootless/) is recommended. Builds download code and packages, so run Probative on a network you are comfortable exposing to the build scripts of the projects you verify, not next to internal services or a cloud metadata endpoint. The configuration file is optional; [docs/examples/config.toml](docs/examples/config.toml) lists every setting with its default.
+<details>
+<summary><b>Where does the name come from?</b></summary>
+
+<br>
+
+In law, *probative* evidence is evidence that tends to prove something. A verdict is meant to be exactly that: evidence that anyone can weigh and re-run, not an opinion.
 
 </details>
 
 ## Contributing
 
-Probative is at the stage where design feedback matters most. If you maintain a C or C++ project and triage security reports, we would love to hear how you do it today: please [open an issue](https://github.com/christianivanov/probative/issues).
+**Try it on the reports you receive.** If you maintain a C or C++ project, or work on a product security or bug bounty team that triages memory-safety reports, Probative is ready to be tried on real ones, and how it does on them is what will shape it next: what it got right, what came out `inconclusive` and why, and what your reports need that it cannot do yet. Write to [ivanov.christian@gmail.com](mailto:ivanov.christian@gmail.com), or [open an issue](https://github.com/christianivanov/probative/issues) for anything that can be public. Embargoed reports never need to leave your machine: tell us about the outcome, not the bug.
 
 We are not accepting code contributions yet. See [CONTRIBUTING.md](CONTRIBUTING.md) for how that will work.
 
@@ -316,10 +359,6 @@ To report a vulnerability **in Probative itself**, see [SECURITY.md](SECURITY.md
 ## Acknowledgements
 
 Probative stands on the shoulders of the [LLVM sanitizers](https://clang.llvm.org/docs/AddressSanitizer.html), [libFuzzer](https://llvm.org/docs/LibFuzzer.html), [OSS-Fuzz](https://github.com/google/oss-fuzz) and the [ARVO](https://github.com/n132/arvo) dataset of reproducible vulnerabilities.
-
-## Why "Probative"?
-
-In law, *probative value* is how much a piece of evidence actually proves. Every verdict Probative produces is meant to carry exactly that.
 
 ## License
 

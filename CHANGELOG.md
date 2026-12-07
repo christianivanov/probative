@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - A GitHub Action ([docs/ACTION.md](docs/ACTION.md)): it downloads a Probative release, checks its Sigstore signature and checksum, runs `verify` on a manifest and publishes only the signed verdict and its summary. A workflow runs it on an ARVO case after each release. Threat model C20.
+- Network PoCs from a report run as they are. Manifest version 0.2 adds `poc.port`, the port the report's script uses, and `poc.peer_argv`, the script's own arguments with `{port}` replaced. A server PoC is ready when it prints `PROBATIVE-READY` or when a probe finds it listening on the port, over TCP or UDP. The probe reads the namespace's socket tables from a separate hardened container and never connects. Verdicts record both fields; only those verdicts are version 0.2, and every other verdict stays 0.1. Threat model C19.
 
 ### Changed
 

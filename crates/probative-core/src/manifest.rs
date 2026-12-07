@@ -11,8 +11,11 @@ use crate::domain::{Access, BugKind, FoundWith, Lang, NetRole, PeerLang, Sanitiz
 use crate::error::ManifestError;
 use crate::values::{GitSha, RelPath, RepoUrl, Sha256};
 
-/// The only manifest format version this release reads.
-pub const SCHEMA_VERSION: &str = "0.1";
+/// The newest manifest format version, which `probative init` writes.
+pub const SCHEMA_VERSION: &str = "0.2";
+/// Every manifest format version this release reads. Version 0.2 adds
+/// `poc.port` and `poc.peer_argv`; a 0.1 manifest cannot use them.
+pub const SCHEMA_VERSIONS: [&str; 2] = ["0.1", "0.2"];
 
 /// Maximum number of `argv` elements.
 pub const MAX_ARGV: usize = 64;
@@ -28,7 +31,7 @@ pub const PORT_PLACEHOLDER: &str = "{port}";
 /// A validated manifest.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Manifest {
-    /// Always [`SCHEMA_VERSION`].
+    /// One of [`SCHEMA_VERSIONS`].
     pub schema_version: String,
     /// What to build.
     pub target: Target,
@@ -134,6 +137,12 @@ pub enum PocSpec {
         binary: String,
         /// Arguments for the binary; must contain [`PORT_PLACEHOLDER`].
         argv: Vec<String>,
+        /// The loopback port the PoC uses, as the report wrote it, instead of
+        /// one Probative chooses. Version 0.2.
+        port: Option<u16>,
+        /// Arguments for the PoC itself, where [`PORT_PLACEHOLDER`] is
+        /// replaced by the port. Version 0.2.
+        peer_argv: Vec<String>,
     },
 }
 
@@ -236,6 +245,8 @@ struct RawPoc {
     stdin: Option<bool>,
     lang: Option<String>,
     role: Option<String>,
+    port: Option<i64>,
+    peer_argv: Option<Vec<String>>,
 }
 
 #[derive(Deserialize)]
@@ -331,24 +342,33 @@ fn text(
     }
 }
 
-/// Shared `argv` limits for `cli` and `network` PoCs.
-fn check_argv(argv: &[String]) -> Result<(), ManifestError> {
+/// Shared argument limits: `argv` of `cli` and `network` PoCs and
+/// `peer_argv` of `network` PoCs.
+fn check_argv(field: &'static str, argv: &[String]) -> Result<(), ManifestError> {
     if argv.len() > MAX_ARGV {
         return Err(invalid(
-            "poc.argv",
+            field,
             format!("must have at most {MAX_ARGV} elements"),
         ));
     }
     if argv.iter().any(|arg| arg.len() > MAX_ARG_BYTES) {
         return Err(invalid(
-            "poc.argv",
+            field,
             format!("elements must be at most {MAX_ARG_BYTES} bytes"),
         ));
     }
     if argv.iter().any(|arg| arg.contains('\0')) {
-        return Err(invalid("poc.argv", "elements must not contain NUL bytes"));
+        return Err(invalid(field, "elements must not contain NUL bytes"));
     }
     Ok(())
+}
+
+/// A loopback port declared in the manifest: 1 to 65535.
+fn loopback_port(value: i64) -> Result<u16, ManifestError> {
+    u16::try_from(value)
+        .ok()
+        .filter(|port| *port != 0)
+        .ok_or_else(|| invalid("poc.port", "must be a port number from 1 to 65535"))
 }
 
 /// Languages of harness PoCs, which Probative compiles: C and C++.
@@ -401,10 +421,15 @@ impl Manifest {
     pub fn from_toml_str(text: &str) -> Result<Self, ManifestError> {
         let raw: RawManifest = toml::from_str(text)?;
 
-        if raw.schema_version != SCHEMA_VERSION {
+        if !SCHEMA_VERSIONS.contains(&raw.schema_version.as_str()) {
             return Err(ManifestError::SchemaVersion {
                 found: raw.schema_version.chars().take(32).collect(),
             });
+        }
+        if raw.schema_version == "0.1" {
+            const WHY: &str = "with schema_version = \"0.1\" (it needs \"0.2\")";
+            forbid("poc.port", &raw.poc.port, WHY)?;
+            forbid("poc.peer_argv", &raw.poc.peer_argv, WHY)?;
         }
 
         Ok(Self {
@@ -500,6 +525,8 @@ impl Manifest {
                 forbid("poc.stdin", &raw.stdin, WHY)?;
                 forbid("poc.lang", &raw.lang, WHY)?;
                 forbid("poc.role", &raw.role, WHY)?;
+                forbid("poc.port", &raw.port, WHY)?;
+                forbid("poc.peer_argv", &raw.peer_argv, WHY)?;
                 let target = required("poc.fuzz_target", raw.fuzz_target, WHY)?;
                 Ok(PocSpec::FuzzInput {
                     file,
@@ -512,10 +539,12 @@ impl Manifest {
                 forbid("poc.fuzz_target", &raw.fuzz_target, WHY)?;
                 forbid("poc.lang", &raw.lang, WHY)?;
                 forbid("poc.role", &raw.role, WHY)?;
+                forbid("poc.port", &raw.port, WHY)?;
+                forbid("poc.peer_argv", &raw.peer_argv, WHY)?;
                 let binary = required("poc.binary", raw.binary, WHY)?;
                 let stdin = raw.stdin.unwrap_or(false);
                 let argv = raw.argv.unwrap_or_default();
-                check_argv(&argv)?;
+                check_argv("poc.argv", &argv)?;
                 if !stdin && !argv.iter().any(|arg| arg.contains(POC_PLACEHOLDER)) {
                     return Err(invalid(
                         "poc.argv",
@@ -537,6 +566,8 @@ impl Manifest {
                 forbid("poc.argv", &raw.argv, WHY)?;
                 forbid("poc.stdin", &raw.stdin, WHY)?;
                 forbid("poc.role", &raw.role, WHY)?;
+                forbid("poc.port", &raw.port, WHY)?;
+                forbid("poc.peer_argv", &raw.peer_argv, WHY)?;
                 let lang = required("poc.lang", raw.lang, WHY)?;
                 Ok(PocSpec::Harness {
                     file,
@@ -552,13 +583,16 @@ impl Manifest {
                 let lang = required("poc.lang", raw.lang, WHY)?;
                 let binary = required("poc.binary", raw.binary, WHY)?;
                 let argv = required("poc.argv", raw.argv, WHY)?;
-                check_argv(&argv)?;
+                check_argv("poc.argv", &argv)?;
                 if !argv.iter().any(|arg| arg.contains(PORT_PLACEHOLDER)) {
                     return Err(invalid(
                         "poc.argv",
                         "must contain {port} somewhere, so the binary uses the loopback port",
                     ));
                 }
+                let port = raw.port.map(loopback_port).transpose()?;
+                let peer_argv = raw.peer_argv.unwrap_or_default();
+                check_argv("poc.peer_argv", &peer_argv)?;
                 Ok(PocSpec::Network {
                     file,
                     sha256: sha,
@@ -570,6 +604,8 @@ impl Manifest {
                     lang: peer_lang(&lang)?,
                     binary: binary_name("poc.binary", binary)?,
                     argv,
+                    port,
+                    peer_argv,
                 })
             }
             _ => Err(invalid(
@@ -825,12 +861,14 @@ fuzz_target = "parse_fuzzer"
     // schema_version
 
     #[test]
-    fn schema_version_must_be_0_1() {
+    fn schema_version_must_be_0_1_or_0_2() {
         let text = with(BASE, "schema_version = \"0.1\"", "schema_version = \"1.0\"");
         assert!(matches!(
             parse(&text),
             Err(ManifestError::SchemaVersion { .. })
         ));
+        let newer = with(BASE, "schema_version = \"0.1\"", "schema_version = \"0.2\"");
+        assert_eq!(parse(&newer).unwrap().schema_version, "0.2");
     }
 
     // Unknown keys and [extensions]
@@ -1278,6 +1316,64 @@ argv = ["--fetch", "http://127.0.0.1:{port}/"]
             &format!("[{many}]"),
         );
         assert_eq!(invalid_field(&text), "poc.argv");
+    }
+
+    #[test]
+    fn network_takes_the_report_port_and_peer_arguments_from_version_0_2() {
+        let v2 = with(
+            NETWORK,
+            "schema_version = \"0.1\"",
+            "schema_version = \"0.2\"",
+        );
+        match parse(&v2).unwrap().poc {
+            PocSpec::Network {
+                port, peer_argv, ..
+            } => {
+                assert_eq!(port, None);
+                assert!(peer_argv.is_empty());
+            }
+            other => panic!("expected a network PoC, got {other:?}"),
+        }
+        let both = format!("{v2}port = 8000\npeer_argv = [\"127.0.0.1\", \"{{port}}\"]\n");
+        match parse(&both).unwrap().poc {
+            PocSpec::Network {
+                port, peer_argv, ..
+            } => {
+                assert_eq!(port, Some(8000));
+                assert_eq!(peer_argv, ["127.0.0.1", "{port}"]);
+            }
+            other => panic!("expected a network PoC, got {other:?}"),
+        }
+        for bad in ["0", "65536", "-1"] {
+            let text = format!("{v2}port = {bad}\n");
+            assert_eq!(invalid_field(&text), "poc.port", "{bad}");
+        }
+        assert_toml_error(&format!("{v2}port = \"8000\"\n"), "port");
+        let nul = format!("{v2}peer_argv = [\"a\\u0000\"]\n");
+        assert_eq!(invalid_field(&nul), "poc.peer_argv");
+        let many = vec!["\"x\""; MAX_ARGV + 1].join(", ");
+        assert_eq!(
+            invalid_field(&format!("{v2}peer_argv = [{many}]\n")),
+            "poc.peer_argv"
+        );
+
+        // A 0.1 manifest cannot use them, and other PoC types never can.
+        assert_eq!(
+            forbidden_field(&format!("{NETWORK}port = 8000\n")),
+            "poc.port"
+        );
+        assert_eq!(
+            forbidden_field(&format!("{NETWORK}peer_argv = [\"x\"]\n")),
+            "poc.peer_argv"
+        );
+        for base in [CLI, HARNESS] {
+            let v2 = with(base, "schema_version = \"0.1\"", "schema_version = \"0.2\"");
+            assert_eq!(forbidden_field(&format!("{v2}port = 8000\n")), "poc.port");
+            assert_eq!(
+                forbidden_field(&format!("{v2}peer_argv = [\"x\"]\n")),
+                "poc.peer_argv"
+            );
+        }
     }
 
     #[test]

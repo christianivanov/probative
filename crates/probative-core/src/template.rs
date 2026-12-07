@@ -6,6 +6,8 @@
 
 use std::fmt::Write as _;
 
+use crate::manifest::SCHEMA_VERSION;
+
 /// The recipes a template can be made for.
 pub const RECIPES: [&str; 3] = ["oss_fuzz", "arvo", "manual"];
 /// The PoC types a template can be made for.
@@ -36,7 +38,7 @@ pub fn template(recipe: &str, poc_type: &str) -> Result<String, TemplateError> {
         t,
         "# probative.toml: one verification case. Replace every \"<…>\" value.\n\
          # Paths are relative to this file. See docs/manifest.schema.json.\n\
-         schema_version = \"0.1\"\n\n\
+         schema_version = \"{SCHEMA_VERSION}\"\n\n\
          [target]\n\
          # The repository, exactly as in [allowlist] repos of your configuration.\n\
          repo_url = \"<https://github.com/owner/project>\"\n\
@@ -126,9 +128,13 @@ pub fn template(recipe: &str, poc_type: &str) -> Result<String, TemplateError> {
                  lang = \"python\"\n\
                  # A binary declared in the recipe's [binaries].\n\
                  binary = \"<binary>\"\n\
-                 # {{port}} is the loopback port Probative chooses; the PoC reads it from\n\
-                 # PROBATIVE_PORT and prints PROBATIVE-READY when it is listening.\n\
-                 argv = [\"<argument>\", \"{{port}}\"]"
+                 # {{port}} is the loopback port: the PoC reads it from PROBATIVE_PORT.\n\
+                 argv = [\"<argument>\", \"{{port}}\"]\n\
+                 # Optional, for a report's script used as it is: the port it listens on\n\
+                 # or connects to, instead of one Probative chooses.\n\
+                 # port = 8000\n\
+                 # Optional: arguments for the PoC; {{port}} is replaced by the port.\n\
+                 # peer_argv = [\"127.0.0.1\", \"{{port}}\"]"
             );
         }
     }

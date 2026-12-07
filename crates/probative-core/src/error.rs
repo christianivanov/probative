@@ -69,7 +69,9 @@ pub enum ManifestError {
     #[error("invalid manifest: {0}")]
     Toml(#[from] toml::de::Error),
     /// `schema_version` is not supported.
-    #[error("unsupported schema_version {found:?}; this version of Probative reads \"0.1\"")]
+    #[error(
+        "unsupported schema_version {found:?}; this version of Probative reads \"0.1\" and \"0.2\""
+    )]
     SchemaVersion {
         /// The version found in the manifest, shortened.
         found: String,

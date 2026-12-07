@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Probative verdict, version 0.1",
+  "title": "Probative verdict, versions 0.1 and 0.2",
   "description": "Signed result of verifying one manifest. The signature covers the RFC 8785 (JCS) serialization of the verdict without its signature field. Conventions: sections that do not apply (inconclusive_reason, inconclusive_detail, finding, severity_hint, fix) are omitted; values that may be missing inside an object (exit_code, signature, event, fix_commit, dedup_signature) are null.",
   "type": "object",
   "additionalProperties": false,
@@ -22,7 +22,10 @@
     "signature"
   ],
   "properties": {
-    "schema_version": { "const": "0.1" },
+    "schema_version": {
+      "description": "Verdict format version. 0.2 adds poc.port and poc.peer_argv; Probative writes 0.2 only for a verdict that has one of them.",
+      "enum": ["0.1", "0.2"]
+    },
     "id": {
       "description": "UUID v7.",
       "type": "string",
@@ -108,20 +111,32 @@
         "binary": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.+-]{0,127}$" },
         "argv": { "type": "array", "maxItems": 64, "items": { "type": "string", "maxLength": 4096 } },
         "lang": { "enum": ["c", "cpp", "python"] },
-        "role": { "enum": ["server", "client"] }
+        "role": { "enum": ["server", "client"] },
+        "port": {
+          "description": "Version 0.2: the loopback port the manifest gave for a network PoC.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "peer_argv": {
+          "description": "Version 0.2: the network PoC's own arguments, with {port} unreplaced.",
+          "type": "array",
+          "maxItems": 64,
+          "items": { "type": "string", "maxLength": 4096 }
+        }
       },
       "allOf": [
         {
           "if": { "required": ["type"], "properties": { "type": { "const": "fuzz_input" } } },
-          "then": { "required": ["fuzz_target"], "properties": { "binary": false, "argv": false, "lang": false, "role": false } }
+          "then": { "required": ["fuzz_target"], "properties": { "binary": false, "argv": false, "lang": false, "role": false, "port": false, "peer_argv": false } }
         },
         {
           "if": { "required": ["type"], "properties": { "type": { "const": "cli" } } },
-          "then": { "required": ["binary", "argv"], "properties": { "fuzz_target": false, "lang": false, "role": false } }
+          "then": { "required": ["binary", "argv"], "properties": { "fuzz_target": false, "lang": false, "role": false, "port": false, "peer_argv": false } }
         },
         {
           "if": { "required": ["type"], "properties": { "type": { "const": "harness" } } },
-          "then": { "required": ["lang"], "properties": { "fuzz_target": false, "binary": false, "argv": false, "role": false, "lang": { "enum": ["c", "cpp"] } } }
+          "then": { "required": ["lang"], "properties": { "fuzz_target": false, "binary": false, "argv": false, "role": false, "port": false, "peer_argv": false, "lang": { "enum": ["c", "cpp"] } } }
         },
         {
           "if": { "required": ["type"], "properties": { "type": { "const": "network" } } },
@@ -255,6 +270,11 @@
     "inconclusive_detail": ["inconclusive_reason"]
   },
   "allOf": [
+    {
+      "description": "poc.port and poc.peer_argv need version 0.2.",
+      "if": { "required": ["schema_version"], "properties": { "schema_version": { "const": "0.1" } } },
+      "then": { "properties": { "poc": { "properties": { "port": false, "peer_argv": false } } } }
+    },
     {
       "description": "inconclusive_reason is present if and only if the outcome is inconclusive.",
       "if": { "required": ["outcome"], "properties": { "outcome": { "const": "inconclusive" } } },

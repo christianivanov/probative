@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Probative manifest (probative.toml), version 0.1",
+  "title": "Probative manifest (probative.toml), versions 0.1 and 0.2",
   "description": "Describes one reproducible memory-safety vulnerability report: the target commit, how to build it, the proof of concept and, optionally, what the report claims. Written in TOML; this schema validates its JSON data model. Paths are relative to the manifest's directory. Some rules can only be checked by Probative itself: symlink resolution, PoC size and hash, argv lengths in bytes, and the repository allowlist.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "target", "build", "poc"],
   "properties": {
     "schema_version": {
-      "description": "Manifest format version.",
-      "const": "0.1"
+      "description": "Manifest format version. 0.2 adds poc.port and poc.peer_argv; a 0.1 manifest cannot use them.",
+      "enum": ["0.1", "0.2"]
     },
     "target": {
       "type": "object",
@@ -88,7 +88,7 @@
       "required": ["type", "file"],
       "properties": {
         "type": {
-          "description": "fuzz_input: input file for a fuzz target. cli: invocation of a binary declared by the recipe. harness: C or C++ program linked against the library. network: a C or C++ program that acts as a server or client for the project's binary, over loopback only.",
+          "description": "fuzz_input: input file for a fuzz target. cli: invocation of a binary declared by the recipe. harness: C or C++ program linked against the library. network: a C, C++ or Python program that acts as a server or client for the project's binary, over loopback only.",
           "enum": ["fuzz_input", "cli", "harness", "network"]
         },
         "file": { "$ref": "#/$defs/relPath" },
@@ -122,6 +122,18 @@
         "role": {
           "description": "For network PoCs. server: the PoC listens and the project's binary connects to it. client: the project's binary listens and the PoC connects.",
           "enum": ["server", "client"]
+        },
+        "port": {
+          "description": "For network PoCs, version 0.2. The loopback port the PoC uses, as the report wrote it; without it, Probative chooses a random port. Either way the port replaces {port} and is in PROBATIVE_PORT.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "peer_argv": {
+          "description": "For network PoCs, version 0.2. Arguments for the PoC itself; {port} is replaced by the port. Same limits as argv.",
+          "type": "array",
+          "maxItems": 64,
+          "items": { "type": "string", "maxLength": 4096, "pattern": "^[^\\u0000]*$" }
         }
       },
       "allOf": [
@@ -129,14 +141,14 @@
           "if": { "required": ["type"], "properties": { "type": { "const": "fuzz_input" } } },
           "then": {
             "required": ["fuzz_target"],
-            "properties": { "binary": false, "argv": false, "stdin": false, "lang": false, "role": false }
+            "properties": { "binary": false, "argv": false, "stdin": false, "lang": false, "role": false, "port": false, "peer_argv": false }
           }
         },
         {
           "if": { "required": ["type"], "properties": { "type": { "const": "cli" } } },
           "then": {
             "required": ["binary"],
-            "properties": { "fuzz_target": false, "lang": false, "role": false },
+            "properties": { "fuzz_target": false, "lang": false, "role": false, "port": false, "peer_argv": false },
             "if": {
               "required": ["stdin"],
               "properties": { "stdin": { "const": true } }
@@ -160,6 +172,8 @@
               "argv": false,
               "stdin": false,
               "role": false,
+              "port": false,
+              "peer_argv": false,
               "lang": { "description": "Harness PoCs are compiled: C or C++ only.", "enum": ["c", "cpp"] }
             }
           }
@@ -204,6 +218,13 @@
       "type": "object"
     }
   },
+  "allOf": [
+    {
+      "description": "poc.port and poc.peer_argv need version 0.2.",
+      "if": { "required": ["schema_version"], "properties": { "schema_version": { "const": "0.1" } } },
+      "then": { "properties": { "poc": { "properties": { "port": false, "peer_argv": false } } } }
+    }
+  ],
   "$defs": {
     "gitSha": {
       "type": "string",

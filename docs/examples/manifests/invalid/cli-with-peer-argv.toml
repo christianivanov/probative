@@ -1,0 +1,17 @@
+# peer_argv is only for network PoCs.
+schema_version = "0.2"
+
+[target]
+repo_url = "https://github.com/example/tool"
+commit = "0123456789abcdef0123456789abcdef01234567"
+
+[build]
+recipe = "manual"
+manual = "tool-cli"
+
+[poc]
+type = "cli"
+file = "poc/input"
+binary = "tool"
+argv = ["--check", "{poc}"]
+peer_argv = ["x"]

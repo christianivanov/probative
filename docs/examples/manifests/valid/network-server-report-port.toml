@@ -1,0 +1,19 @@
+# A report's server script used as it is (version 0.2): it takes its port as an argument.
+schema_version = "0.2"
+
+[target]
+repo_url = "https://github.com/example/httpclient"
+commit = "0123456789abcdef0123456789abcdef01234567"
+
+[build]
+recipe = "manual"
+manual = "httpclient-cli"
+
+[poc]
+type = "network"
+role = "server"
+file = "poc/evil-server.py"
+lang = "python"
+binary = "httpclient"
+argv = ["--fetch", "http://127.0.0.1:{port}/"]
+peer_argv = ["127.0.0.1", "{port}"]

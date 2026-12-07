@@ -194,7 +194,8 @@ impl std::fmt::Debug for HarnessPlan {
     }
 }
 
-/// The line a server PoC prints on its standard output when it is ready.
+/// The line a server PoC may print on its standard output when it is ready.
+/// A server is also ready once it listens on the port (see [`PeerSpec`]).
 pub const PEER_READY: &str = "PROBATIVE-READY";
 /// The variable that holds the loopback port of a network PoC.
 pub const PORT_VARIABLE: &str = "PROBATIVE_PORT";
@@ -207,10 +208,13 @@ pub struct PeerSpec {
     pub image: RunImage,
     /// How it runs, with [`PORT_VARIABLE`] set.
     pub exec: ExecSpec,
-    /// Whether the PoC is a server: it starts first and must print
-    /// [`PEER_READY`] on its standard output before the target starts.
-    /// Otherwise the target starts first and the PoC connects to it.
+    /// Whether the PoC is a server: it starts first, and the target starts
+    /// once the PoC prints [`PEER_READY`] on its standard output or has a
+    /// TCP socket listening on [`PeerSpec::port`] or a UDP socket bound to
+    /// it. Otherwise the target starts first and the PoC connects to it.
     pub server: bool,
+    /// The loopback port of the run.
+    pub port: u16,
 }
 
 /// A build image: the instrumented project, before the PoC is added.
@@ -413,8 +417,8 @@ pub trait SandboxBackend: Send + Sync {
     /// Runs a network PoC: `peer` and the target `exec` in two hardened
     /// containers that share only a loopback interface, with separate
     /// process and file system namespaces. Only the target's output is
-    /// recorded; the peer's is discarded. A server peer that does not print
-    /// [`PEER_READY`] in time gives a run that timed out.
+    /// recorded; the peer's is discarded. A server peer that is not ready in
+    /// time (see [`PeerSpec::server`]) gives a run that timed out.
     async fn run_pair(
         &self,
         image: &RunImage,

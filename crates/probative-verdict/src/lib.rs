@@ -24,8 +24,8 @@ pub use keys::{
 };
 pub use store::{IndexEntry, Store};
 pub use verdict::{
-    BuildFacts, PocFacts, SCHEMA_VERSION, SignedVerdict, UnsignedVerdict, VerdictContext,
-    VerdictError,
+    BuildFacts, PocFacts, SCHEMA_VERSION, SCHEMA_VERSIONS, SignedVerdict, UnsignedVerdict,
+    VerdictContext, VerdictError,
 };
 
 /// The verdict JSON Schema, compiled in. `verdict.schema.json` in this crate

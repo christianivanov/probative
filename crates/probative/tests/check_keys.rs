@@ -81,6 +81,8 @@ fn verdict(key_path: &Path) -> serde_json::Value {
             argv: Some(vec!["{poc}".into()]),
             lang: None,
             role: None,
+            port: None,
+            peer_argv: None,
         },
         run_image_digest: Some(digest('c')),
     };

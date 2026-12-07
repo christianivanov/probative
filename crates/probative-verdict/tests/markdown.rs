@@ -68,6 +68,8 @@ fn context() -> VerdictContext {
             argv: None,
             lang: None,
             role: None,
+            port: None,
+            peer_argv: None,
         },
         run_image_digest: Some(digest('c')),
     }

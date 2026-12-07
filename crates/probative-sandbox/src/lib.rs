@@ -15,6 +15,7 @@ pub mod docker;
 pub mod docker_backend;
 mod docker_build;
 pub mod plan;
+mod sockets;
 
 pub use backend::{
     BuildPlan, BuiltImage, ExecSpec, HARNESS_BINARY, HARNESS_SOURCE_DIR, HarnessPlan, ImageDigest,

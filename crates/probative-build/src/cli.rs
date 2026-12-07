@@ -64,6 +64,15 @@ pub fn network_target_exec(
     Ok(ExecSpec::new(full, Some(SYMBOLIZER.to_owned()))?)
 }
 
+/// The arguments of a network PoC itself, from the manifest's `peer_argv`,
+/// with `{port}` replaced by the loopback port of the run.
+pub fn network_peer_args(peer_argv: &[String], port: u16) -> Vec<String> {
+    peer_argv
+        .iter()
+        .map(|arg| arg.replace(PORT_PLACEHOLDER, &port.to_string()))
+        .collect()
+}
+
 /// How a C or C++ network PoC is compiled: no sanitizer and no project
 /// flags, since it is the peer, not the target. Its source is the PoC file.
 pub fn network_peer_compile(
@@ -133,6 +142,11 @@ xmllint = "/src/example/xmllint"
             ]
         );
         assert!(network_target_exec(&recipe(), "curl", &args, 1).is_err());
+        assert_eq!(
+            network_peer_args(&["127.0.0.1".to_owned(), "{port}".to_owned()], 8000),
+            ["127.0.0.1", "8000"]
+        );
+        assert!(network_peer_args(&[], 8000).is_empty());
         let port = network_port().unwrap();
         assert!((20_000..60_000).contains(&port));
         let plan = network_peer_compile(probative_core::PeerLang::Cpp, "server.cpp", b"x").unwrap();

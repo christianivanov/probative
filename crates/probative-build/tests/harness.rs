@@ -301,6 +301,7 @@ async fn c_and_cpp_harnesses_reproduce_against_a_manual_recipe() {
                 .with_env(probative_sandbox::PORT_VARIABLE, &port.to_string())
                 .unwrap(),
             server: true,
+            port,
         };
         let target = backend.make_run_image(&built, &poc).await.unwrap();
         let exec = probative_build::cli::network_target_exec(

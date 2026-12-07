@@ -199,8 +199,17 @@ fn join_namespace(body: &mut ContainerCreateBody, owner: &str) {
     }
 }
 
-/// How long a server PoC may take to print its readiness line, at most.
+/// How long a server PoC may take to be ready, at most.
 const PEER_READY_TIMEOUT: Duration = Duration::from_secs(30);
+/// Interval between readiness probes of a server PoC.
+const PROBE_INTERVAL: Duration = Duration::from_millis(250);
+/// Longest a single readiness probe may run.
+const PROBE_WALL_SECONDS: u64 = 10;
+/// The readiness probe: prints the socket tables of the network namespace it
+/// runs in, each after a `== <path>` line, to standard error. It only reads
+/// files the kernel writes, and never connects to the PoC.
+const SOCKET_TABLES: &str = "for f in /proc/net/tcp /proc/net/tcp6 /proc/net/udp /proc/net/udp6; \
+do if [ -r \"$f\" ]; then echo \"== $f\" >&2; cat \"$f\" >&2; fi; done";
 /// Checks for a running target before a client PoC starts.
 const PEER_START_ATTEMPTS: u32 = 100;
 /// Interval between those checks.
@@ -301,11 +310,14 @@ impl DockerBackend {
             .id)
     }
 
-    /// Starts a server PoC and reads its standard output until the line
-    /// [`PEER_READY`], the end of its output, or the readiness timeout.
+    /// Starts a server PoC and waits until it is ready: it prints the line
+    /// [`PEER_READY`], or a probe finds a socket of it listening on `port`
+    /// (TCP) or bound to it (UDP). Returns `false` at the readiness timeout.
     async fn start_and_wait_ready(
         &self,
         id: &str,
+        image: &RunImage,
+        port: u16,
         limits: &RunLimits,
     ) -> Result<bool, SandboxError> {
         let attach = AttachContainerOptionsBuilder::new()
@@ -325,8 +337,9 @@ impl DockerBackend {
             .start_container(id, None)
             .await
             .map_err(backend_error("starting the network PoC"))?;
-        let timeout = PEER_READY_TIMEOUT.min(Duration::from_secs(limits.wall_seconds));
-        let search = async {
+        let deadline = tokio::time::Instant::now()
+            + PEER_READY_TIMEOUT.min(Duration::from_secs(limits.wall_seconds));
+        let line = async {
             let mut seen: Vec<u8> = Vec::new();
             while let Some(Ok(chunk)) = output.next().await {
                 seen.extend_from_slice(&chunk.into_bytes());
@@ -343,7 +356,69 @@ impl DockerBackend {
             }
             false
         };
-        Ok(tokio::time::timeout(timeout, search).await.unwrap_or(false))
+        tokio::pin!(line);
+        let mut line_done = false;
+        // Probes run outside `select!`, so none is ever cancelled half-way
+        // and leaves a container behind.
+        loop {
+            let next = (tokio::time::Instant::now() + PROBE_INTERVAL).min(deadline);
+            tokio::select! {
+                found = &mut line, if !line_done => {
+                    if found {
+                        return Ok(true);
+                    }
+                    line_done = true;
+                }
+                () = tokio::time::sleep_until(next) => {}
+            }
+            let now = tokio::time::Instant::now();
+            if now >= deadline {
+                return Ok(false);
+            }
+            let wall = (deadline - now).as_secs().clamp(1, PROBE_WALL_SECONDS);
+            match self.peer_listens(id, image, port, limits, wall).await {
+                Ok(true) => return Ok(true),
+                Ok(false) => {}
+                Err(e) => {
+                    tracing::debug!(error = %e, "a readiness probe of the network PoC failed")
+                }
+            }
+        }
+    }
+
+    /// One readiness probe: a run container from the target's image, with
+    /// the same hardening and limits (and at most `wall_seconds`), that
+    /// joins the server PoC's network namespace and prints its socket
+    /// tables. It shares only loopback with the PoC and never connects, so
+    /// a server that accepts a single client still gets the target first.
+    async fn peer_listens(
+        &self,
+        owner: &str,
+        image: &RunImage,
+        port: u16,
+        limits: &RunLimits,
+        wall_seconds: u64,
+    ) -> Result<bool, SandboxError> {
+        let exec = ExecSpec::new(
+            vec![
+                "/bin/sh".to_owned(),
+                "-c".to_owned(),
+                SOCKET_TABLES.to_owned(),
+            ],
+            None,
+        )?;
+        let limits = RunLimits {
+            wall_seconds,
+            ..*limits
+        };
+        let code = sanitizer_exit_code()?;
+        let mut body = run_container_body(image, &exec, &limits, code)?;
+        body.labels = Some(HashMap::from([(LABEL_KIND.to_owned(), "probe".to_owned())]));
+        join_namespace(&mut body, owner);
+        let probe = self.create_run_container(body, image).await?;
+        let record = self.run_created(&probe, &exec, &limits, code).await;
+        self.remove(&probe).await;
+        Ok(crate::sockets::ready_on(&record?.stderr_tail, port))
     }
 
     pub(crate) async fn remove(&self, id: &str) {
@@ -624,8 +699,11 @@ impl SandboxBackend for DockerBackend {
             // the target joins it once the PoC is listening.
             let peer_id = self.create_run_container(peer_body, &peer.image).await?;
             let result = async {
-                if !self.start_and_wait_ready(&peer_id, limits).await? {
-                    tracing::info!("the network PoC did not print {PEER_READY} in time");
+                if !self
+                    .start_and_wait_ready(&peer_id, image, peer.port, limits)
+                    .await?
+                {
+                    tracing::info!("the network PoC was not ready in time");
                     return Ok(RunRecord {
                         exit_code: None,
                         wall_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),

@@ -516,6 +516,8 @@ async fn side(
             lang,
             binary,
             argv,
+            port,
+            peer_argv,
             ..
         } => {
             let recipe = prepared.manual.as_ref().ok_or_else(|| {
@@ -523,28 +525,37 @@ async fn side(
                     "network PoCs need a manual recipe that declares the binary".to_owned(),
                 )
             })?;
-            let port = probative_build::cli::network_port().map_err(build_error)?;
+            // The report's own port when the manifest gives one; otherwise
+            // a random one. The namespace is private to each run.
+            let port = match port {
+                Some(port) => *port,
+                None => probative_build::cli::network_port().map_err(build_error)?,
+            };
             let exec = probative_build::cli::network_target_exec(recipe, binary, argv, port)
                 .map_err(build_error)?;
-            let peer =
-                match network_peer(backend, loaded, config, &built, *lang, port, progress).await? {
-                    Ok(peer) => peer,
-                    Err(detail) => {
-                        let decision = decide(
-                            Runs::BuildFailed {
-                                detail: Some(detail),
-                            },
-                            claim,
-                            options,
-                        );
-                        return Ok(SideResult {
-                            decision,
-                            build_image_digest: None,
-                            base_image_digest,
-                            run_image_digest: None,
-                        });
-                    }
-                };
+            let peer_args = probative_build::cli::network_peer_args(peer_argv, port);
+            let peer = match network_peer(
+                backend, loaded, config, &built, *lang, port, &peer_args, progress,
+            )
+            .await?
+            {
+                Ok(peer) => peer,
+                Err(detail) => {
+                    let decision = decide(
+                        Runs::BuildFailed {
+                            detail: Some(detail),
+                        },
+                        claim,
+                        options,
+                    );
+                    return Ok(SideResult {
+                        decision,
+                        build_image_digest: None,
+                        base_image_digest,
+                        run_image_digest: None,
+                    });
+                }
+            };
             let server = matches!(role, probative_core::NetRole::Server);
             (exec, Some(probative_sandbox::PeerSpec { server, ..peer }))
         }
@@ -582,7 +593,9 @@ async fn side(
 
 /// Prepares the peer of a network PoC: a Python script on the pinned
 /// CPython image, or a C or C++ program compiled without network from the
-/// build image. `Ok(Err(detail))` is a PoC that does not compile.
+/// build image, run with `peer_args`. `Ok(Err(detail))` is a PoC that does
+/// not compile.
+#[allow(clippy::too_many_arguments)]
 async fn network_peer(
     backend: &DockerBackend,
     loaded: &LoadedManifest,
@@ -590,10 +603,11 @@ async fn network_peer(
     built: &BuiltImage,
     lang: probative_core::PeerLang,
     port: u16,
+    peer_args: &[String],
     progress: &dyn Fn(&str),
 ) -> Result<Result<probative_sandbox::PeerSpec, &'static str>, VerifyError> {
     let poc = &loaded.poc;
-    let (peer_image, argv) =
+    let (peer_image, mut argv) =
         match probative_build::cli::network_peer_compile(lang, &poc.file_name, &poc.bytes) {
             None => {
                 let python = config.network.python_image.clone().ok_or_else(|| {
@@ -629,6 +643,7 @@ async fn network_peer(
                 }
             }
         };
+    argv.extend_from_slice(peer_args);
     let image = backend.make_run_image(&peer_image, poc).await?;
     let exec =
         ExecSpec::new(argv, None)?.with_env(probative_sandbox::PORT_VARIABLE, &port.to_string())?;
@@ -636,6 +651,7 @@ async fn network_peer(
         image,
         exec,
         server: false,
+        port,
     }))
 }
 
@@ -689,6 +705,8 @@ fn poc_facts(loaded: &LoadedManifest) -> PocFacts {
         argv: None,
         lang: None,
         role: None,
+        port: None,
+        peer_argv: None,
     };
     let lang = |l: probative_core::Lang| match l {
         probative_core::Lang::C => "c",
@@ -713,11 +731,15 @@ fn poc_facts(loaded: &LoadedManifest) -> PocFacts {
             argv,
             lang: l,
             role,
+            port,
+            peer_argv,
             ..
         } => {
             facts.kind = "network".into();
             facts.binary = Some(binary.clone());
             facts.argv = Some(argv.clone());
+            facts.port = *port;
+            facts.peer_argv = (!peer_argv.is_empty()).then(|| peer_argv.clone());
             facts.lang = Some(
                 match l {
                     probative_core::PeerLang::C => "c",

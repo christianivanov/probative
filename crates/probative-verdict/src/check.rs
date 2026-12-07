@@ -11,7 +11,7 @@ use serde_json::Value;
 
 use crate::VERDICT_SCHEMA;
 use crate::keys::key_id;
-use crate::verdict::SCHEMA_VERSION;
+use crate::verdict::SCHEMA_VERSIONS;
 
 /// Largest verdict file accepted.
 pub const MAX_VERDICT_BYTES: usize = 8 * 1024 * 1024;
@@ -60,9 +60,14 @@ fn shape_problem(verdict: &Value) -> Option<String> {
             "it is not a verdict: the field {missing:?} is missing"
         ));
     }
-    if map.get("schema_version").and_then(Value::as_str) != Some(SCHEMA_VERSION) {
+    if !map
+        .get("schema_version")
+        .and_then(Value::as_str)
+        .is_some_and(|v| SCHEMA_VERSIONS.contains(&v))
+    {
         return Some(format!(
-            "its schema_version is not {SCHEMA_VERSION:?}, the only one this version reads"
+            "its schema_version is not one this version reads: {}",
+            SCHEMA_VERSIONS.join(", ")
         ));
     }
     let known = ["reproduced", "not_reproduced", "inconclusive"];

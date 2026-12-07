@@ -85,6 +85,7 @@ async fn client_run(peer_image: &BuiltImage, peer_poc: &PocBundle, argv: Vec<Str
             .with_env(PORT_VARIABLE, PORT)
             .unwrap(),
         server: false,
+        port: PORT.parse().unwrap(),
     };
     let record = backend
         .run_pair(&target, &listening_target(), &peer, &limits())
@@ -142,6 +143,7 @@ async fn a_python_server_peer_starts_first_and_is_contained() {
         .with_env(PORT_VARIABLE, PORT)
         .unwrap(),
         server: true,
+        port: PORT.parse().unwrap(),
     };
     let exec = sh(&format!(
         "nc 127.0.0.1 {PORT} -w 10 >&2; echo target-done >&2"
@@ -167,6 +169,7 @@ async fn a_python_server_peer_starts_first_and_is_contained() {
         image: silent,
         exec: sh("sleep 60"),
         server: true,
+        port: PORT.parse().unwrap(),
     };
     let short = RunLimits {
         wall_seconds: 5,
@@ -180,6 +183,65 @@ async fn a_python_server_peer_starts_first_and_is_contained() {
         record.timed_out && record.stderr_tail.is_empty(),
         "{record:?}"
     );
+}
+
+/// Runs `quiet_server.py` as a server peer over `protocol` against a busybox
+/// target that runs `script`, and returns the target's stderr.
+async fn quiet_server_run(protocol: &str, script: &str) -> String {
+    let backend = backend();
+    let target = backend
+        .make_run_image(&busybox().await, &poc(b"target"))
+        .await
+        .unwrap();
+    let peer_run = backend
+        .make_run_image(&python().await, &probe("quiet_server.py"))
+        .await
+        .unwrap();
+    let peer = PeerSpec {
+        image: peer_run,
+        exec: ExecSpec::new(
+            vec![
+                "python3".into(),
+                "-I".into(),
+                "/poc/quiet_server.py".into(),
+                PORT.into(),
+                protocol.into(),
+            ],
+            None,
+        )
+        .unwrap()
+        .with_env(PORT_VARIABLE, PORT)
+        .unwrap(),
+        server: true,
+        port: PORT.parse().unwrap(),
+    };
+    let record = backend
+        .run_pair(&target, &sh(script), &peer, &limits())
+        .await
+        .unwrap();
+    assert!(!record.timed_out, "{record:?}");
+    String::from_utf8_lossy(&record.stderr_tail).into_owned()
+}
+
+#[tokio::test]
+#[ignore = "needs Docker"]
+async fn a_server_without_the_readiness_line_is_ready_once_it_listens() {
+    // TCP: the server accepts a single client. The target receives its line,
+    // so it started after the server listened and the probe never connected.
+    let stderr = quiet_server_run(
+        "tcp",
+        &format!("nc 127.0.0.1 {PORT} -w 10 >&2; echo target-done >&2"),
+    )
+    .await;
+    assert!(stderr.contains("peer=quiet-server"), "{stderr}");
+    assert!(stderr.contains("target-done"), "{stderr}");
+
+    // UDP: the target sees the server's socket bound to the port (40123 is
+    // 9CBB) as soon as it starts.
+    let stderr = quiet_server_run("udp", "cat /proc/net/udp >&2; echo target-done >&2").await;
+    assert!(stderr.contains(":9CBB "), "{stderr}");
+    assert!(stderr.contains("target-done"), "{stderr}");
+    assert!(daemon_is_healthy().await);
 }
 
 #[tokio::test]

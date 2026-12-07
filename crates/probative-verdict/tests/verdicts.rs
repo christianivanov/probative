@@ -90,6 +90,8 @@ fn context() -> VerdictContext {
             argv: None,
             lang: None,
             role: None,
+            port: None,
+            peer_argv: None,
         },
         run_image_digest: Some(digest('c')),
     }
@@ -229,6 +231,61 @@ fn verdicts_follow_the_schema_for_every_outcome() {
     assert_schema(verdict.value());
     assert_eq!(checked.verdict["inconclusive_detail"], "build_timeout");
     assert!(checked.verdict.get("run_image_digest").is_none());
+}
+
+#[test]
+fn a_network_verdict_is_version_0_2_only_with_the_report_port_or_arguments() {
+    let network = |port: Option<u16>, peer_argv: Option<Vec<String>>| {
+        let mut ctx = context();
+        ctx.build.recipe = "manual".into();
+        ctx.build.arvo_id = None;
+        ctx.build.manual = Some("httpclient-cli".into());
+        ctx.build.recipe_source = Some("local".into());
+        ctx.build.recipe_sha256 = Some(Sha256::of(b"recipe").as_str().to_owned());
+        ctx.poc = PocFacts {
+            kind: "network".into(),
+            sha256: Sha256::of(b"server.py"),
+            fuzz_target: None,
+            binary: Some("httpclient".into()),
+            argv: Some(vec!["http://127.0.0.1:{port}/".into()]),
+            lang: Some("python".into()),
+            role: Some("server".into()),
+            port,
+            peer_argv,
+        };
+        let verdict = UnsignedVerdict::new(ctx, &decision("clean-exit-0"), None, vec![])
+            .unwrap()
+            .sign(&key(4))
+            .unwrap();
+        let json = verdict.to_pretty_json().unwrap();
+        let checked = check(json.as_bytes(), &TrustList::default()).unwrap();
+        assert!(checked.valid, "{:?}", checked.problem);
+        assert_schema(verdict.value());
+        checked.verdict
+    };
+    let plain = network(None, None);
+    assert_eq!(plain["schema_version"], "0.1");
+    assert!(plain["poc"].get("port").is_none());
+
+    let fixed = network(Some(8000), None);
+    assert_eq!(fixed["schema_version"], "0.2");
+    assert_eq!(fixed["poc"]["port"], 8000);
+
+    let args = network(None, Some(vec!["{port}".into()]));
+    assert_eq!(args["schema_version"], "0.2");
+    assert_eq!(args["poc"]["peer_argv"], serde_json::json!(["{port}"]));
+
+    // A 0.1 verdict cannot carry them.
+    let mut downgraded = fixed.clone();
+    downgraded["schema_version"] = "0.1".into();
+    assert!(
+        !check(
+            &serde_json::to_vec(&downgraded).unwrap(),
+            &TrustList::default()
+        )
+        .unwrap()
+        .valid
+    );
 }
 
 #[test]

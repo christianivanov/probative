@@ -12,8 +12,12 @@ use serde_json::Value;
 
 use crate::keys::{key_id, public_key_base64};
 
-/// The verdict format version.
-pub const SCHEMA_VERSION: &str = "0.1";
+/// The newest verdict format version. Version 0.2 adds `poc.port` and
+/// `poc.peer_argv`; a verdict without them is still written as 0.1, so
+/// earlier releases keep reading it.
+pub const SCHEMA_VERSION: &str = "0.2";
+/// Every verdict format version this release reads.
+pub const SCHEMA_VERSIONS: [&str; 2] = ["0.1", "0.2"];
 /// Project frames listed in a verdict's finding.
 const TOP_PROJECT_FRAMES: usize = 5;
 /// Longest function name in `top_project_frames`, as in the schema.
@@ -83,6 +87,24 @@ pub struct PocFacts {
     /// `server` or `client`, for `network`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub role: Option<String>,
+    /// The port the manifest gave, for `network` (version 0.2).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub port: Option<u16>,
+    /// The PoC's own arguments, with `{port}` unreplaced, for `network`
+    /// (version 0.2).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub peer_argv: Option<Vec<String>>,
+}
+
+impl PocFacts {
+    /// The oldest format version that can record these facts.
+    fn schema_version(&self) -> &'static str {
+        if self.port.is_some() || self.peer_argv.is_some() {
+            "0.2"
+        } else {
+            "0.1"
+        }
+    }
 }
 
 /// Everything about a verification that does not come from the oracle.
@@ -207,7 +229,7 @@ impl UnsignedVerdict {
         });
         let command = format!("probative verify --manifest {}", context.manifest_file);
         Ok(Self {
-            schema_version: SCHEMA_VERSION,
+            schema_version: context.poc.schema_version(),
             id: uuid::Uuid::now_v7().to_string(),
             created_at,
             tool_version: format!("probative {}", env!("CARGO_PKG_VERSION")),

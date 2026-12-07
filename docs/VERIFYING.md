@@ -76,6 +76,7 @@ It does **not** prove:
 
 - **That the bug is exploitable.** `severity_hint` is a fixed heuristic on the bug kind and access, never an assessment.
 - **That the report's prose is right.** Only `claim_match` compares the finding with what the report claimed (kind, access, function and file).
+- **That the build's inputs were sound.** A verdict is only as trustworthy as the inputs of the build: the allowlisted repository at a reachable commit, the pinned OSS-Fuzz commit or ARVO image, and whatever the build fetches. Probative records the repository, commits and pinned images, but not what build scripts download while they run; a compromised dependency could change the binary, sanitizer reports included ([threat model](THREAT_MODEL.md#system-overview)).
 - **That the producer ran an unmodified Probative.** The signature identifies a key, not a binary. Step 4 removes the need to trust them.
 - **For `harness` PoCs, as much as for other types.** A harness runs inside the target process and could imitate a sanitizer report convincingly; Probative applies stricter rules to them (see the [threat model, C22](THREAT_MODEL.md#c22-sanitizer-reports-are-bound-to-a-secret-exit-code)), and rerunning is recommended.
 

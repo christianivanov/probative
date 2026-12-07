@@ -43,6 +43,8 @@ flowchart LR
 | **Run** | The project's instrumented binary with the PoC as input, in a container | The build image plus the PoC. No secrets | None |
 | **LLM provider** | Manifest drafting from report text (`probative extract`) | Whatever it is sent | External; reached only through a gateway that holds the credentials |
 
+**Trust boundary of a verdict.** A verdict is only as trustworthy as the inputs of the build: the allowlisted repository at a reachable commit, the pinned OSS-Fuzz commit or ARVO image, and whatever the build fetches. Probative pins and records the first two; what build scripts download while they run (packages, dependencies, submodules) is trusted the way the project itself trusts it, and is not recorded. A build that is compromised controls the binary, so the controls of the run zone, the secret exit code of [C22](#c22-sanitizer-reports-are-bound-to-a-secret-exit-code) included, cannot protect a verdict against it; [C6](#c6-repository-allowlist-and-pinned-commits), [C8](#c8-recipes-are-trusted-configuration) and [C21](#c21-commits-must-be-reachable-from-upstream-branches-or-tags) keep the reporter out of the build's inputs.
+
 ## Assets
 
 | ID | Asset | Why it matters |
@@ -259,7 +261,7 @@ Hosts such as GitHub and GitLab share storage between a repository and its forks
 
 ### C22: Sanitizer reports are bound to a secret exit code
 
-A program can print text that looks exactly like a sanitizer report, for example by echoing its input in an error message. Only the sanitizer runtime knows the exit code Probative chose for the run, so the exit status separates a real report from an imitation.
+A program can print text that looks exactly like a sanitizer report, for example by echoing its input in an error message. Only the sanitizer runtime knows the exit code Probative chose for the run, so the exit status separates a real report from an imitation. The control protects against the PoC, not against a compromised build, which controls the binary and its runtime (see the [trust boundary of a verdict](#system-overview)).
 
 - Before each run, Probative draws an exit code uniformly from 80 to 125 with the operating system's secure random generator, and passes it to the sanitizer runtime as `exitcode=<N>` in `ASAN_OPTIONS` and `UBSAN_OPTIONS`, with `abort_on_error=0` so the runtime exits with it instead of aborting. The range stays clear of the conventional codes (`sysexits.h`, libFuzzer's 70 and 77), the shell's 126 and 127 and the signal codes from 128. The PoC is fixed before the code is drawn, and each run of a case gets its own.
 - The oracle counts a sanitizer report only if the process exited with exactly that code, the run neither timed out nor ran out of memory, and the output holds exactly one report: the runtime exits right after its report, so a second header means the program printed the other one itself (for example, an echoed report before a real crash). A run that shows a report that does not count, or exits with the secret code without a report, is not clean: it can never count towards `reproduced`, nor towards `not_reproduced`; the case is `inconclusive` with `no_sanitizer_report` (detail `report_exit_code_mismatch`, `several_reports` or `sanitizer_exit_without_report`) unless other runs decide it.

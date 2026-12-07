@@ -8,7 +8,7 @@ Each record captures one significant decision: its context, the decision, the al
 | [002](002-deterministic-oracle.md) | A deterministic oracle based on sanitizers | Proposed |
 | [003](003-verdict-format.md) | Verdict format: canonical JSON, Ed25519 and UUID v7 | Proposed |
 | [004](004-llm-outside-verify.md) | Keep the LLM outside the verdict path | Proposed |
-| [005](005-license.md) | License: AGPL-3.0-only with a CLA | Proposed |
+| [005](005-license.md) | License: AGPL-3.0-only with a CLA | Accepted |
 | [006](006-recipes-as-trusted-configuration.md) | Build recipes are trusted configuration | Proposed |
 | [007](007-poc-injection-derived-image.md) | Inject the PoC through a derived image | Proposed |
 | [008](008-extensibility.md) | Extensibility to other languages and oracles | Proposed |

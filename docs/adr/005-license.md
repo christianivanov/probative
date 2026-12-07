@@ -1,6 +1,6 @@
 # ADR-005: License: AGPL-3.0-only with a CLA
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-27
 
 ## Context

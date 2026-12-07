@@ -1,0 +1,141 @@
+name: Probative verify
+description: >
+  Verify a memory-safety vulnerability report with Probative: download a
+  signed release, check its signature and checksum, run the case in Docker
+  and publish only the signed verdict and its summary.
+author: Probative contributors
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  manifest:
+    description: Path of the case's probative.toml.
+    required: true
+  version:
+    description: The Probative release to use, such as v0.1.0-alpha.2. Never "latest", so a run is reproducible.
+    required: true
+  config:
+    description: Path of a Probative configuration file (allowlist, limits). Empty for the defaults.
+    required: false
+    default: ""
+  signing-key:
+    description: >
+      The verdict signing key: the base64 seed from keys/ed25519.key, passed
+      from a secret. Without it, the action signs with a new key for this run
+      only, whose verdicts nobody should trust.
+    required: false
+    default: ""
+  upload:
+    description: Upload the verdict and its summary as a workflow artifact.
+    required: false
+    default: "true"
+  repository:
+    description: Where the releases are published.
+    required: false
+    default: christianivanov/probative
+
+outputs:
+  outcome:
+    description: reproduced, not_reproduced or inconclusive.
+    value: ${{ steps.verify.outputs.outcome }}
+  verdict:
+    description: Path of the signed verdict.
+    value: ${{ steps.verify.outputs.verdict }}
+
+runs:
+  using: composite
+  steps:
+    - name: Only Linux x86_64 runners
+      shell: bash
+      run: |
+        if [ "$RUNNER_OS" != "Linux" ] || [ "$RUNNER_ARCH" != "X64" ]; then
+          echo "::error::Probative runs on Linux x86_64 runners with Docker"
+          exit 1
+        fi
+        case "$VERSION" in v[0-9]*) ;; *) echo "::error::version must be a release tag such as v0.1.0-alpha.2"; exit 1 ;; esac
+      env:
+        VERSION: ${{ inputs.version }}
+
+    # Sanitizer runtimes of older LLVM versions can crash at startup when
+    # mmap randomization uses more than 28 bits (docs/BENCHMARK.md,
+    # appendix A). The action never changes the runner; it only warns.
+    - name: Check address-space randomization
+      shell: bash
+      run: |
+        bits=$(cat /proc/sys/vm/mmap_rnd_bits 2>/dev/null || echo unknown)
+        if [ "$bits" != unknown ] && [ "$bits" -gt 28 ]; then
+          echo "::warning::vm.mmap_rnd_bits is $bits; older sanitizer runtimes can crash at startup and make a case inconclusive. Run 'sudo sysctl -w vm.mmap_rnd_bits=28' before this action, as OSS-Fuzz's hosts use."
+        fi
+
+    - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      with:
+        cosign-release: v3.1.6
+
+    - name: Download and verify the release
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        REPOSITORY: ${{ inputs.repository }}
+      run: |
+        set -euo pipefail
+        dir="$RUNNER_TEMP/probative-release"
+        mkdir -p "$dir" && cd "$dir"
+        archive="probative-$VERSION-x86_64-unknown-linux-musl.tar.gz"
+        base="https://github.com/$REPOSITORY/releases/download/$VERSION"
+        for file in "$archive" SHA256SUMS SHA256SUMS.sigstore.json; do
+          curl --fail --silent --show-error --location --proto '=https' --output "$file" "$base/$file"
+        done
+        # The checksums were signed by the release workflow, for this tag.
+        cosign verify-blob SHA256SUMS --bundle SHA256SUMS.sigstore.json \
+          --certificate-identity "https://github.com/$REPOSITORY/.github/workflows/release.yml@refs/tags/$VERSION" \
+          --certificate-oidc-issuer https://token.actions.githubusercontent.com
+        sha256sum --check --ignore-missing --strict SHA256SUMS
+        grep -q " $archive\$" SHA256SUMS
+        tar -xzf "$archive"
+        install -m 0755 "probative-$VERSION-x86_64-unknown-linux-musl/probative" "$RUNNER_TEMP/probative"
+        "$RUNNER_TEMP/probative" --version
+
+    - name: Run the case
+      id: verify
+      shell: bash
+      env:
+        MANIFEST: ${{ inputs.manifest }}
+        CONFIG: ${{ inputs.config }}
+        SIGNING_KEY: ${{ inputs.signing-key }}
+      run: |
+        set -uo pipefail
+        work="$RUNNER_TEMP/probative-home"
+        mkdir -p "$work/config/keys" "$work/out"
+        chmod 700 "$work/config" "$work/config/keys"
+        if [ -n "$CONFIG" ]; then cp "$CONFIG" "$work/config/config.toml"; fi
+        export PROBATIVE_CONFIG="$work/config/config.toml" PROBATIVE_DATA="$work/data"
+        if [ -n "$SIGNING_KEY" ]; then
+          (umask 077 && printf '%s\n' "$SIGNING_KEY" > "$work/config/keys/ed25519.key")
+        else
+          echo "::warning::No signing-key: the verdict is signed with a key made for this run only"
+          "$RUNNER_TEMP/probative" keys init > /dev/null
+        fi
+        verdict="$work/out/verdict.json"
+        # Only the verdict and its summary leave this step: never PoC output.
+        "$RUNNER_TEMP/probative" verify --manifest "$MANIFEST" --out "$verdict" --markdown > "$work/out/summary.md"
+        code=$?
+        rm -f "$work/config/keys/ed25519.key"
+        case "$code" in
+          0) outcome=reproduced ;;
+          10) outcome=not_reproduced ;;
+          20) outcome=inconclusive ;;
+          *) echo "::error::probative verify failed with exit code $code"; exit "$code" ;;
+        esac
+        cat "$work/out/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        echo "outcome=$outcome" >> "$GITHUB_OUTPUT"
+        echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+
+    - if: inputs.upload == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: probative-verdict
+        path: |
+          ${{ runner.temp }}/probative-home/out/verdict.json
+          ${{ runner.temp }}/probative-home/out/summary.md
+        if-no-files-found: error

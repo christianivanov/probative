@@ -6,7 +6,7 @@ Guidance for Claude Code and other AI coding agents working in this repository. 
 
 Probative verifies memory-safety vulnerability reports for C and C++ projects. It builds the affected commit with a sanitizer (ASan or UBSan), runs the reporter's proof of concept (PoC) three times in a locked-down container, lets a deterministic oracle decide the outcome, and emits a signed, canonical JSON verdict that anyone can re-run.
 
-Current phase: **verdict (F2)**. The Docker sandbox, the `arvo`, `oss_fuzz` and `manual` recipes, the oracle (parser, frame classification, signatures, decision table), signed verdicts with a local store and deduplication, `keys` and `check` exist; `verify --markdown`, `init`, harness and network PoCs and `eval` exist too; signed pre-releases and the 300-case ARVO benchmark exist; the GitHub Action and the curl, adversarial and network benchmark groups do not yet.
+Current phase: **verdict (F2)**. The Docker sandbox, the `arvo`, `oss_fuzz` and `manual` recipes, the oracle (parser, frame classification, signatures, decision table), signed verdicts with a local store and deduplication, `keys` and `check` exist; `verify --markdown`, `init`, harness and network PoCs and `eval` exist too; signed pre-releases, the 300-case ARVO benchmark and the GitHub Action exist; the curl, adversarial and network benchmark groups do not yet.
 
 ## Layout
 

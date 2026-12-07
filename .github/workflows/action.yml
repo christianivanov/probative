@@ -1,0 +1,48 @@
+name: Action
+
+# Runs the repository's own GitHub Action on an evaluation case, with the
+# binary of a published release, after the release workflow finishes, or by
+# hand for any release tag.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release tag to test, such as v0.1.0-alpha.2
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify-example:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Release tag
+        id: tag
+        env:
+          INPUT: ${{ inputs.version }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: echo "version=${INPUT:-$HEAD_BRANCH}" >> "$GITHUB_OUTPUT"
+      - name: Address-space randomization as on OSS-Fuzz's hosts
+        # The example's ARVO image has an older sanitizer runtime
+        # (docs/BENCHMARK.md, appendix A).
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - name: Fetch the example PoC (ARVO 42522326, copied out of its pinned image)
+        run: eval/fetch.sh eval/arvo-42522326
+      - id: probative
+        uses: ./
+        with:
+          manifest: eval/arvo-42522326/probative.toml
+          config: eval/config.toml
+          version: ${{ steps.tag.outputs.version }}
+      - name: The example reproduces
+        env:
+          OUTCOME: ${{ steps.probative.outputs.outcome }}
+        run: test "$OUTCOME" = reproduced

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A GitHub Action ([docs/ACTION.md](docs/ACTION.md)): it downloads a Probative release, checks its Sigstore signature and checksum, runs `verify` on a manifest and publishes only the signed verdict and its summary. A workflow runs it on an ARVO case after each release. Threat model C20.
+
 ### Changed
 
 - The command-line crate is now `probative`, in `crates/probative` (it was `probative-cli`); the binary keeps its name.

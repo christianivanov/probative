@@ -106,7 +106,7 @@ probative verify --manifest probative.toml --markdown             # build, run t
 probative check ~/.local/share/probative/verdicts/<id>.json       # check a verdict's signature
 ```
 
-Repositories must be on the allowlist of your [configuration](docs/examples/config.toml) before Probative builds them; `verify` prints the line to add. `probative check verdict.json --rerun --manifest probative.toml` reproduces a verdict from scratch.
+Repositories must be on the allowlist of your [configuration](docs/examples/config.toml) before Probative builds them; `verify` prints the line to add. `probative check verdict.json --rerun --manifest probative.toml` reproduces a verdict from scratch. To run cases in GitHub Actions, see the [GitHub Action](docs/ACTION.md).
 
 Probative talks to Docker only through a local Unix socket (`/var/run/docker.sock`, or the `unix://` path in `DOCKER_HOST`; with Colima, `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock`). On Linux, [rootless Docker](https://docs.docker.com/engine/security/rootless/) is recommended. Builds download code and packages, so do not run Probative next to internal services or a cloud metadata endpoint.
 
@@ -247,7 +247,7 @@ This was the second run of the case; it found the first verdict by its signature
 | :-: | --- | --- |
 | ✅ | **Design** | [Threat model](docs/THREAT_MODEL.md), [architecture decision records](docs/adr/), manifest and verdict schemas, [evaluation plan](docs/EVAL_PLAN.md) |
 | ✅ | **Reproduce** | Hardened Docker sandbox; OSS-Fuzz, ARVO, manual and local recipes |
-| 🚧 | **Verdict** | Done: oracle, deduplication, signing and `check`; harness and network PoCs; [VERIFYING.md](docs/VERIFYING.md); the ARVO benchmark; Markdown summaries; `init`; signed pre-releases. To come: a GitHub Action, and benchmark groups with real curl reports, adversarial cases and network PoCs |
+| 🚧 | **Verdict** | Done: oracle, deduplication, signing and `check`; harness and network PoCs; [VERIFYING.md](docs/VERIFYING.md); the ARVO benchmark; Markdown summaries; `init`; signed pre-releases; a [GitHub Action](docs/ACTION.md). To come: benchmark groups with real curl reports, adversarial cases and network PoCs |
 | ⬜ | **Assist** | Optional LLM-assisted manifest drafting; an [MCP](https://modelcontextprotocol.io) server |
 | ⬜ | **Harden** | A Firecracker microVM backend, required before running third-party PoCs anywhere other than the operator's own machine; GitHub Security Advisories integration |
 | ⬜ | **Beyond C and C++** | Other ecosystems through the same oracle interface ([ADR-008](docs/adr/008-extensibility.md)) |

@@ -220,6 +220,8 @@ The 14 curl reports that are in become the real-report group of the Verdict phas
 
 The four CLI cases from 2015 to 2017 are kept to measure how often old commits build at all.
 
+**What the group became (2026-12-08).** The group takes the reports disclosed on HackerOne, each PoC as its reporter published it. The four CLI cases from 2015 to 2017 were left out: they predate curl's use of HackerOne and have no public report, only the advisory's description of the input, and writing a PoC from a description is not using the reporter's. The oldest commit built is therefore from 2022. Three more need a GnuTLS build or a second file, and CVE-2019-5436's server is Python 2, so 6 of the 14 run, together with 13 false reports from curl's public list. The [benchmark](BENCHMARK.md#real-reports-curl) gives the full funnel and the results.
+
 ## Appendix A: full sample
 
 Scope values are those defined in [How each report was classified](#how-each-report-was-classified). For reports without a public PoC, "would be" gives the PoC type their advisory implies.

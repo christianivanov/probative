@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A reviewed `curl` manual recipe: curl from source with OpenSSL, nghttp2 and SMB, for `cli` and `network` PoCs against the curl tool and `harness` PoCs against libcurl's public headers. The same steps build commits from 2019 to today. Threat model C23.
 - A curl report group in `eval/` (`curl-h1-*`): CVE reports and false reports sent to curl's bug bounty, with their PoCs used as the reporters published them. `eval/fetch.sh` downloads each PoC from the public report (an attachment, a code block or a range of lines of the report text) and checks the SHA-256 the manifest pins; PoCs are never committed.
 
+- The benchmark has a second group, [real reports: curl](docs/BENCHMARK.md#real-reports-curl): 4 of 6 public CVE PoCs reproduced as published, with the fix confirmed, and 0 of 13 false reports `reproduced`, with the full funnel, the two misses explained and the limits of a small sample.
+
 - The `oss_fuzz` recipe reproduced its first real bug: ARVO 435781342, a use after free in libxml2's `xmlIsID`, built from source at the affected and fix commits with the default OSS-Fuzz commit (`eval/oss-fuzz-libxml2-435781342`). `eval/fetch.sh` copies the ARVO testcase of such cases out of the pinned image.
 
 ### Changed

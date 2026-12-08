@@ -5,7 +5,8 @@
 # - ARVO testcases, which declare no license, are copied out of their pinned
 #   image (see docs/EVAL_PLAN.md). The image is pulled by digest from the
 #   reviewed table and a container is created but never started; nothing
-#   from the image runs.
+#   from the image runs. Cases built from source whose PoC is an ARVO
+#   testcase name it in [extensions.source] arvo_poc.
 # - The curl report group (eval/curl-h1-*) downloads each PoC from its
 #   disclosed HackerOne report, as the reporter published it: an attachment
 #   by name, a fenced code block of the report text by index, or a range of
@@ -107,8 +108,11 @@ for case in "$@"; do
         fi
         continue
     fi
-    grep -q '^recipe = "arvo"' "$manifest" || continue
+    # An ARVO case, or a case built another way whose PoC is an ARVO
+    # testcase ([extensions.source] arvo_poc).
     id=$(sed -n 's/^arvo_id = "\([0-9]*\)".*/\1/p' "$manifest")
+    [ -n "$id" ] || id=$(source_value "$manifest" arvo_poc)
+    [ -n "$id" ] || continue
     if [ -s "$target" ]; then
         continue
     fi

@@ -1,0 +1,26 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://gitlab.gnome.org/GNOME/libxml2"
+commit = "00314882ed7e5dfeae4220eec1e704956ed7b25c"
+fix_commit = "f1e1f13b766eb580a8dcc0c4e7a447346dfd862e"
+
+[build]
+recipe = "oss_fuzz"
+sanitizer = "address"
+oss_fuzz_project = "libxml2"
+
+[poc]
+type = "fuzz_input"
+file = "poc/input"
+sha256 = "e3b1afcbe88cf56e886da650eb9e13f01587318489b99100252ce80fcc5ac6c4"
+fuzz_target = "reader"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "xmlIsID"
+file = "valid.c"
+
+[extensions.source]
+arvo_poc = "435781342"

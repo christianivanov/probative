@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "oss-fuzz recipe"
+notes = "ARVO 435781342 (libxml2) built from source with the oss_fuzz recipe; the PoC is ARVO's testcase"

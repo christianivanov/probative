@@ -222,6 +222,118 @@ The four CLI cases from 2015 to 2017 are kept to measure how often old commits b
 
 **What the group became (2026-12-08).** The group takes the reports disclosed on HackerOne, each PoC as its reporter published it. The four CLI cases from 2015 to 2017 were left out: they predate curl's use of HackerOne and have no public report, only the advisory's description of the input, and writing a PoC from a description is not using the reporter's. The oldest commit built is therefore from 2022. Three more need a GnuTLS build or a second file, and CVE-2019-5436's server is Python 2, so 6 of the 14 run, together with 13 false reports from curl's public list. The [benchmark](BENCHMARK.md#real-reports-curl) gives the full funnel and the results.
 
+### Real GitHub issues: njs, LibreDWG and GPAC
+
+Declared on 2026-12-08, before any of these cases was built or run. The curl group showed that one project's public reports give few runnable PoCs, so three more C projects whose reports are GitHub issues are added as groups, each large enough to say something about its project.
+
+**Population.** The CVEs in NVD (queried on 2026-12-08 by keyword) whose references include an issue of the project's GitHub repository, and whose CWE or description names a memory error: an overflow, an out-of-bounds access, a use after free, a double free, a NULL pointer dereference or a segmentation violation.
+
+| Group | Repository | Population | Cases |
+| --- | --- | --: | --- |
+| njs | [nginx/njs](https://github.com/nginx/njs) | 44 | all |
+| LibreDWG | [LibreDWG/libredwg](https://github.com/LibreDWG/libredwg) | 19 published since 2023 | all |
+| GPAC | [gpac/gpac](https://github.com/gpac/gpac) | 221 published since 2023 | 15, drawn at random with the seed `probative-gpac-20261208` |
+
+In the issues read so far, the PoCs of njs are JavaScript in the issue's text, and those of LibreDWG and GPAC are files attached to the issue or linked from it, in the reporter's own repository. Older LibreDWG and GPAC CVEs are left out because their commits are less likely to build with today's compilers, which would measure the build and not the report.
+
+**Each case.**
+
+- **PoC:** as the reporter published it in the issue, unchanged: a code block of the text, or a file attached to or linked from the issue.
+- **Fix commit:** the commit that GitHub shows closing the issue, else the commit NVD links as the patch, else a commit a maintainer names in the issue as the fix. **Affected commit:** its parent. Without a fix commit, the commit the report names, and no fix control.
+- **Recipe:** a reviewed manual recipe per project, which builds the program the report runs (`njs`, LibreDWG's command-line tools, GPAC's `MP4Box`) with AddressSanitizer, or UndefinedBehaviorSanitizer when the claim is one of its bugs.
+- **Expected outcome:** `reproduced`.
+
+**Reported as a funnel**, as for curl: CVEs, then those with a public PoC in the issue, then those that run as published in the sandbox (the recipe builds the program the report runs, no network, a single PoC file), then the results. No case is replaced or dropped after it runs.
+
+**njs**
+
+| CVE | Issue |
+| --- | --- |
+| CVE-2019-11837 | [#155](https://github.com/nginx/njs/issues/155) |
+| CVE-2019-11838 | [#153](https://github.com/nginx/njs/issues/153) |
+| CVE-2019-11839 | [#152](https://github.com/nginx/njs/issues/152) |
+| CVE-2019-12206 | [#162](https://github.com/nginx/njs/issues/162) |
+| CVE-2019-12207 | [#168](https://github.com/nginx/njs/issues/168) |
+| CVE-2019-12208 | [#163](https://github.com/nginx/njs/issues/163) |
+| CVE-2019-13067 | [#183](https://github.com/nginx/njs/issues/183) |
+| CVE-2019-13617 | [#174](https://github.com/nginx/njs/issues/174) |
+| CVE-2020-19692 | [#187](https://github.com/nginx/njs/issues/187) |
+| CVE-2020-19695 | [#188](https://github.com/nginx/njs/issues/188) |
+| CVE-2020-24346 | [#325](https://github.com/nginx/njs/issues/325) |
+| CVE-2020-24347 | [#323](https://github.com/nginx/njs/issues/323) |
+| CVE-2020-24348 | [#322](https://github.com/nginx/njs/issues/322) |
+| CVE-2020-24349 | [#324](https://github.com/nginx/njs/issues/324) |
+| CVE-2021-46461 | [#450](https://github.com/nginx/njs/issues/450) |
+| CVE-2021-46462 | [#449](https://github.com/nginx/njs/issues/449) |
+| CVE-2021-46463 | [#447](https://github.com/nginx/njs/issues/447) |
+| CVE-2022-25139 | [#451](https://github.com/nginx/njs/issues/451) |
+| CVE-2022-27007 | [#469](https://github.com/nginx/njs/issues/469) |
+| CVE-2022-27008 | [#471](https://github.com/nginx/njs/issues/471) |
+| CVE-2022-28049 | [#473](https://github.com/nginx/njs/issues/473) |
+| CVE-2022-29369 | [#467](https://github.com/nginx/njs/issues/467) |
+| CVE-2022-29379 | [#491](https://github.com/nginx/njs/issues/491) |
+| CVE-2022-29779 | [#485](https://github.com/nginx/njs/issues/485) |
+| CVE-2022-29780 | [#486](https://github.com/nginx/njs/issues/486) |
+| CVE-2022-30503 | [#478](https://github.com/nginx/njs/issues/478) |
+| CVE-2022-31306 | [#481](https://github.com/nginx/njs/issues/481) |
+| CVE-2022-31307 | [#482](https://github.com/nginx/njs/issues/482) |
+| CVE-2022-32414 | [#483](https://github.com/nginx/njs/issues/483) |
+| CVE-2022-34027 | [#504](https://github.com/nginx/njs/issues/504) |
+| CVE-2022-34028 | [#522](https://github.com/nginx/njs/issues/522) |
+| CVE-2022-34029 | [#506](https://github.com/nginx/njs/issues/506) |
+| CVE-2022-34030 | [#540](https://github.com/nginx/njs/issues/540) |
+| CVE-2022-34031 | [#523](https://github.com/nginx/njs/issues/523) |
+| CVE-2022-34032 | [#524](https://github.com/nginx/njs/issues/524) |
+| CVE-2022-35173 | [#553](https://github.com/nginx/njs/issues/553) |
+| CVE-2022-38890 | [#569](https://github.com/nginx/njs/issues/569) |
+| CVE-2022-43284 | [#470](https://github.com/nginx/njs/issues/470) |
+| CVE-2022-43285 | [#533](https://github.com/nginx/njs/issues/533) |
+| CVE-2022-43286 | [#480](https://github.com/nginx/njs/issues/480) |
+| CVE-2023-27727 | [#617](https://github.com/nginx/njs/issues/617) |
+| CVE-2023-27728 | [#618](https://github.com/nginx/njs/issues/618) |
+| CVE-2023-27729 | [#619](https://github.com/nginx/njs/issues/619) |
+| CVE-2023-27730 | [#615](https://github.com/nginx/njs/issues/615) |
+
+**LibreDWG**
+
+| CVE | Issue |
+| --- | --- |
+| CVE-2023-25222 | [#615](https://github.com/LibreDWG/libredwg/issues/615) |
+| CVE-2023-26157 | [#850](https://github.com/LibreDWG/libredwg/issues/850) |
+| CVE-2023-36271 | [#681](https://github.com/LibreDWG/libredwg/issues/681) |
+| CVE-2023-36272 | [#681](https://github.com/LibreDWG/libredwg/issues/681) |
+| CVE-2025-61154 | [#1180](https://github.com/LibreDWG/libredwg/issues/1180) |
+| CVE-2026-15184 | [#1253](https://github.com/LibreDWG/libredwg/issues/1253) |
+| CVE-2026-15520 | [#1251](https://github.com/LibreDWG/libredwg/issues/1251) |
+| CVE-2026-62250 | [#1131](https://github.com/LibreDWG/libredwg/issues/1131) |
+| CVE-2026-90622 | [#1269](https://github.com/LibreDWG/libredwg/issues/1269) |
+| CVE-2026-9500 | [#1241](https://github.com/LibreDWG/libredwg/issues/1241) |
+| CVE-2026-9502 | [#1243](https://github.com/LibreDWG/libredwg/issues/1243) |
+| CVE-2026-9503 | [#1245](https://github.com/LibreDWG/libredwg/issues/1245) |
+| CVE-2026-9504 | [#1246](https://github.com/LibreDWG/libredwg/issues/1246) |
+| CVE-2026-9529 | [#1247](https://github.com/LibreDWG/libredwg/issues/1247) |
+| CVE-2026-9530 | [#1248](https://github.com/LibreDWG/libredwg/issues/1248) |
+
+**GPAC**
+
+| CVE | Issue |
+| --- | --- |
+| CVE-2022-47086 | [#2337](https://github.com/gpac/gpac/issues/2337) |
+| CVE-2022-47089 | [#2338](https://github.com/gpac/gpac/issues/2338) |
+| CVE-2023-1448 | [#2388](https://github.com/gpac/gpac/issues/2388) |
+| CVE-2023-37767 | [#2514](https://github.com/gpac/gpac/issues/2514) |
+| CVE-2023-46932 | [#2669](https://github.com/gpac/gpac/issues/2669) |
+| CVE-2026-130063 | [#3690](https://github.com/gpac/gpac/issues/3690) |
+| CVE-2026-130634 | [#3582](https://github.com/gpac/gpac/issues/3582) |
+| CVE-2026-132777 | [#3738](https://github.com/gpac/gpac/issues/3738) |
+| CVE-2026-134676 | [#3835](https://github.com/gpac/gpac/issues/3835) |
+| CVE-2026-134691 | [#3846](https://github.com/gpac/gpac/issues/3846) |
+| CVE-2026-134693 | [#3885](https://github.com/gpac/gpac/issues/3885) |
+| CVE-2026-39103 | [#3506](https://github.com/gpac/gpac/issues/3506) |
+| CVE-2026-79514 | [#3861](https://github.com/gpac/gpac/issues/3861) |
+| CVE-2026-90610 | [#3819](https://github.com/gpac/gpac/issues/3819) |
+| CVE-2026-91086 | [#3806](https://github.com/gpac/gpac/issues/3806) |
+
 ## Appendix A: full sample
 
 Scope values are those defined in [How each report was classified](#how-each-report-was-classified). For reports without a public PoC, "would be" gives the PoC type their advisory implies.

@@ -24,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - A test that a sanitizer output format the parser does not know never decides a case: each of the 28 real reports among the oracle's fixtures, with its header lines or its stack frame lines rewritten, comes out `inconclusive`, never `reproduced` or `not_reproduced`. Threat model C22.
 
+- The evaluation plan declares three groups of real GitHub issues before any of them runs ([njs, LibreDWG and GPAC](docs/EVAL_PLAN.md#real-github-issues-njs-libredwg-and-gpac)): every memory-safety CVE of njs with an issue, every one of LibreDWG since 2023, and 15 of GPAC's since 2023 drawn with a fixed seed, with the rule for each case and the funnel to report.
+
 ### Changed
 
 - The command-line crate is now `probative`, in `crates/probative` (it was `probative-cli`); the binary keeps its name.

@@ -1,0 +1,27 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "84c6b1a02fccfb59287a8a3777fff2c42e09199c"
+fix_commit = "c97ec984fb2bc919a3aa863e0476dffa377b184c"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "cli"
+file = "poc/netrc"
+binary = "curl"
+argv = ["--netrc-file", "{poc}", "test.local"]
+
+[claim]
+function = "parsenetrc"
+file = "lib/netrc.c"
+
+[extensions.source]
+hackerone_report = "1721098"
+advisory = "CVE-2022-35260"
+attachment = ".netrc"
+sha256 = "e2e8bab8dad4a3879ffed30a624fee2310f39141d454c57f89e908e527dfd8cd"

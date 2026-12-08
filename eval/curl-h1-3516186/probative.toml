@@ -1,0 +1,28 @@
+schema_version = "0.2"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "9703dabd77b5fbfda26944462afcc84242eaa486"
+
+[build]
+recipe = "manual"
+sanitizer = "undefined"
+manual = "curl"
+
+[poc]
+type = "network"
+role = "server"
+file = "poc/poc_cookie_overflow.py"
+lang = "python"
+binary = "curl"
+argv = ["-c", "cookies.txt", "http://localhost:{port}/exploit1"]
+port = 8000
+
+[claim]
+kind = "signed-integer-overflow"
+file = "lib/cookie.c"
+
+[extensions.source]
+hackerone_report = "3516186"
+attachment = "poc_cookie_overflow.py"
+sha256 = "1040658a6ec4211606eb2bd3ceb0dc08c62cc8d2b6ca5218537413d7f5cfea39"

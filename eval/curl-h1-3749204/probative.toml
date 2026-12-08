@@ -1,0 +1,27 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "862e8a74a84478d82973471b4f49dc2746c1780e"
+fix_commit = "5ab34cba42e4ee4282fe8bab43f311d51b9bf9bd"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "harness"
+file = "poc/poc_uaf.c"
+lang = "c"
+
+[claim]
+kind = "heap-use-after-free"
+function = "mev_sh_entry_update"
+file = "multi_ev.c"
+
+[extensions.source]
+hackerone_report = "3749204"
+advisory = "CVE-2026-9080"
+code_block = "3"
+sha256 = "4a848512ca79271b6abfe0e5acd5b6e82a0d87208394a4efda548ebb73d71d3f"

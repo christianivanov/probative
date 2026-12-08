@@ -1,0 +1,28 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "69a224d6b48edb43df29cb69881ca8edc90f1527"
+fix_commit = "90325ff0444cbdff368bda5d26d6405a0bb6ee43"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "harness"
+file = "poc/repro.c"
+lang = "c"
+
+[claim]
+kind = "heap-use-after-free"
+access = "read"
+function = "Curl_node_elem"
+file = "lib/llist.c"
+
+[extensions.source]
+hackerone_report = "3916059"
+advisory = "CVE-2026-18924"
+attachment = "repro.c"
+sha256 = "b37bd86b503cc096ac27d39f6620b8529e1f6fc3be981d80b0a3576a97f2c597"

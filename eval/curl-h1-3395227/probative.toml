@@ -1,0 +1,24 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "a8f16da712402733609943b5da003af5baa058e6"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "harness"
+file = "poc/curl_exploit.c"
+lang = "c"
+
+[claim]
+function = "memory_tracking_init"
+file = "src/tool_main.c"
+
+[extensions.source]
+hackerone_report = "3395227"
+code_block = "8"
+sha256 = "d706416197ee4d10982fa46337566eb9ee867defdf6cd18b875a7b7f873a357c"

@@ -1,0 +1,24 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "98d5321530e498d66756c1e2b2ef449b8cfc762c"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "harness"
+file = "poc/exact_vulnerability_poc.c"
+lang = "c"
+
+[claim]
+kind = "stack-buffer-overflow"
+access = "read"
+
+[extensions.source]
+hackerone_report = "3340109"
+code_block = "8"
+sha256 = "ec7346a5702c63d6cf4e1d85c92ea926cbd8b8caa82c02106611ce71d9be759b"

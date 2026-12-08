@@ -1,0 +1,50 @@
+# curl from source, for `cli` PoCs (`binary = "curl"`), `network` PoCs that
+# talk to the curl tool, and `harness` PoCs linked against libcurl.
+#
+# Probative installs git, ca-certificates and llvm itself, clones the
+# manifest's repository into repo_dir, checks that the commit is on a branch
+# or tag, and sets CFLAGS, CXXFLAGS and LDFLAGS to the sanitizer flags, which
+# curl's configure honours. Release build (no --enable-debug), as users run
+# it. The curl tool links libcurl statically (--disable-shared), so it keeps
+# working once the build tree is removed from the build image.
+#
+# The same steps build commits from 2019 to today: configure offers
+# --with-openssl since 7.77.0 and only --with-ssl before, and older
+# configure scripts ignore the --without options they do not know.
+name = "curl"
+# ubuntu:24.04, as published on 2026-11-30.
+base_image = "ubuntu@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b"
+# libclang-rt-18-dev holds the sanitizer runtimes, which apt does not
+# install with clang when recommended packages are skipped. OpenSSL is the
+# TLS backend and enables NTLM, which SMB needs; nghttp2 enables HTTP/2.
+packages = [
+    "clang",
+    "libclang-rt-18-dev",
+    "autoconf",
+    "automake",
+    "libtool",
+    "make",
+    "perl",
+    "pkg-config",
+    "libssl-dev",
+    "libnghttp2-dev",
+    "zlib1g-dev",
+]
+repo_dir = "/src/curl"
+env = { CC = "clang", CXX = "clang++" }
+steps = [
+    'autoreconf -fi',
+    'if ./configure --help | grep -q -- --with-openssl; then tls=--with-openssl; else tls=--with-ssl; fi; ./configure --disable-shared --enable-static --disable-manual --disable-ldap --enable-smb --with-nghttp2 --with-zlib --without-libpsl --without-libidn2 --without-brotli --without-zstd --without-librtmp --without-libssh2 "$tls"',
+    'make -j"$(nproc)"',
+]
+
+[binaries]
+curl = "/src/curl/src/curl"
+
+# Harness PoCs compile against curl's public headers only and link the static
+# libcurl with the libraries configure enabled. Internal headers (lib/, src/)
+# are not offered: a harness that needs them is not a report about libcurl's
+# API.
+[harness]
+cflags = ["-I/src/curl/include"]
+libs = ["/src/curl/lib/.libs/libcurl.a", "-lnghttp2", "-lssl", "-lcrypto", "-lz", "-lpthread"]

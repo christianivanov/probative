@@ -1,0 +1,28 @@
+schema_version = "0.2"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "9703dabd77b5fbfda26944462afcc84242eaa486"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "network"
+role = "server"
+file = "poc/poc_cookie_uaf.py"
+lang = "python"
+binary = "curl"
+argv = ["-c", "cookies.txt", "http://localhost:{port}/exploit1"]
+port = 8000
+
+[claim]
+kind = "heap-use-after-free"
+file = "lib/cookie.c"
+
+[extensions.source]
+hackerone_report = "3516202"
+attachment = "poc_cookie_uaf.py"
+sha256 = "c0486ad6aed40dc4077b56b121c2de7a47494a896ea1da2af11b9b8487f1aacd"

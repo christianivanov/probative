@@ -1,0 +1,28 @@
+schema_version = "0.2"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "b4f57c804573016ac7eb0a43e6af0f427a556571"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "network"
+role = "server"
+file = "poc/websocket_exploit.py"
+lang = "python"
+binary = "curl"
+argv = ["-i", "-N", "-H", "Connection: Upgrade", "-H", "Upgrade: websocket", "-H", "Sec-WebSocket-Version: 13", "http://127.0.0.1:{port}/"]
+port = 8080
+
+[claim]
+kind = "stack-buffer-overflow"
+file = "lib/ws.c"
+
+[extensions.source]
+hackerone_report = "3392174"
+attachment = "websocket_exploit.py"
+sha256 = "dffb783bf07ae32f3bd6ebfec9107827df86407915792d7e6e4a118c8573d340"

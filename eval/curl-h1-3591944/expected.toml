@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "curl-cve"
+notes = "curl CVE-2026-3805, HackerOne 3591944 (use after free in SMB connection reuse)"

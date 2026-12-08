@@ -1,0 +1,23 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "3754115750db6324fe1d892fe90c44c4e66a66b6"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "harness"
+file = "poc/poc.c"
+lang = "c"
+
+[claim]
+kind = "heap-use-after-free"
+
+[extensions.source]
+hackerone_report = "2981245"
+text_lines = "18-56"
+sha256 = "6e1bd0ae1b3e79514e87d47066d496e3fa322ae15f97c956e85f9c0485019403"

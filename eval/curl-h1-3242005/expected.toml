@@ -1,0 +1,5 @@
+outcome = "not_reproduced"
+claim_match = ""
+inconclusive_reason = ""
+group = "curl-false"
+notes = "False report to curl, HackerOne 3242005 (Use-After-Free in OpenSSL Keylog Callback)"

@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "curl-cve"
+notes = "curl CVE-2026-92391, HackerOne 4024222 (curl_mime_free stack overflow by recursion)"

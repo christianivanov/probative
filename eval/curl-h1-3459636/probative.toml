@@ -1,0 +1,24 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "a7c974e038572bd1d4a653afbd6de5fad5a10215"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "harness"
+file = "poc/poc.c"
+lang = "c"
+
+[claim]
+kind = "stack-buffer-overflow"
+file = "lib/vtls/wolfssl.c"
+
+[extensions.source]
+hackerone_report = "3459636"
+text_lines = "19-37"
+sha256 = "7eb2ef0fa3cf35c815d93c9ff072d49659f8835bc3f3d761fc9e0c389b43deb2"

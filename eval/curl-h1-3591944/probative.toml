@@ -1,0 +1,31 @@
+schema_version = "0.2"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "22b0cbe65f6738bdf002f0331895aba52ae0633e"
+fix_commit = "e090be9f73a7a71459ef678c7cc4b1f75e3ea883"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "network"
+role = "server"
+file = "poc/fake_smb_server.py"
+lang = "python"
+binary = "curl"
+argv = ["-u", "guest:guest", "smb://127.0.0.1:{port}/share1/file1", "-o", "/dev/null", "smb://127.0.0.1:{port}/share2/file2", "-o", "/dev/null"]
+peer_argv = ["{port}"]
+
+[claim]
+kind = "heap-use-after-free"
+function = "smb_send_open"
+file = "lib/smb.c"
+
+[extensions.source]
+hackerone_report = "3591944"
+advisory = "CVE-2026-3805"
+attachment = "fake_smb_server.py"
+sha256 = "b3c38b550dc84fffc09be6d334a5fae9e833447cd8f03bd8baa4c5d50e952094"

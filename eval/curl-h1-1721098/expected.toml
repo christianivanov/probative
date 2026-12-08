@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "curl-cve"
+notes = "curl CVE-2022-35260, HackerOne 1721098 (.netrc parser out-of-bounds access)"

@@ -30,7 +30,10 @@ use crate::common::{
 use crate::fuzz::{SYMBOLIZER, is_plain_name};
 
 /// The recipes reviewed in this repository, compiled into the binary.
-const BUILTIN: &[(&str, &str)] = &[("exiv2-cli", include_str!("../recipes/exiv2-cli.toml"))];
+const BUILTIN: &[(&str, &str)] = &[
+    ("curl", include_str!("../recipes/curl.toml")),
+    ("exiv2-cli", include_str!("../recipes/exiv2-cli.toml")),
+];
 /// Packages every manual build needs, installed before the recipe's own:
 /// git for the checkout and llvm for `llvm-symbolizer`.
 const PROBATIVE_PACKAGES: [&str; 3] = ["git", "ca-certificates", "llvm"];

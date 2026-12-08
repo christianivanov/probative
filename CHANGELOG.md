@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A GitHub Action ([docs/ACTION.md](docs/ACTION.md)): it downloads a Probative release, checks its Sigstore signature and checksum, runs `verify` on a manifest and publishes only the signed verdict and its summary. A workflow runs it on an ARVO case after each release. Threat model C20.
 - Network PoCs from a report run as they are. Manifest version 0.2 adds `poc.port`, the port the report's script uses, and `poc.peer_argv`, the script's own arguments with `{port}` replaced. A server PoC is ready when it prints `PROBATIVE-READY` or when a probe finds it listening on the port, over TCP or UDP. The probe reads the namespace's socket tables from a separate hardened container and never connects. Verdicts record both fields; only those verdicts are version 0.2, and every other verdict stays 0.1. Threat model C19.
 
+- A reviewed `curl` manual recipe: curl from source with OpenSSL, nghttp2 and SMB, for `cli` and `network` PoCs against the curl tool and `harness` PoCs against libcurl's public headers. The same steps build commits from 2019 to today. Threat model C23.
+- A curl report group in `eval/` (`curl-h1-*`): CVE reports and false reports sent to curl's bug bounty, with their PoCs used as the reporters published them. `eval/fetch.sh` downloads each PoC from the public report (an attachment, a code block or a range of lines of the report text) and checks the SHA-256 the manifest pins; PoCs are never committed.
+
 ### Changed
 
 - The command-line crate is now `probative`, in `crates/probative` (it was `probative-cli`); the binary keeps its name.

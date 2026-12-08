@@ -1,0 +1,29 @@
+schema_version = "0.2"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "d7bde803ee839eb438c95a1142411ceff2a11672"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "network"
+role = "server"
+file = "poc/smb_exploit_server.py"
+lang = "python"
+binary = "curl"
+argv = ["-u", "anyuser:anypass", "-o", "leaked.bin", "smb://127.0.0.1:{port}/share/file.txt"]
+peer_argv = ["{port}"]
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "read"
+file = "lib/smb.c"
+
+[extensions.source]
+hackerone_report = "3470095"
+attachment = "smb_exploit_server.py"
+sha256 = "9ed6effcb4946d823719fdfc80ac65da7836cb00c0bd97635accf720e2d2b13d"

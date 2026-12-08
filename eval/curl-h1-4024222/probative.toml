@@ -1,0 +1,27 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "10c5f8e72238e94e62d6d35a6ebd34ddb5bca1df"
+fix_commit = "d7546809d5bd548b69ec49fca26565c8f6f0d344"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "harness"
+file = "poc/poc.c"
+lang = "c"
+
+[claim]
+kind = "stack-overflow"
+function = "cleanup_part_content"
+file = "mime.c"
+
+[extensions.source]
+hackerone_report = "4024222"
+advisory = "CVE-2026-92391"
+code_block = "3"
+sha256 = "10566e75fd87248b39beb180707bd3414875b9ed1c2fd13fd39afc7dd27b9f5c"

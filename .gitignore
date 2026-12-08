@@ -25,3 +25,6 @@ rustc-ice-*.txt
 
 # macOS
 .DS_Store
+
+# PoCs of the curl report group, fetched from the public reports by eval/fetch.sh, never committed
+eval/curl-h1-*/poc/

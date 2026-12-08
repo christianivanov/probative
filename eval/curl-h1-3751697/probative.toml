@@ -1,0 +1,27 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "2056498625d183248a9d435a43a2b41f58b2e74d"
+fix_commit = "bfbff7852f050232edd3e5ca5c6bf2021c340f5a"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "harness"
+file = "poc/poc.c"
+lang = "c"
+
+[claim]
+kind = "heap-use-after-free"
+function = "priority_remove_child"
+file = "lib/url.c"
+
+[extensions.source]
+hackerone_report = "3751697"
+advisory = "CVE-2026-10536"
+code_block = "2"
+sha256 = "94888a78d8a11b6948273160a7bd5f641893fe0dfccb9a0cc6840ade644ac7d7"

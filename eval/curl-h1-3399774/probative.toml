@@ -1,0 +1,23 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "c59bf9018633fadf253c44d3bf63ea67cc1ed76e"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "harness"
+file = "poc/poc.c"
+lang = "c"
+
+[claim]
+kind = "heap-buffer-overflow"
+
+[extensions.source]
+hackerone_report = "3399774"
+code_block = "0"
+sha256 = "7da23308e8369d23b98e0f079faac29faab6c3c0405fb67a85d3c8867f91be75"

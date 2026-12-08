@@ -1,0 +1,24 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/curl/curl"
+commit = "a8f16da712402733609943b5da003af5baa058e6"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "curl"
+
+[poc]
+type = "harness"
+file = "poc/exploit.c"
+lang = "c"
+
+[claim]
+function = "time2str"
+file = "src/tool_progress.c"
+
+[extensions.source]
+hackerone_report = "3395218"
+code_block = "7"
+sha256 = "f0ee6da3c23267a0d0c80326731760b30cd6cd8d55a78ee9eb42c1eee6e05f60"

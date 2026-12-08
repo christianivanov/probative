@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - When a harness PoC crashes in its own code, directly or by passing a bad pointer to a C library function such as `strlen`, the verdict says so: the result stays `inconclusive` (`crash_in_dependency`), and `inconclusive_detail` is `innermost_frame_in_poc`. No new outcome or reason, so the verdict format does not change. `verify` adds a line explaining it, and another after a `not_reproduced` saying that a PoC can depend on its platform, compiler or build options. `eval` records the detail. Threat model C22.
 
+- A test that a sanitizer output format the parser does not know never decides a case: each of the 28 real reports among the oracle's fixtures, with its header lines or its stack frame lines rewritten, comes out `inconclusive`, never `reproduced` or `not_reproduced`. Threat model C22.
+
 ### Changed
 
 - The command-line crate is now `probative`, in `crates/probative` (it was `probative-cli`); the binary keeps its name.

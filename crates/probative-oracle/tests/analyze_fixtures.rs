@@ -59,36 +59,7 @@ fn decide_three(name: &str) -> probative_oracle::Decision {
 
 #[test]
 fn every_real_report_reproduces() {
-    for name in [
-        "asan-heap-buffer-overflow-write",
-        "asan-heap-buffer-overflow-read-cpp",
-        "asan-stack-buffer-overflow",
-        "asan-global-buffer-overflow",
-        "asan-heap-use-after-free",
-        "asan-stack-use-after-return",
-        "asan-double-free",
-        "asan-invalid-free",
-        "asan-stack-overflow",
-        "asan-null-deref",
-        "asan-segv-unknown-address",
-        "asan-abort",
-        "asan-memcpy-overflow",
-        "ubsan-signed-integer-overflow",
-        "ubsan-shift",
-        "ubsan-division-by-zero",
-        "ubsan-out-of-bounds-index",
-        "ubsan-misaligned-access",
-        "ubsan-null-pointer",
-        "ubsan-invalid-bool",
-        "libfuzzer-asan-heap-buffer-overflow",
-        "libfuzzer-ubsan-segv",
-        "arvo-42490980",
-        "arvo-42520883",
-        "arvo-42521899",
-        "arvo-42522326",
-        "arvo-42533687",
-        "exiv2-cve-2026-27596",
-    ] {
+    for name in REAL_REPORTS {
         let analysis = analyze(name);
         assert!(
             analysis.finding().is_some() && analysis.signature().is_some(),
@@ -96,6 +67,103 @@ fn every_real_report_reproduces() {
         );
         assert_eq!(analysis.untrusted(), None, "{name}");
         assert_eq!(decide_three(name).outcome(), Outcome::Reproduced, "{name}");
+    }
+}
+
+/// The fixtures of `every_real_report_reproduces`.
+const REAL_REPORTS: [&str; 28] = [
+    "asan-heap-buffer-overflow-write",
+    "asan-heap-buffer-overflow-read-cpp",
+    "asan-stack-buffer-overflow",
+    "asan-global-buffer-overflow",
+    "asan-heap-use-after-free",
+    "asan-stack-use-after-return",
+    "asan-double-free",
+    "asan-invalid-free",
+    "asan-stack-overflow",
+    "asan-null-deref",
+    "asan-segv-unknown-address",
+    "asan-abort",
+    "asan-memcpy-overflow",
+    "ubsan-signed-integer-overflow",
+    "ubsan-shift",
+    "ubsan-division-by-zero",
+    "ubsan-out-of-bounds-index",
+    "ubsan-misaligned-access",
+    "ubsan-null-pointer",
+    "ubsan-invalid-bool",
+    "libfuzzer-asan-heap-buffer-overflow",
+    "libfuzzer-ubsan-segv",
+    "arvo-42490980",
+    "arvo-42520883",
+    "arvo-42521899",
+    "arvo-42522326",
+    "arvo-42533687",
+    "exiv2-cve-2026-27596",
+];
+
+/// Three runs of a fixture whose output was rewritten by `rewrite`.
+fn decide_rewritten(name: &str, rewrite: fn(&str) -> String) -> probative_oracle::Decision {
+    let (mut record, build) = fixture(name);
+    let rewritten = rewrite(&String::from_utf8_lossy(&record.stderr_tail)).into_bytes();
+    assert_ne!(rewritten, record.stderr_tail, "{name}: nothing to rewrite");
+    record.stderr_tail = rewritten;
+    let runs: Vec<RunAnalysis> = (0..3)
+        .map(|_| SanitizerOracle.analyze(&record, &build))
+        .collect();
+    decide(
+        Runs::Completed(&runs),
+        &ClaimedBug::default(),
+        DecideOptions::default(),
+    )
+}
+
+/// A sanitizer whose output format the parser does not know, as a new
+/// clang release could bring: the header lines changed.
+fn unknown_headers(text: &str) -> String {
+    text.replace("ERROR: AddressSanitizer:", "ERROR - AddressSanitizer -")
+        .replace(
+            "ERROR: UndefinedBehaviorSanitizer:",
+            "ERROR - UndefinedBehaviorSanitizer -",
+        )
+        .replace("runtime error:", "runtime-error -")
+}
+
+/// The same, with the stack frame lines changed instead.
+fn unknown_frames(text: &str) -> String {
+    text.lines()
+        .map(|line| match line.trim_start().strip_prefix('#') {
+            Some(rest) => format!("    frame {rest}"),
+            None => line.to_owned(),
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+#[test]
+fn a_report_format_the_parser_does_not_know_is_never_decided() {
+    // The run still exits with its secret code, so it is not clean: the
+    // result is inconclusive, never reproduced and never not_reproduced.
+    for name in REAL_REPORTS {
+        let d = decide_rewritten(name, unknown_headers);
+        assert_eq!(
+            (d.outcome(), d.reason(), d.detail()),
+            (
+                Outcome::Inconclusive,
+                Some(InconclusiveReason::NoSanitizerReport),
+                Some("sanitizer_exit_without_report")
+            ),
+            "{name} with unknown headers"
+        );
+        let d = decide_rewritten(name, unknown_frames);
+        assert_eq!(
+            (d.outcome(), d.reason()),
+            (
+                Outcome::Inconclusive,
+                Some(InconclusiveReason::Unsymbolized)
+            ),
+            "{name} with unknown frames"
+        );
     }
 }
 

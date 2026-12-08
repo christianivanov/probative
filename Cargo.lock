@@ -1268,6 +1268,7 @@ dependencies = [
  "futures-util",
  "probative-build",
  "probative-core",
+ "probative-extract",
  "probative-oracle",
  "probative-sandbox",
  "probative-verdict",
@@ -1317,6 +1318,14 @@ dependencies = [
 [[package]]
 name = "probative-extract"
 version = "0.1.0-alpha.2"
+dependencies = [
+ "probative-core",
+ "probative-oracle",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "toml",
+]
 
 [[package]]
 name = "probative-mcp"

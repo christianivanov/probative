@@ -15,6 +15,7 @@ anyhow.workspace = true
 clap.workspace = true
 probative-build.workspace = true
 probative-core.workspace = true
+probative-extract.workspace = true
 probative-oracle.workspace = true
 probative-sandbox.workspace = true
 probative-verdict.workspace = true

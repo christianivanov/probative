@@ -101,12 +101,13 @@ Then:
 ```sh
 probative doctor                                                  # checks Docker, the sandbox settings and your configuration
 probative keys init                                               # creates your signing key
-probative init --recipe arvo --type fuzz_input > probative.toml   # a commented manifest to fill in
+probative verify --from-report https://hackerone.com/reports/<id> # draft the case from a report, then verify it
+probative init --recipe arvo --type fuzz_input > probative.toml   # or write a manifest yourself, from a template
 probative verify --manifest probative.toml --markdown             # build, run three times, decide, sign
 probative check ~/.local/share/probative/verdicts/<id>.json       # check a verdict's signature
 ```
 
-Repositories must be on the allowlist of your [configuration](docs/examples/config.toml) before Probative builds them; `verify` prints the line to add. `probative check verdict.json --rerun --manifest probative.toml` reproduces a verdict from scratch. To run cases in GitHub Actions, see the [GitHub Action](docs/ACTION.md).
+Repositories must be on the allowlist of your [configuration](docs/examples/config.toml) before Probative builds them; `verify` prints the line to add. `--from-report` reads a disclosed HackerOne report or a local report file and writes the manifest with fixed rules, no language model: the recipe always comes from your configuration, never from the report, and when the report does not say enough it stops and says what is missing ([docs/INTAKE.md](docs/INTAKE.md)). `probative check verdict.json --rerun --manifest probative.toml` reproduces a verdict from scratch. To run cases in GitHub Actions, see the [GitHub Action](docs/ACTION.md).
 
 Probative talks to Docker only through a local Unix socket (`/var/run/docker.sock`, or the `unix://` path in `DOCKER_HOST`; with Colima, `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock`). On Linux, [rootless Docker](https://docs.docker.com/engine/security/rootless/) is recommended. Builds download code and packages, so do not run Probative next to internal services or a cloud metadata endpoint.
 

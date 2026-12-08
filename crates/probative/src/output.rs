@@ -245,6 +245,37 @@ pub fn key(
     println!("  \"{trust_line}\"");
 }
 
+/// Prints what `--from-report` drafted and where it wrote it.
+pub fn intake_ready(lines: &[String], manifest: &std::path::Path) {
+    for line in lines {
+        println!("{line}");
+    }
+    println!("wrote:  {}", manifest.display());
+}
+
+/// Prints why `--from-report` stopped, and the PoC candidates to choose
+/// from, if that was the reason.
+pub fn intake_stopped(stop: &probative_extract::Stop) {
+    println!("stopped: the report does not say enough to write the manifest");
+    for reason in &stop.reasons {
+        println!("  - {}", crate::intake::printable(reason));
+    }
+    if !stop.candidates.is_empty() {
+        println!("candidates:");
+        for (i, c) in stop.candidates.iter().enumerate() {
+            println!("  {}. {}", i + 1, crate::intake::printable(c));
+        }
+        println!("Choose one with --poc <n>.");
+    }
+    if !stop.commands.is_empty() {
+        println!("commands:");
+        for (i, c) in stop.commands.iter().enumerate() {
+            println!("  {}. {}", i + 1, crate::intake::printable(c));
+        }
+        println!("Choose one with --command <n>.");
+    }
+}
+
 /// Prints text as it is on stdout.
 pub fn text(text: &str) {
     print!("{text}");

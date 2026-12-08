@@ -68,6 +68,17 @@ dependency_dirs = ["third_party", "vendor", "deps", "external"]
 # Public keys whose verdicts `probative check` trusts: "<key_id>=<base64>".
 keys = []
 
+# `--from-report` (docs/INTAKE.md): which repository a bug bounty program's
+# reports are about, and how each repository is built. A report never chooses
+# either. These add to or replace the built-in entries (curl and Exiv2); the
+# repository must still be in [allowlist] repos.
+[intake.programs]           # HackerOne team handle = repository
+# curl = "https://github.com/curl/curl"
+
+# [intake.repos."https://github.com/curl/curl"]
+# recipe = "manual:curl"    # manual:<recipe> or oss_fuzz:<project>
+# tag = "curl-{version_}"   # a release's tag: {version}, or {version_} with underscores
+
 [llm]                       # `probative extract` only; never used by `verify`
 enabled = false
 endpoint = "http://127.0.0.1:8787"

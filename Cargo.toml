@@ -58,6 +58,7 @@ uuid = { version = "1.29", features = ["v7"] }
 # Workspace crates
 probative-build = { path = "crates/probative-build", version = "=0.1.0-alpha.2" }
 probative-core = { path = "crates/probative-core", version = "=0.1.0-alpha.2" }
+probative-extract = { path = "crates/probative-extract", version = "=0.1.0-alpha.2" }
 probative-oracle = { path = "crates/probative-oracle", version = "=0.1.0-alpha.2" }
 probative-sandbox = { path = "crates/probative-sandbox", version = "=0.1.0-alpha.2" }
 probative-verdict = { path = "crates/probative-verdict", version = "=0.1.0-alpha.2" }

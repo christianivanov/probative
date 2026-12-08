@@ -18,7 +18,7 @@ Current phase: **verdict (F2)**. The Docker sandbox, the `arvo`, `oss_fuzz` and 
 | `crates/probative-sandbox` | `SandboxBackend` trait and `DockerBackend` |
 | `crates/probative-oracle` | sanitizer parser, frame classification, signatures, decision table, severity |
 | `crates/probative-verdict` | verdicts, JCS, Ed25519 signing, store, dedup |
-| `crates/probative-extract` | optional LLM-assisted manifest drafting (never used by `verify`) |
+| `crates/probative-extract` | manifest drafting from reports with deterministic rules (`--from-report`); optional LLM drafting later (never used by `verify`) |
 | `crates/probative-mcp` | MCP server |
 
 ## Commands

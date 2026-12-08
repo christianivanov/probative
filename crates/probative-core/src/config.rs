@@ -116,6 +116,84 @@ pub struct Config {
     pub llm: LlmConfig,
     /// The MCP server workspace (`[mcp] workspace`, Phase 3).
     pub mcp_workspace: String,
+    /// How `--from-report` maps reports to repositories and recipes.
+    pub intake: IntakeConfig,
+}
+
+/// How `--from-report` maps a report to a repository and a recipe. The
+/// report never chooses either; these tables do.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IntakeConfig {
+    /// Bug bounty program (HackerOne team handle) to repository.
+    pub programs: BTreeMap<String, RepoUrl>,
+    /// Repository to its recipe and release tags.
+    pub repos: BTreeMap<RepoUrl, IntakeRepo>,
+}
+
+/// How a repository is built when a report names it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IntakeRepo {
+    /// `manual:<recipe>` or `oss_fuzz:<project>`.
+    pub recipe: String,
+    /// The tag of a release, with `{version}` (`v{version}`) or `{version_}`
+    /// (dots as underscores: `curl-{version_}`).
+    pub tag: Option<String>,
+}
+
+/// The programs `--from-report` knows without configuration.
+pub const DEFAULT_INTAKE_PROGRAMS: [(&str, &str); 1] = [("curl", "https://github.com/curl/curl")];
+/// The repositories `--from-report` knows without configuration: repository,
+/// recipe and tag pattern. They still have to be in the allowlist.
+pub const DEFAULT_INTAKE_REPOS: [(&str, &str, &str); 2] = [
+    (
+        "https://github.com/curl/curl",
+        "manual:curl",
+        "curl-{version_}",
+    ),
+    (
+        "https://github.com/exiv2/exiv2",
+        "manual:exiv2-cli",
+        "v{version}",
+    ),
+];
+
+impl IntakeConfig {
+    /// The built-in tables.
+    pub fn defaults() -> Self {
+        let programs = DEFAULT_INTAKE_PROGRAMS
+            .iter()
+            .filter_map(|(p, r)| Some(((*p).to_owned(), RepoUrl::new(*r).ok()?)))
+            .collect();
+        let repos = DEFAULT_INTAKE_REPOS
+            .iter()
+            .filter_map(|(r, recipe, tag)| {
+                Some((
+                    RepoUrl::new(*r).ok()?,
+                    IntakeRepo {
+                        recipe: (*recipe).to_owned(),
+                        tag: Some((*tag).to_owned()),
+                    },
+                ))
+            })
+            .collect();
+        Self { programs, repos }
+    }
+}
+
+/// Whether `recipe` is `manual:<name>` or `oss_fuzz:<project>` with a
+/// plausible name.
+fn intake_recipe_ok(recipe: &str) -> bool {
+    let Some((kind, name)) = recipe.split_once(':') else {
+        return false;
+    };
+    matches!(kind, "manual" | "oss_fuzz")
+        && !name.is_empty()
+        && name.len() <= 100
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"._-".contains(&b))
+        && name != "."
+        && name != ".."
 }
 
 /// The OSS-Fuzz checkout used by the `oss_fuzz` recipe.
@@ -274,6 +352,7 @@ impl Config {
             trusted_keys: Vec::new(),
             llm: LlmConfig::default(),
             mcp_workspace: DEFAULT_MCP_WORKSPACE.to_owned(),
+            intake: IntakeConfig::defaults(),
         }
     }
 
@@ -381,6 +460,55 @@ impl Config {
             }
         }
 
+        let mut intake = defaults.intake;
+        for (program, repo) in raw.intake.programs.unwrap_or_default() {
+            let valid = !program.is_empty()
+                && program.len() <= 100
+                && program
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
+            if !valid {
+                return Err(invalid(
+                    format!(
+                        "intake.programs.{}",
+                        program.chars().take(80).collect::<String>()
+                    ),
+                    "must be a program handle such as curl",
+                ));
+            }
+            intake.programs.insert(program, repo);
+        }
+        for (repo, entry) in raw.intake.repos.unwrap_or_default() {
+            let repo = RepoUrl::new(repo).map_err(|e| invalid("intake.repos", e.to_string()))?;
+            if !intake_recipe_ok(&entry.recipe) {
+                return Err(invalid(
+                    format!("intake.repos.\"{repo}\".recipe"),
+                    "must be manual:<recipe> or oss_fuzz:<project>",
+                ));
+            }
+            let tag_ok = entry.tag.as_deref().is_none_or(|t| {
+                !t.is_empty()
+                    && t.len() <= 100
+                    && (t.contains("{version}") || t.contains("{version_}"))
+                    && !t.contains("..")
+                    && t.bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"._-/{}".contains(&b))
+            });
+            if !tag_ok {
+                return Err(invalid(
+                    format!("intake.repos.\"{repo}\".tag"),
+                    "must be a tag name with {version} or {version_}, such as v{version}",
+                ));
+            }
+            intake.repos.insert(
+                repo,
+                IntakeRepo {
+                    recipe: entry.recipe,
+                    tag: entry.tag,
+                },
+            );
+        }
+
         Ok(Self {
             allowlist: raw.allowlist.repos.unwrap_or_default(),
             allowed_commits: raw.allowlist.commits.unwrap_or_default(),
@@ -403,6 +531,7 @@ impl Config {
                 model: raw.llm.model.unwrap_or(defaults.llm.model),
             },
             mcp_workspace: raw.mcp.workspace.unwrap_or(defaults.mcp_workspace),
+            intake,
         })
     }
 }
@@ -583,6 +712,21 @@ struct RawConfig {
     trust: RawTrust,
     llm: RawLlm,
     mcp: RawMcp,
+    intake: RawIntake,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+struct RawIntake {
+    programs: Option<BTreeMap<String, RepoUrl>>,
+    repos: Option<BTreeMap<String, RawIntakeRepo>>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawIntakeRepo {
+    recipe: String,
+    tag: Option<String>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -973,5 +1117,31 @@ model = "local"
             load_config(&path),
             Err(ConfigError::TooLarge { .. })
         ));
+    }
+
+    #[test]
+    fn intake_tables_extend_the_defaults() {
+        let defaults = IntakeConfig::defaults();
+        assert_eq!(defaults.programs.len(), DEFAULT_INTAKE_PROGRAMS.len());
+        assert_eq!(defaults.repos.len(), DEFAULT_INTAKE_REPOS.len());
+        let config = parse(
+            "[intake.programs]\nlibxml2 = \"https://gitlab.gnome.org/GNOME/libxml2\"\n\n\
+             [intake.repos.\"https://gitlab.gnome.org/GNOME/libxml2\"]\n\
+             recipe = \"oss_fuzz:libxml2\"\ntag = \"v{version}\"\n",
+        )
+        .unwrap();
+        assert_eq!(config.intake.programs.len(), 2);
+        let libxml2 = RepoUrl::new("https://gitlab.gnome.org/GNOME/libxml2").unwrap();
+        assert_eq!(config.intake.repos[&libxml2].recipe, "oss_fuzz:libxml2");
+        assert_eq!(
+            invalid_field("[intake.repos.\"https://github.com/a/b\"]\nrecipe = \"make all\"\n"),
+            "intake.repos.\"https://github.com/a/b\".recipe"
+        );
+        assert_eq!(
+            invalid_field(
+                "[intake.repos.\"https://github.com/a/b\"]\nrecipe = \"manual:b\"\ntag = \"$(x)\"\n"
+            ),
+            "intake.repos.\"https://github.com/a/b\".tag"
+        );
     }
 }

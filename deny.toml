@@ -34,6 +34,7 @@ exceptions = [
     { crate = "probative", allow = ["AGPL-3.0-only"] },
     { crate = "probative-core", allow = ["AGPL-3.0-only"] },
     { crate = "probative-oracle", allow = ["AGPL-3.0-only"] },
+    { crate = "probative-extract", allow = ["AGPL-3.0-only"] },
     { crate = "probative-sandbox", allow = ["AGPL-3.0-only"] },
     { crate = "probative-build", allow = ["AGPL-3.0-only"] },
     { crate = "probative-verdict", allow = ["AGPL-3.0-only"] },

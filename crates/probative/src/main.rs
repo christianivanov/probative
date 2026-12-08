@@ -7,6 +7,7 @@
 mod check;
 mod doctor;
 mod eval;
+mod intake;
 mod output;
 mod verify;
 
@@ -41,8 +42,19 @@ enum Command {
     /// reproduced, 20 inconclusive.
     Verify {
         /// The probative.toml manifest.
-        #[arg(long)]
-        manifest: PathBuf,
+        #[arg(
+            long,
+            required_unless_present = "from_report",
+            conflicts_with = "from_report"
+        )]
+        manifest: Option<PathBuf>,
+        /// Draft the manifest from a report first, as `init --from-report`
+        /// does, into the data directory's cases/, and verify it. Exit code
+        /// 2 if the report lacks something.
+        #[arg(long, value_name = "URL|ID|FILE")]
+        from_report: Option<String>,
+        #[command(flatten)]
+        intake: IntakeOptions,
         /// Also write the verdict to this file (mode 0600).
         #[arg(long)]
         out: Option<PathBuf>,
@@ -96,18 +108,62 @@ enum Command {
         results: Option<PathBuf>,
     },
     /// Print or write a commented probative.toml template with the fields
-    /// the recipe and PoC type need. Runs nothing.
+    /// the recipe and PoC type need; or, with --from-report, draft the case
+    /// from a report. Runs nothing. Exit code 2 if the report lacks something.
     Init {
+        /// Draft the manifest from a HackerOne report (URL or id) or a local
+        /// Markdown or text file, with deterministic rules, and write it with
+        /// its PoC to the --out directory (default: ./h1-ID).
+        #[arg(long, value_name = "URL|ID|FILE", conflicts_with_all = ["recipe", "poc_type"])]
+        from_report: Option<String>,
+        #[command(flatten)]
+        intake: IntakeOptions,
         /// oss_fuzz, arvo or manual.
         #[arg(long, default_value = "oss_fuzz")]
         recipe: String,
         /// fuzz_input, cli, harness or network.
         #[arg(long = "type", default_value = "fuzz_input")]
         poc_type: String,
-        /// Write the template to this new file instead of printing it.
+        /// Write the template to this new file instead of printing it; with
+        /// --from-report, the new directory for the case.
         #[arg(long)]
         out: Option<PathBuf>,
     },
+}
+
+/// Options of --from-report.
+#[derive(Debug, clap::Args)]
+struct IntakeOptions {
+    /// The directory with the attachments of a local report file.
+    #[arg(long, requires = "from_report")]
+    attachments: Option<PathBuf>,
+    /// The PoC candidate to use, by the number --from-report listed.
+    #[arg(long, requires = "from_report")]
+    poc: Option<usize>,
+    /// The command to use, by the number --from-report listed, when the
+    /// report runs the PoC in several ways.
+    #[arg(long, requires = "from_report")]
+    command: Option<usize>,
+    /// The affected commit (full hash), instead of the one the rules infer.
+    #[arg(long, requires = "from_report")]
+    commit: Option<String>,
+    /// The repository, for a report whose program is not in [intake.programs].
+    /// It must be in the allowlist.
+    #[arg(long, requires = "from_report")]
+    repo: Option<String>,
+}
+
+impl IntakeOptions {
+    fn args(self, source: String) -> intake::IntakeArgs {
+        intake::IntakeArgs {
+            source,
+            attachments: self.attachments,
+            poc: self.poc,
+            commit: self.commit,
+            repo: self.repo,
+            command: self.command,
+        }
+    }
 }
 
 #[derive(Debug, Subcommand)]
@@ -131,6 +187,8 @@ enum RecipesCommand {
 
 /// Exit code for an error in Probative itself.
 const EXIT_TOOL_ERROR: u8 = 1;
+/// Exit code for `--from-report` when the report lacks something.
+const EXIT_INTAKE_STOPPED: u8 = 2;
 /// Exit code for a policy refusal.
 const EXIT_POLICY: u8 = 3;
 /// Exit code for `reproduced`, and for a valid, trusted verdict in `check`.
@@ -185,6 +243,8 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
     match command {
         Command::Verify {
             manifest,
+            from_report,
+            intake: intake_options,
             out,
             no_fix,
             json,
@@ -192,6 +252,26 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
         } => {
             let path = probative_core::config_path()?;
             let loaded = probative_core::load_config(&path)?;
+            let manifest = match (manifest, from_report) {
+                (Some(manifest), _) => manifest,
+                (None, Some(source)) => {
+                    let args = intake_options.args(source);
+                    let prepared = match intake::prepare(&args, &loaded.config)? {
+                        intake::Intake::Ready(prepared) => prepared,
+                        intake::Intake::Stopped(stop) => {
+                            output::intake_stopped(&stop);
+                            return Ok(ExitCode::from(EXIT_INTAKE_STOPPED));
+                        }
+                    };
+                    let dir = probative_core::data_dir()?
+                        .join("cases")
+                        .join(&prepared.case_name);
+                    let manifest = intake::write_case(&prepared, &dir, true)?;
+                    output::intake_ready(&intake::summary_lines(&prepared), &manifest);
+                    manifest
+                }
+                (None, None) => anyhow::bail!("--manifest or --from-report is required"),
+            };
             let args = verify::VerifyArgs { manifest, no_fix };
             match verify::verify(&args, &loaded.config, &loaded.path, &output::progress).await {
                 Ok(verified) => {
@@ -305,9 +385,48 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
             })
         }
         Command::Init {
+            from_report: Some(source),
+            intake: intake_options,
+            out,
+            ..
+        } => {
+            let path = probative_core::config_path()?;
+            let loaded = probative_core::load_config(&path)?;
+            let args = intake_options.args(source);
+            let prepared = match intake::prepare(&args, &loaded.config)? {
+                intake::Intake::Ready(prepared) => prepared,
+                intake::Intake::Stopped(stop) => {
+                    output::intake_stopped(&stop);
+                    return Ok(ExitCode::from(EXIT_INTAKE_STOPPED));
+                }
+            };
+            let dir = out.unwrap_or_else(|| PathBuf::from(&prepared.case_name));
+            let manifest = intake::write_case(&prepared, &dir, false)?;
+            // The written case must load as verify will load it.
+            verify::load(
+                &verify::VerifyArgs {
+                    manifest: manifest.clone(),
+                    no_fix: false,
+                },
+                &loaded.config,
+                &loaded.path,
+            )
+            .map_err(|e| match e {
+                verify::VerifyError::Policy(message) => anyhow::anyhow!(message),
+                verify::VerifyError::Tool(e) => e,
+            })?;
+            output::intake_ready(&intake::summary_lines(&prepared), &manifest);
+            output::text(&format!(
+                "next:   probative verify --manifest {}\n",
+                manifest.display()
+            ));
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Init {
             recipe,
             poc_type,
             out,
+            ..
         } => {
             let text = probative_core::template::template(&recipe, &poc_type)?;
             match out {
@@ -441,7 +560,41 @@ mod tests {
         let cli = Cli::try_parse_from(["probative", "init", "--recipe", "arvo", "--type", "cli"])
             .unwrap();
         assert!(
-            matches!(cli.command, Command::Init { ref recipe, ref poc_type, out: None } if recipe == "arvo" && poc_type == "cli")
+            matches!(cli.command, Command::Init { ref recipe, ref poc_type, out: None, from_report: None, .. } if recipe == "arvo" && poc_type == "cli")
+        );
+    }
+
+    #[test]
+    fn from_report_options_need_a_report() {
+        let cli = Cli::try_parse_from([
+            "probative",
+            "init",
+            "--from-report",
+            "https://hackerone.com/reports/1",
+            "--poc",
+            "2",
+        ])
+        .unwrap();
+        assert!(
+            matches!(cli.command, Command::Init { from_report: Some(_), ref intake, .. } if intake.poc == Some(2))
+        );
+        assert!(Cli::try_parse_from(["probative", "init", "--poc", "2"]).is_err());
+        assert!(
+            Cli::try_parse_from(["probative", "init", "--from-report", "1", "--type", "cli"])
+                .is_err()
+        );
+        assert!(Cli::try_parse_from(["probative", "verify", "--from-report", "1"]).is_ok());
+        assert!(Cli::try_parse_from(["probative", "verify"]).is_err());
+        assert!(
+            Cli::try_parse_from([
+                "probative",
+                "verify",
+                "--from-report",
+                "1",
+                "--manifest",
+                "p.toml"
+            ])
+            .is_err()
         );
     }
 }

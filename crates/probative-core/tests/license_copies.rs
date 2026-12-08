@@ -9,6 +9,7 @@ const PUBLISHED: &[&str] = &[
     "probative",
     "probative-core",
     "probative-oracle",
+    "probative-extract",
     "probative-sandbox",
     "probative-build",
     "probative-verdict",

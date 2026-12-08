@@ -18,10 +18,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The `oss_fuzz` recipe reproduced its first real bug: ARVO 435781342, a use after free in libxml2's `xmlIsID`, built from source at the affected and fix commits with the default OSS-Fuzz commit (`eval/oss-fuzz-libxml2-435781342`). `eval/fetch.sh` copies the ARVO testcase of such cases out of the pinned image.
 
+- `--from-report` for `init` and `verify` ([docs/INTAKE.md](docs/INTAKE.md)): a disclosed HackerOne report (URL or id) or a local report file with its attachments becomes a manifest and its PoC, with deterministic rules in `probative-extract` and no language model. The recipe comes from the repository through the configuration (`[intake.programs]`, `[intake.repos]`, with curl and Exiv2 built in), never from the report; the repository must be allowlisted; `argv` only runs recipe binaries; the claim is read from the quoted sanitizer report with the oracle's parser; the commit is a hash, the tag of a named release or the default branch on the report's date; and every field records where it came from in `[extensions.intake]`. When a rule cannot decide, it stops with exit code 2 and lists the choices (`--poc`, `--command`, `--commit`, `--repo`). On the curl group, all 19 hand-written manifests come out the same (16 without options, 3 after one choice), and 36 of the 40 reports left out of the group stop. Threat model T18 and C24.
+
 ### Changed
 
 - The command-line crate is now `probative`, in `crates/probative` (it was `probative-cli`); the binary keeps its name.
-- The crates are ready for crates.io but not published: `probative` and the five libraries it needs set `publish = true`, pin each other's exact version and carry their own README and `LICENSE`. The reviewed manual recipes moved to `crates/probative-build/recipes/`, and `probative-verdict` compiles in a copy of the verdict schema; tests keep every copy identical.
+- The crates are ready for crates.io but not published: `probative` and the six libraries it needs set `publish = true`, pin each other's exact version and carry their own README and `LICENSE`. The reviewed manual recipes moved to `crates/probative-build/recipes/`, and `probative-verdict` compiles in a copy of the verdict schema; tests keep every copy identical.
 - The README is shorter.
 - ADR-005 (license: AGPL-3.0-only with a CLA) is accepted.
 

@@ -2,7 +2,7 @@
 
 Probative exists to run code that strangers send in. This document lists what we protect, who we protect it from, how each threat is mitigated, and which risks remain open.
 
-**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: the run container settings of C1 to C5 (in `probative-sandbox`, with their containment tests), C6 (in `probative-core`), C7 and C21 (in `probative-sandbox`), C8 and C9 (in `probative-build`), the decision table and unforgeable decisions of C11 and the secret exit code of C22 (in `probative-oracle` and `probative-sandbox`), signed verdicts, the store permissions and key protection of C12 and C13 (in `probative-verdict`), and the Docker socket rule and `probative doctor` checks of C17. Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
+**Status:** Reproduce phase. Most controls below describe the intended design. Implemented so far: the run container settings of C1 to C5 (in `probative-sandbox`, with their containment tests), C6 (in `probative-core`), C7 and C21 (in `probative-sandbox`), C8 and C9 (in `probative-build`), the decision table and unforgeable decisions of C11 and the secret exit code of C22 (in `probative-oracle` and `probative-sandbox`), signed verdicts, the store permissions and key protection of C12 and C13 (in `probative-verdict`), the Docker socket rule and `probative doctor` checks of C17, and the deterministic intake of C24 (in `probative-extract` and `probative`). Each control says where it will be enforced and how it will be tested, and this document is updated in the same change as any modification to the sandbox, a build recipe, the oracle or the verdict format.
 
 **Contents:** [System overview](#system-overview) · [Assets](#assets) · [Adversaries](#adversaries) · [Threats](#threats) · [Controls](#controls) · [Open questions](#open-questions) · [Out of scope](#out-of-scope)
 
@@ -38,7 +38,7 @@ flowchart LR
 
 | Zone | Runs | Holds | Network |
 | --- | --- | --- | --- |
-| **Control** | The `probative` process. Never runs the PoC or build scripts. | Configuration, signing key, verdict store, reports and PoCs at rest | Only to reach Docker and, if enabled, the LLM gateway |
+| **Control** | The `probative` process. Never runs the PoC or build scripts. | Configuration, signing key, verdict store, reports and PoCs at rest | Only to reach Docker, the report and repository hosts for `--from-report` ([C24](#c24-reports-are-drafted-into-manifests-by-fixed-rules)), and, if enabled, the LLM gateway |
 | **Build** | Recipe steps and the project's build scripts, in a container | Source code and build outputs. No secrets, no Docker socket | Yes, to fetch source code and dependencies |
 | **Run** | The project's instrumented binary with the PoC as input, in a container | The build image plus the PoC. No secrets | None |
 | **LLM provider** | Manifest drafting from report text (`probative extract`) | Whatever it is sent | External; reached only through a gateway that holds the credentials |
@@ -86,6 +86,7 @@ Each threat links to the [controls](#controls) that mitigate it. Threats with a 
 | T15 | **Supply chain of Probative itself** | A compromised dependency or CI action | A1, A2, A3 | [C18](#c18-supply-chain-of-probative) |
 | T16 | **Abuse from a network PoC** | A PoC that acts as a server or client tries to reach the internet, attack the target process, or fake its sanitizer output | A1, A3, A4 | [C19](#c19-network-pocs-share-only-loopback), [C1](#c1-no-network-in-the-run-zone), [C2](#c2-least-privilege-containers), [C22](#c22-sanitizer-reports-are-bound-to-a-secret-exit-code) |
 | T17 | **Tampered release binaries** | A modified `probative` binary distributed as an official release | A1, A2, A3 | [C20](#c20-signed-releases), [C18](#c18-supply-chain-of-probative) |
+| T18 | **A report that steers its own draft** | A report written so that `--from-report` builds another repository, a fork or another recipe, runs an undeclared binary, silently picks a PoC or a commit the reader would not, or writes control characters to the terminal or files outside the case | A1, A3 | [C24](#c24-reports-are-drafted-into-manifests-by-fixed-rules), [C6](#c6-repository-allowlist-and-pinned-commits), [C8](#c8-recipes-are-trusted-configuration), [C10](#c10-strict-manifest-and-poc-validation), [C21](#c21-commits-must-be-reachable-from-upstream-branches-or-tags) |
 
 ## Controls
 
@@ -279,6 +280,20 @@ A `harness` PoC is reporter-written C or C++ source, so compiling it is running 
 - A compile error is reported as `inconclusive`, `build_failed` with the detail `harness_compile_failed`, never as a tool error.
 - The compiled harness runs in the normal run container ([C1](#c1-no-network-in-the-run-zone) to [C5](#c5-clean-execution-environment)) and, because it runs inside the target process, under the stricter oracle rule of [C22](#c22-sanitizer-reports-are-bound-to-a-secret-exit-code).
 - **Enforced in:** `probative-sandbox` (`compile_harness`) and `probative-build` (`[harness]` validation and the compile command). **Tested by:** unit tests of the allowed flags, the compile command and the copied paths, and an opt-in Docker test in which a C and a C++ harness against a synthetic library reproduce and a harness that does not compile is a build failure.
+
+### C24: Reports are drafted into manifests by fixed rules
+
+`init --from-report` and `verify --from-report` ([INTAKE.md](INTAKE.md)) read a report and write a manifest. The report is untrusted data: it may propose what to run, never how to build it.
+
+- **No model, nothing executed.** The rules in `probative-extract` are deterministic. Drafting downloads, reads and writes files; the PoC first runs in the sandbox, through `verify`.
+- **The recipe comes from the configuration, by repository** (`[intake.repos]`, with reviewed built-in entries). The repository comes from `--repo`, from the operator's program table, or from the only allowlisted repository URL in the text, and must be in `[allowlist] repos` ([C6](#c6-repository-allowlist-and-pinned-commits)). A report cannot name a recipe, a flag, a patch or a sanitizer option ([C8](#c8-recipes-are-trusted-configuration)).
+- **`argv` only runs binaries the recipe declares.** The report's command is split as a POSIX shell would split it, without expanding anything: a command with `$` or a backtick is not used. A command that reads a second file is refused.
+- **The commit** is a hash, a release tag or the default branch at the report's date, and `verify` checks it like any other ([C21](#c21-commits-must-be-reachable-from-upstream-branches-or-tags)). To resolve a tag or a date, the system `git` runs on the host against the allowlisted repository only, over HTTPS only, without prompts; a date reads a bare clone without files (`--filter=tree:0`), so nothing from the repository is checked out or run.
+- **Downloads** use the system `curl` with HTTPS only, no redirects, one minute at most, attachments only from HackerOne's attachment host, and size limits (report text 1 MiB, attachments 16 MiB each, 32 attachments). Local attachments are regular files only, never links. Attachment names become file names of letters, digits, `.`, `_` and `-`, without directories; the bytes are kept as they are.
+- **Ambiguity stops.** Several PoC candidates, several commands or a port that cannot be read stop the draft with exit code 2 and a list to choose from; nothing is written.
+- **The manifest records where every field came from** (`[extensions.intake]`), is written through the TOML serializer, and is loaded with the same validation as any manifest ([C10](#c10-strict-manifest-and-poc-validation)). The claim is fixed before the first run. `init` only writes into a new or empty directory; `verify` replaces only a case it wrote itself.
+- **Terminal output** escapes control characters in every value taken from a report, and report text is never logged above `debug` ([C14](#c14-confidentiality-of-reports-pocs-and-verdicts)).
+- **Enforced in:** `probative-extract` (rules) and `probative` (downloads, `git`, writing the case). **Tested by:** unit tests of the shell splitting (quotes, expansions, redirections), of PoC candidates, ports and Python 2, of internal headers and calls, second files, output files and network peers, of commit hashes that are file checksums, of stopping on several candidates and commands and of the choices, of the configuration tables, of HackerOne sources and safe file names, of terminal escaping, and that a drafted manifest loads; and a measurement on the curl group of the benchmark and the 40 reports left out of it ([INTAKE.md](INTAKE.md#how-well-it-works)).
 
 ## Open questions
 

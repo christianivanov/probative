@@ -292,6 +292,20 @@ pub fn draft(
         rule: poc_rule,
         confidence: Confidence::Stated,
     });
+    let hosts = match &poc {
+        DraftPoc::Harness { .. } => internet_hosts(&String::from_utf8_lossy(&candidate.bytes)),
+        DraftPoc::Cli { argv, .. } | DraftPoc::NetworkServer { argv, .. } => {
+            internet_hosts(&argv.iter().map(|a| format!("\"{a}\" ")).collect::<String>())
+        }
+    };
+    if !hosts.is_empty() {
+        notes.push(FieldNote {
+            field: "network",
+            value: hosts.join(", "),
+            rule: "the PoC names a host on the internet; runs have no network, so it may not reproduce".into(),
+            confidence: Confidence::Inferred,
+        });
+    }
 
     // Commit.
     let (commit, fix_commit) = match &choices.commit {
@@ -488,11 +502,24 @@ fn usable_poc(
                     "uses the project's internal API, which harness PoCs cannot use".into(),
                 );
             }
-            if has_server && talks_to_loopback(&text) {
+            if c.includes.is_empty() {
                 return Err(
-                    "a harness that talks to a server in the report: a harness with a network peer is not supported"
+                    "a code fragment without its #include lines, which does not compile as it is"
                         .into(),
                 );
+            }
+            if reads_arguments(&text) {
+                return Err(
+                    "reads its command-line arguments, which a harness PoC does not get".into(),
+                );
+            }
+            if talks_to_loopback(&text) {
+                return Err(if has_server {
+                    "a harness that talks to a server in the report: a harness with a network peer is not supported"
+                } else {
+                    "a harness that needs a server on localhost, which the report does not include as a usable PoC"
+                }
+                .into());
             }
             Ok(Some((
                 DraftPoc::Harness {
@@ -539,6 +566,62 @@ fn calls_internal(text: &str) -> bool {
                 && text[i + name.len()..].trim_start().starts_with('(')
         })
     })
+}
+
+/// Whether a C program reads `argv[1]` or a later argument.
+fn reads_arguments(text: &str) -> bool {
+    text.match_indices("argv[").any(|(i, _)| {
+        text[i + "argv[".len()..]
+            .chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_digit() && c != '0')
+    })
+}
+
+/// Hosts other than loopback that a program names in a URL string, such as
+/// `"ftp://ftp.example.org/x"` or the literal given to `CURLOPT_URL`.
+pub fn internet_hosts(text: &str) -> Vec<String> {
+    let mut hosts: Vec<String> = Vec::new();
+    for (i, _) in text.match_indices('"') {
+        let rest = &text[i + 1..];
+        let Some(end) = rest.find('"') else { continue };
+        let literal = &rest[..end];
+        let before = text[..i].trim_end();
+        let url_option = before.ends_with("CURLOPT_URL,");
+        let host_part = match literal.split_once("://") {
+            Some((scheme, rest))
+                if !scheme.is_empty() && scheme.bytes().all(|b| b.is_ascii_alphanumeric()) =>
+            {
+                rest
+            }
+            None if url_option => literal,
+            _ => continue,
+        };
+        let host = host_part
+            .split(['/', '?', '#'])
+            .next()
+            .unwrap_or_default()
+            .rsplit('@')
+            .next()
+            .unwrap_or_default();
+        let host = if host.starts_with('[') {
+            host.split(']')
+                .next()
+                .map(|h| format!("{h}]"))
+                .unwrap_or_default()
+        } else {
+            host.split(':').next().unwrap_or_default().to_owned()
+        };
+        let loopback = matches!(host.as_str(), "localhost" | "127.0.0.1" | "[::1]");
+        let plausible = host.contains('.')
+            && host
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"-.".contains(&b));
+        if !loopback && plausible && !hosts.contains(&host) {
+            hosts.push(host);
+        }
+    }
+    hosts
 }
 
 /// Whether `text` names a loopback address with a port.
@@ -1201,6 +1284,46 @@ mod tests {
         assert!(
             stop.reasons.iter().any(|r| r.contains("several files")),
             "{stop:?}"
+        );
+
+        // Fragments, arguments and servers the report does not include.
+        for (code, why) in [
+            (
+                "int main(int argc, char **argv) { return argc; }",
+                "#include",
+            ),
+            (
+                "#include <curl/curl.h>\nint main(int argc, char **argv) { puts(argv[1]); }",
+                "arguments",
+            ),
+            (
+                "#include <curl/curl.h>\nint main(void) { u(\"http://127.0.0.1:1234/\"); }",
+                "server on localhost",
+            ),
+        ] {
+            let r = report(&format!("```c\n{code}\n```\n"), vec![]);
+            let stop = draft(&r, &rules(), facts, &Choices::default()).unwrap_err();
+            assert!(
+                stop.reasons.iter().any(|r| r.contains(why)),
+                "{why}: {stop:?}"
+            );
+        }
+        // A host on the internet is noted, not refused.
+        let r = report(
+            "```c\n#include <curl/curl.h>\nint main(void) { curl_easy_setopt(c, CURLOPT_URL, \"ftp.funet.fi/rfc/*\"); }\n```\n",
+            vec![],
+        );
+        let d = draft(&r, &rules(), facts, &Choices::default()).unwrap();
+        assert!(
+            d.notes
+                .iter()
+                .any(|n| n.field == "network" && n.value == "ftp.funet.fi")
+        );
+        assert_eq!(
+            internet_hosts(
+                "x(\"https://user@example.org:8443/a\"); y(\"http://localhost:1/\"); z(\"v1.2\");"
+            ),
+            vec!["example.org".to_owned()]
         );
 
         // An attachment the command writes is not its input.

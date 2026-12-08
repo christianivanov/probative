@@ -59,7 +59,11 @@ fn from_trace(text: &str) -> Option<ExtractedClaim> {
     // cannot tell project code from a dependency or the reporter's own
     // program; the oracle decides that on Probative's build.
     let frame = report.frames.iter().find(|f| {
-        f.function.is_some() && f.file.is_some() && classify(f, &ctx) != FrameClass::Runtime
+        f.function.is_some()
+            && f.file
+                .as_deref()
+                .is_some_and(|file| !is_sanitizer_source(file))
+            && classify(f, &ctx) != FrameClass::Runtime
     });
     let (function, file) = match frame {
         Some(f) => (
@@ -92,6 +96,17 @@ fn from_trace(text: &str) -> Option<ExtractedClaim> {
         sanitizer: Some(report.sanitizer),
         source: ClaimSource::SanitizerTrace,
     })
+}
+
+/// A source file of a sanitizer runtime, as GCC's or LLVM's build prints
+/// it without its directory (`asan_malloc_linux.cpp:51`).
+fn is_sanitizer_source(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    ["asan_", "ubsan_", "lsan_", "sanitizer_", "interception_"]
+        .iter()
+        .any(|p| name.starts_with(p))
+        || path.contains("libsanitizer")
+        || path.contains("compiler-rt")
 }
 
 /// The file and function of an AddressSanitizer summary line.
@@ -198,5 +213,10 @@ mod tests {
         // A frame without a source file names no function.
         let libc = "==1==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x1 at pc 0x2 bp 0x3 sp 0x4\nREAD of size 1 at 0x1 thread T0\n    #0 0x1 in strlen+0x1b0 (libclang_rt.asan_osx_dynamic.dylib:arm64e+0x7ac34)\n";
         assert_eq!(extract("", libc).unwrap().claim.function, None);
+        // GCC's runtime prints its sources without a directory.
+        let gcc = "==1==ERROR: AddressSanitizer: attempting double-free on 0x1 in thread T0:\n    #0 0x1 in free asan_malloc_linux.cpp:51\n    #1 0x2 in gsasl_done (libgsasl.so.18+0x4b04)\n    #2 0x3 in Curl_auth_gsasl_cleanup gsasl.c:113\n";
+        let c = extract("", gcc).unwrap();
+        assert_eq!(c.claim.function.as_deref(), Some("Curl_auth_gsasl_cleanup"));
+        assert_eq!(c.claim.file.as_deref(), Some("gsasl.c"));
     }
 }

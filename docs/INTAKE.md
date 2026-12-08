@@ -80,7 +80,7 @@ Choose one with --command <n>.
 | `--repo <url>` | The repository, for a report whose program is not in the table; it must be in the allowlist |
 | `--attachments <dir>` | The attachments of a local report file |
 
-Reasons a candidate is not usable, in the words the output uses: it includes the project's internal headers or calls its internal functions; it is a harness that talks to a server of the report (a harness with a network peer); it is a Python 2 server; its command also reads a second file (several files); no command of the report connects to the server.
+Reasons a candidate is not usable, in the words the output uses: it includes the project's internal headers or calls its internal functions; it is a harness that talks to a server of the report (a harness with a network peer) or to a server on localhost that the report does not include; it is a fragment without its `#include` lines; it reads its command-line arguments, which a harness does not get; it is a Python 2 server; its command also reads a second file (several files); no command of the report connects to the server.
 
 `init --from-report` writes the case to `--out` (by default `./h1-<id>`), which must not exist or be empty. `verify --from-report` writes it under `cases/` in the data directory, replacing a case it wrote there before, and prints its path so the run can be repeated with `--manifest`.
 
@@ -118,6 +118,10 @@ Measured on 2026-12-08 against the [curl group](BENCHMARK.md#real-reports-curl) 
 **The 19 cases.** The repository, recipe, sanitizer, PoC type, PoC bytes, `argv`, port and `peer_argv` are the same as in the hand-written manifest in all 19: in 16 without any option, and in 3 after one choice the extractor asked for (`--poc 1` once, `--command 1` twice). The affected commit differs by design: the hand-written manifests of the 6 CVEs use the parent of the fix commit from curl's advisory, which a report does not contain, and `--from-report` uses the release the report names or the default branch on the report's date; it never invents a fix commit.
 
 **The 6 CVEs, verified again from the drafted manifests.** The same outcomes as from the hand-written ones: the same 4 `reproduced` and the same 2 `not_reproduced`. One claim differs: the trace in report 3751697 says the use after free in `priority_remove_child` is a read, and Probative's build sees a write on the same line, so the claim is `different`, as the report states it. Without a fix commit the drafts get no fix control.
+
+**20 reports it had never seen.** Every curl CVE about memory safety whose HackerOne report is public and was not already in the group, run on 2026-12-08 with the rules as they were. 14 stopped, all for a correct reason: no PoC, a command that needs `$(hostname)`, two servers with certificates, a harness with a Perl server. 6 gave a manifest. Two of them are right as published, one needs a library the recipe does not build (GNU SASL), which the rules cannot see, and three should have stopped: a fragment without its `#include` lines that also reads `argv[1]`, a harness that needs a server on localhost that the report does not include, and a harness that needs a host on the internet. One claim took a frame of GCC's sanitizer runtime as the function.
+
+Those findings changed the rules afterwards: a harness without `#include` lines, one that reads its arguments or one that talks to localhost without a usable server now stops; a host on the internet is noted in the summary (runs have no network), not refused; sanitizer runtime sources are skipped when reading a claim. With them, the 19 cases and the 40 reports left out (below) give the same results as before, and 4 of the 20 give a manifest, each internet host noted. These numbers are no longer out of sample.
 
 **The 40 reports left out.** 36 stop and 4 give a manifest; none names a wrong repository or recipe.
 

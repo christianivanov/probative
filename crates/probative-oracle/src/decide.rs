@@ -35,6 +35,10 @@ pub struct DecideOptions {
     /// finding then also needs its innermost frame outside the sanitizer
     /// runtime to be project code (threat model C22).
     pub in_process_poc: bool,
+    /// Where an in-process PoC's source is compiled from, such as
+    /// `/probative-harness`. A crash whose innermost frame is in a file
+    /// there is in the PoC's own code, and its detail says so.
+    pub poc_source_dir: Option<&'static str>,
 }
 
 /// One run as the verdict records it.
@@ -167,7 +171,7 @@ impl Decision {
 /// | --- | --- |
 /// | The build failed | `inconclusive`, `build_failed` |
 /// | At least 2 runs with a finding, the same signature and a project frame | `reproduced` |
-/// | At least 2 with a finding of the same kind and no project frame, with symbols | `inconclusive`, `crash_in_dependency` |
+/// | At least 2 with a finding of the same kind and no project frame, with symbols | `inconclusive`, `crash_in_dependency` (detail `innermost_frame_in_poc` when the innermost frame with a source file is in an in-process PoC's own code) |
 /// | At least 2 with a finding and frames without symbols | `inconclusive`, `unsymbolized` |
 /// | Findings with different signatures, or in a single run | `inconclusive`, `flaky` |
 /// | No findings and a timeout (of the sandbox or libFuzzer) | `inconclusive`, `timeout` |
@@ -227,8 +231,12 @@ pub fn decide(runs: Runs<'_>, claim: &ClaimedBug, options: DecideOptions) -> Dec
         })
         .collect();
     if let Some(finding) = first_repeated_kind(&outside_project) {
-        let detail = (options.in_process_poc && has_project_frame(finding))
-            .then_some("innermost_frame_outside_project");
+        let detail = if innermost_in_poc(finding, options) {
+            Some("innermost_frame_in_poc")
+        } else {
+            (options.in_process_poc && has_project_frame(finding))
+                .then_some("innermost_frame_outside_project")
+        };
         return Decision::inconclusive(
             InconclusiveReason::CrashInDependency,
             detail,
@@ -341,6 +349,25 @@ fn innermost_is_project(finding: &SanitizerFinding) -> bool {
         .iter()
         .find(|f| f.class != FrameClass::Runtime)
         .is_some_and(|f| f.class == FrameClass::Project)
+}
+
+/// Whether the innermost frame with a source file, outside the sanitizer
+/// and C runtime, is in the source of an in-process PoC.
+///
+/// Frames without a source file are skipped: a sanitizer interceptor such as
+/// `strlen`, linked into the PoC's binary without debug information, is the
+/// innermost frame when the PoC passes it a bad pointer.
+fn innermost_in_poc(finding: &SanitizerFinding, options: DecideOptions) -> bool {
+    let (true, Some(dir)) = (options.in_process_poc, options.poc_source_dir) else {
+        return false;
+    };
+    finding
+        .frames
+        .iter()
+        .find(|f| f.class != FrameClass::Runtime && f.file.is_some())
+        .and_then(|f| f.file.as_deref())
+        .and_then(|file| file.strip_prefix(dir))
+        .is_some_and(|rest| rest.starts_with('/'))
 }
 
 /// The first finding whose kind appears in at least two findings.
@@ -719,6 +746,7 @@ pub(crate) mod tests {
         ];
         let strict = DecideOptions {
             in_process_poc: true,
+            poc_source_dir: Some("/probative-harness"),
         };
         let d = decide(Runs::Completed(&runs), &ClaimedBug::default(), strict);
         assert_eq!(
@@ -739,5 +767,71 @@ pub(crate) mod tests {
         ];
         let d = decide(Runs::Completed(&runs), &ClaimedBug::default(), strict);
         assert_eq!(d.outcome(), Outcome::Reproduced);
+    }
+
+    #[test]
+    fn a_crash_in_the_poc_own_code_says_so() {
+        let mut in_poc = frame("simulate_overflow", FrameClass::Dependency);
+        in_poc.file = Some("/probative-harness/poc.c".to_owned());
+        let poc_bug = finding(
+            BugKind::StackBufferOverflow,
+            vec![frame("__asan_memcpy", FrameClass::Runtime), in_poc.clone()],
+        );
+        let runs = [found(poc_bug.clone()), found(poc_bug), clean()];
+        let options = DecideOptions {
+            in_process_poc: true,
+            poc_source_dir: Some("/probative-harness"),
+        };
+        let d = decide(Runs::Completed(&runs), &ClaimedBug::default(), options);
+        assert_eq!(
+            reason(&d),
+            (
+                Outcome::Inconclusive,
+                Some(InconclusiveReason::CrashInDependency),
+                Some("innermost_frame_in_poc")
+            )
+        );
+        // With a project frame further out, the PoC's frame still decides.
+        let calls_project = finding(
+            BugKind::StackBufferOverflow,
+            vec![
+                in_poc.clone(),
+                frame("curl_easy_perform", FrameClass::Project),
+            ],
+        );
+        let runs = [found(calls_project.clone()), found(calls_project), clean()];
+        let d = decide(Runs::Completed(&runs), &ClaimedBug::default(), options);
+        assert_eq!(d.detail(), Some("innermost_frame_in_poc"));
+        // An interceptor without a source file, called by the PoC: still the PoC.
+        let mut interceptor = frame("strlen", FrameClass::Unknown);
+        interceptor.file = None;
+        let via_interceptor = finding(
+            BugKind::StackBufferOverflow,
+            vec![interceptor.clone(), in_poc.clone()],
+        );
+        let runs = [
+            found(via_interceptor.clone()),
+            found(via_interceptor),
+            clean(),
+        ];
+        let d = decide(Runs::Completed(&runs), &ClaimedBug::default(), options);
+        assert_eq!(d.detail(), Some("innermost_frame_in_poc"));
+        // Called by the project instead, it is not.
+        let mut in_project = frame("Curl_cookie_add", FrameClass::Project);
+        in_project.file = Some("/src/curl/lib/cookie.c".to_owned());
+        let from_project = finding(
+            BugKind::StackBufferOverflow,
+            vec![interceptor, in_project, in_poc.clone()],
+        );
+        let runs = [found(from_project.clone()), found(from_project), clean()];
+        let d = decide(Runs::Completed(&runs), &ClaimedBug::default(), options);
+        assert_ne!(d.detail(), Some("innermost_frame_in_poc"));
+        // A similar path elsewhere is not the PoC's source.
+        let mut elsewhere = in_poc;
+        elsewhere.file = Some("/probative-harness-other/poc.c".to_owned());
+        let other = finding(BugKind::StackBufferOverflow, vec![elsewhere]);
+        let runs = [found(other.clone()), found(other), clean()];
+        let d = decide(Runs::Completed(&runs), &ClaimedBug::default(), options);
+        assert_eq!(d.detail(), None);
     }
 }

@@ -390,6 +390,8 @@ async fn side(
     let claim = &loaded.manifest.claim;
     let options = DecideOptions {
         in_process_poc: matches!(loaded.manifest.poc, PocSpec::Harness { .. }),
+        poc_source_dir: matches!(loaded.manifest.poc, PocSpec::Harness { .. })
+            .then_some(probative_sandbox::HARNESS_SOURCE_DIR),
     };
     // On the fix commit, a refusal is recorded instead of ending the
     // verification: the affected commit already has its decision, and the

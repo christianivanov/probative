@@ -65,6 +65,9 @@ pub struct CaseResult {
     pub outcome: Option<String>,
     /// The inconclusive reason, if any.
     pub reason: Option<String>,
+    /// The detail of the inconclusive reason, if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
     /// The claim match.
     pub claim_match: Option<String>,
     /// The fix control's result, if the fix ran.
@@ -171,6 +174,7 @@ async fn run_case(
             let decision = &evaluation.decision;
             result.outcome = Some(outcome_name(decision.outcome()).to_owned());
             result.reason = decision.reason().map(|r| r.as_str().to_owned());
+            result.detail = decision.detail().map(str::to_owned);
             result.claim_match = serde_json::to_value(decision.claim_match())
                 .ok()
                 .and_then(|v| v.as_str().map(str::to_owned));
@@ -465,7 +469,10 @@ pub fn report(results: &[CaseResult]) -> String {
     );
     for r in results {
         let result = match (&r.outcome, &r.reason, &r.error) {
-            (Some(o), Some(reason), _) => format!("{o} (`{reason}`)"),
+            (Some(o), Some(reason), _) => match &r.detail {
+                Some(detail) => format!("{o} (`{reason}`: `{detail}`)"),
+                None => format!("{o} (`{reason}`)"),
+            },
             (Some(o), None, _) => o.clone(),
             (None, _, Some(e)) => format!(
                 "error: {}",

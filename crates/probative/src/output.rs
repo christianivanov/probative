@@ -123,6 +123,18 @@ pub fn verdict_lines(v: &serde_json::Value) -> Vec<String> {
         outcome.push(')');
     }
     lines.push(format!("outcome: {outcome}"));
+    if v.get("inconclusive_detail").and_then(|x| x.as_str()) == Some("innermost_frame_in_poc") {
+        lines.push(
+            "note:    the sanitizer error is in the PoC's own code, not in the project".into(),
+        );
+    }
+    if text("/outcome") == "not_reproduced" {
+        lines.push(
+            "note:    three clean runs with this build; a PoC can depend on its platform, \
+             compiler or build options, so this does not prove the report false"
+                .into(),
+        );
+    }
     lines.push(format!(
         "target:  {} @ {}",
         text("/target/repo_url"),
@@ -289,6 +301,27 @@ pub fn error(error: &anyhow::Error) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_verdict_summary_explains_poc_crashes_and_clean_runs() {
+        let in_poc = serde_json::json!({
+            "outcome": "inconclusive",
+            "inconclusive_reason": "crash_in_dependency",
+            "inconclusive_detail": "innermost_frame_in_poc",
+            "target": {"repo_url": "https://github.com/curl/curl", "commit": "84c6b1a02fccfb59287a8a3777fff2c42e09199c"}
+        });
+        let lines = verdict_lines(&in_poc);
+        assert_eq!(
+            lines[0],
+            "outcome: inconclusive (crash_in_dependency: innermost_frame_in_poc)"
+        );
+        assert!(lines[1].contains("PoC's own code"));
+        let clean = serde_json::json!({
+            "outcome": "not_reproduced",
+            "target": {"repo_url": "https://github.com/curl/curl", "commit": "84c6b1a02fccfb59287a8a3777fff2c42e09199c"}
+        });
+        assert!(verdict_lines(&clean)[1].contains("does not prove the report false"));
+    }
 
     #[test]
     fn the_summary_counts_failures_and_warnings() {

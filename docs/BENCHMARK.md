@@ -841,7 +841,7 @@ Each case builds curl from source with the reviewed [`curl` recipe](../crates/pr
 | [curl-h1-3749204](../eval/curl-h1-3749204) | CVE-2026-9080, use after free after pause in socket callback | `harness` | `not_reproduced` | | |
 | [curl-h1-4024222](../eval/curl-h1-4024222) | CVE-2026-92391, `curl_mime_free` stack overflow by recursion | `harness` | `not_reproduced` | | |
 | 9 false reports | 5 harnesses, 4 servers: claims of buffer overflows, use after free, an integer overflow (run with UBSan) and an over-read | | `not_reproduced` | | |
-| 4 false reports | Harnesses (HackerOne 2981245, 3340109, 3459636, 3506159) | | `inconclusive` (`crash_in_dependency`) | | |
+| 4 false reports | Harnesses (HackerOne 2981245, 3340109, 3459636, 3506159) | | `inconclusive` (`crash_in_dependency`, detail `innermost_frame_in_poc`) | | |
 
 Every case, with its expected and actual result, is in [`eval/`](../eval) (`curl-h1-*`).
 
@@ -858,7 +858,9 @@ A `not_reproduced` verdict says that this PoC, in this environment, did not show
 
 Each of these reports came with a C program that contains the claimed kind of bug in its own code, not in curl's. AddressSanitizer reported a real memory error in each of them. A tool that only checks whether the sanitizer fired would have confirmed all four.
 
-Probative requires the crash of a PoC that runs inside the process to be in the project's code, and here it was in the reporter's, so none of the four came out `reproduced`. The label is imprecise: frames from the PoC are counted as a dependency's, so the reason reads `crash_in_dependency` when the crash is in the PoC. A later version is meant to give these cases their own reason.
+Probative requires the crash of a PoC that runs inside the process to be in the project's code, and here it was in the reporter's, so none of the four came out `reproduced`. The reason is `crash_in_dependency`, because the oracle counts the PoC's frames as code outside the project, and the verdict's detail says where the crash was: `innermost_frame_in_poc`, and `verify` prints that the sanitizer error is in the PoC's own code. The detail never changes an outcome.
+
+The detail was added on 2026-12-08 with a prediction written down before the run: all four would get it. Two did. In the other two the PoC calls `strlen` on its own unterminated buffer, and the innermost frame is AddressSanitizer's `strlen` interceptor, linked into the PoC without a source file, so the rule stopped there. The rule now takes the innermost frame with a source file, and all four get the detail; the other 15 cases of the group give the same results as before. That fourfold result came after the fix, not before it.
 
 ### Limits
 

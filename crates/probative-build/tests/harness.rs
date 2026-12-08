@@ -227,6 +227,7 @@ async fn c_and_cpp_harnesses_reproduce_against_a_manual_recipe() {
             &ClaimedBug::default(),
             DecideOptions {
                 in_process_poc: true,
+                poc_source_dir: Some(probative_sandbox::HARNESS_SOURCE_DIR),
             },
         );
         let finding = decision.finding().unwrap();

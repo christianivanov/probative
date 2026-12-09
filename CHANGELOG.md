@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- serde, serde_core and serde_derive 1.0.229, yanked from crates.io, are replaced by 1.0.230.
+
 - The command-line crate is now `probative`, in `crates/probative` (it was `probative-cli`); the binary keeps its name.
 - The crates are ready for crates.io but not published: `probative` and the six libraries it needs set `publish = true`, pin each other's exact version and carry their own README and `LICENSE`. The reviewed manual recipes moved to `crates/probative-build/recipes/`, and `probative-verdict` compiles in a copy of the verdict schema; tests keep every copy identical.
 - The README is shorter.

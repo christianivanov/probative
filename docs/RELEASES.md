@@ -24,7 +24,7 @@ sha256sum --check --ignore-missing SHA256SUMS      # on macOS: shasum -a 256 --c
 **2. The signature of the checksums**, with [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 2 or later. It proves that `SHA256SUMS` was signed by this repository's release workflow, for this tag:
 
 ```sh
-TAG=v0.1.0-alpha.2
+TAG=v0.1.0-alpha.3
 cosign verify-blob SHA256SUMS \
   --bundle SHA256SUMS.sigstore.json \
   --certificate-identity "https://github.com/christianivanov/probative/.github/workflows/release.yml@refs/tags/$TAG" \

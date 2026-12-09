@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.0-alpha.2"
+version = "0.1.0-alpha.3"
 edition = "2024"
 license = "AGPL-3.0-only"
 repository = "https://github.com/christianivanov/probative"
@@ -56,12 +56,12 @@ tracing-subscriber = { version = "0.3", default-features = false }
 uuid = { version = "1.29", features = ["v7"] }
 
 # Workspace crates
-probative-build = { path = "crates/probative-build", version = "=0.1.0-alpha.2" }
-probative-core = { path = "crates/probative-core", version = "=0.1.0-alpha.2" }
-probative-extract = { path = "crates/probative-extract", version = "=0.1.0-alpha.2" }
-probative-oracle = { path = "crates/probative-oracle", version = "=0.1.0-alpha.2" }
-probative-sandbox = { path = "crates/probative-sandbox", version = "=0.1.0-alpha.2" }
-probative-verdict = { path = "crates/probative-verdict", version = "=0.1.0-alpha.2" }
+probative-build = { path = "crates/probative-build", version = "=0.1.0-alpha.3" }
+probative-core = { path = "crates/probative-core", version = "=0.1.0-alpha.3" }
+probative-extract = { path = "crates/probative-extract", version = "=0.1.0-alpha.3" }
+probative-oracle = { path = "crates/probative-oracle", version = "=0.1.0-alpha.3" }
+probative-sandbox = { path = "crates/probative-sandbox", version = "=0.1.0-alpha.3" }
+probative-verdict = { path = "crates/probative-verdict", version = "=0.1.0-alpha.3" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

@@ -24,7 +24,7 @@ jobs:
         uses: christianivanov/probative@<commit sha of a release tag>
         with:
           manifest: cases/report-123/probative.toml
-          version: v0.1.0-alpha.2
+          version: v0.1.0-alpha.3
           config: cases/config.toml          # allowlist and limits
           signing-key: ${{ secrets.PROBATIVE_SIGNING_KEY }}
       - run: echo "outcome: ${{ steps.probative.outputs.outcome }}"

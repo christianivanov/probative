@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The README summarises the real-report groups of the benchmark (curl and njs), links the public curl demo, and lists `--from-report` among what is done.
+
 ## [0.1.0-alpha.4] - 2026-12-10
 
 0.1.0-alpha.3 was tagged but never published: its macOS build waited for a runner that never came, so the tag has no release. This release holds everything listed under 0.1.0-alpha.3 as well.

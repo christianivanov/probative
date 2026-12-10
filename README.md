@@ -86,7 +86,14 @@ Verdicts are canonical JSON signed with Ed25519, and anyone can check them offli
 | Not as expected | 1 `inconclusive` (`flaky`), caused by the test machine's address-space randomization; it reproduces with the setting OSS-Fuzz uses |
 | Time | 213 s per case on average, build and three runs included |
 
-Every case is a fuzzer input with a known build, which is the easy case for reproduction. Real reports, other PoC types and adversarial cases are the next benchmark groups. [docs/BENCHMARK.md](docs/BENCHMARK.md) has every case, the method, the limits and the command that reruns it all; [docs/EVAL_PLAN.md](docs/EVAL_PLAN.md) explains how the cases were chosen.
+Every ARVO case is a fuzzer input with a known build, which is the easy case for reproduction. Two more groups take reports as maintainers receive them, each PoC run exactly as its reporter published it:
+
+| Real reports | Result |
+| --- | --- |
+| [curl's bug bounty](docs/BENCHMARK.md#real-reports-curl): 6 CVE reports and 13 reports curl judged invalid | 4 of 6 CVEs reproduced, each fix confirmed; 0 of 13 invalid reports `reproduced`, including 4 whose PoC crashed in its own code |
+| [njs](docs/BENCHMARK.md#real-reports-njs), NGINX's JavaScript engine: 40 CVEs reported as GitHub issues | 32 of 40 reproduced and 29 fixes confirmed; for one CVE the PoC still crashes the fix commit, as a bypass reported later confirms |
+
+[docs/BENCHMARK.md](docs/BENCHMARK.md) has every case, every miss explained, the limits and the command that reruns it all; [docs/EVAL_PLAN.md](docs/EVAL_PLAN.md) explains how the cases were chosen. Adversarial cases against the sandbox are the next group.
 
 ## Quickstart
 
@@ -107,7 +114,9 @@ probative verify --manifest probative.toml --markdown             # build, run t
 probative check ~/.local/share/probative/verdicts/<id>.json       # check a verdict's signature
 ```
 
-Repositories must be on the allowlist of your [configuration](docs/examples/config.toml) before Probative builds them; `verify` prints the line to add. `--from-report` reads a disclosed HackerOne report or a local report file and writes the manifest with fixed rules, no language model: the recipe always comes from your configuration, never from the report, and when the report does not say enough it stops and says what is missing ([docs/INTAKE.md](docs/INTAKE.md)). `probative check verdict.json --rerun --manifest probative.toml` reproduces a verdict from scratch. To run cases in GitHub Actions, see the [GitHub Action](docs/ACTION.md).
+Repositories must be on the allowlist of your [configuration](docs/examples/config.toml) before Probative builds them; `verify` prints the line to add. `--from-report` reads a disclosed HackerOne report or a local report file and writes the manifest with fixed rules, no language model: the recipe always comes from your configuration, never from the report, and when the report does not say enough it stops and says what is missing ([docs/INTAKE.md](docs/INTAKE.md)). `probative check verdict.json --rerun --manifest probative.toml` reproduces a verdict from scratch.
+
+To try it without installing anything, fork [probative-curl-demo](https://github.com/christianivanov/probative-curl-demo) and run its workflow: GitHub builds curl, runs a real report's PoC and hands you the signed verdict in about four minutes. To verify your own cases in GitHub Actions, see the [GitHub Action](docs/ACTION.md).
 
 Probative talks to Docker only through a local Unix socket (`/var/run/docker.sock`, or the `unix://` path in `DOCKER_HOST`; with Colima, `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock`). On Linux, [rootless Docker](https://docs.docker.com/engine/security/rootless/) is recommended. Builds download code and packages, so do not run Probative next to internal services or a cloud metadata endpoint.
 
@@ -228,7 +237,7 @@ This was the second run of the case; it found the first verdict by its signature
 ## Design principles
 
 - **Reports and PoCs are hostile.** Only the sanitizer output leaves the sandbox. The [threat model](docs/THREAT_MODEL.md) lists every threat, its controls and what remains open.
-- **No language model decides.** `verify` never calls one. A planned, off-by-default helper may draft a manifest for a human to review; only the oracle can produce a decision.
+- **No language model decides.** `verify` never calls one, and `--from-report` drafts manifests with fixed rules. A planned, off-by-default helper may draft a manifest for a human to review; only the oracle can produce a decision.
 - **When in doubt, `inconclusive`.** A false `reproduced` is the worst outcome, and the decision table is built to avoid it.
 - **Self-hosted.** Reports from any channel stay on your infrastructure; embargoed reports never need to leave your machine.
 - **Defensive only.** Probative runs the PoC that comes with a report. It never writes or extends exploits.
@@ -248,7 +257,7 @@ This was the second run of the case; it found the first verdict by its signature
 | :-: | --- | --- |
 | ✅ | **Design** | [Threat model](docs/THREAT_MODEL.md), [architecture decision records](docs/adr/), manifest and verdict schemas, [evaluation plan](docs/EVAL_PLAN.md) |
 | ✅ | **Reproduce** | Hardened Docker sandbox; OSS-Fuzz, ARVO, manual and local recipes |
-| 🚧 | **Verdict** | Done: oracle, deduplication, signing and `check`; harness and network PoCs; [VERIFYING.md](docs/VERIFYING.md); the ARVO benchmark; Markdown summaries; `init`; signed pre-releases; a [GitHub Action](docs/ACTION.md). To come: benchmark groups with real curl reports, adversarial cases and network PoCs |
+| 🚧 | **Verdict** | Done: oracle, deduplication, signing and `check`; harness and network PoCs; [VERIFYING.md](docs/VERIFYING.md); the ARVO benchmark and real reports from curl and njs; Markdown summaries; `init` and `--from-report`; signed pre-releases; a [GitHub Action](docs/ACTION.md). To come: adversarial cases against the sandbox |
 | ⬜ | **Assist** | Optional LLM-assisted manifest drafting; an [MCP](https://modelcontextprotocol.io) server |
 | ⬜ | **Harden** | A Firecracker microVM backend, required before running third-party PoCs anywhere other than the operator's own machine; GitHub Security Advisories integration |
 | ⬜ | **Beyond C and C++** | Other ecosystems through the same oracle interface ([ADR-008](docs/adr/008-extensibility.md)) |

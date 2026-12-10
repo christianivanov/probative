@@ -1,0 +1,30 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/nginx/njs"
+commit = "8cd99f9bfeb1b0850107bad10623fbc29793c56a"
+fix_commit = "b9aea5854bcf6f2de8f7a7f1550874e392b94be2"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "njs"
+
+[poc]
+type = "cli"
+file = "poc/poc.js"
+binary = "njs"
+argv = ["{poc}"]
+
+[claim]
+kind = "segv-unknown-address"
+access = "read"
+function = "njs_utf8_next"
+file = "src/njs_utf8.h"
+
+[extensions.source]
+github_issue = "https://github.com/nginx/njs/issues/569"
+advisory = "CVE-2022-38890"
+poc = "code block 2"
+code_block = "1"
+sha256 = "1a1363dfa8f9aa3817f75e0c21d545bc4e580c0f73c6653784d00a131c4ab90f"

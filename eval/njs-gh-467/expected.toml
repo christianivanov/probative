@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2022-29369, GitHub issue 467 (SEGV njs_lvlhsh.c:231:17 in njs_lvlhsh_bucket_find)"

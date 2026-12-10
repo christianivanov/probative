@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = ""
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2021-46463, GitHub issue 447 (Control flow hijack caused by Type Confusion of Promise object)"

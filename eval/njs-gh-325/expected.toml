@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2020-24346, GitHub issue 325 (heap-use-after-free in njs_json_parse_iterator_call)"

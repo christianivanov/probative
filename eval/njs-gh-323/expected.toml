@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2020-24347, GitHub issue 323 (Segfault in njs_lvlhsh_bucket_find)"

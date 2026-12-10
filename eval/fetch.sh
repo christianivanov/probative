@@ -10,9 +10,15 @@
 # - The curl report group (eval/curl-h1-*) downloads each PoC from its
 #   disclosed HackerOne report, as the reporter published it: an attachment
 #   by name, a fenced code block of the report text by index, or a range of
-#   lines of the report text (code pasted without a fence), byte for byte. The bytes must match the SHA-256 that the manifest's
-#   [extensions.source] table pins, or nothing is kept. Needs curl and
-#   python3.
+#   lines of the report text (code pasted without a fence), byte for byte.
+# - The njs issue group (eval/njs-gh-*) downloads each PoC from its public
+#   GitHub issue the same way: a fenced code block of the issue's text by
+#   index, decoded first when the reporter published it in base64, or the
+#   line the reporter typed at the interpreter prompt. Set GITHUB_TOKEN to
+#   avoid GitHub's limit of 60 anonymous requests per hour.
+#
+# The bytes must match the SHA-256 that the manifest's [extensions.source]
+# table pins, or nothing is kept. Needs curl and python3.
 #
 # Usage: eval/fetch.sh [case directory ...]   (default: every case in eval/)
 set -eu
@@ -52,7 +58,6 @@ sha256_of() {
 # Downloads the PoC of a curl report case into $1, from the manifest $2.
 fetch_hackerone() {
     report=$(source_value "$2" hackerone_report)
-    want=$(source_value "$2" sha256)
     attachment=$(source_value "$2" attachment)
     block=$(source_value "$2" code_block)
     lines=$(source_value "$2" text_lines)
@@ -83,6 +88,12 @@ else:
 EOF
     fi
     rm -f "$json"
+    keep_if_pinned "$1" "$2"
+}
+
+# Keeps $1.tmp as $1 only if its SHA-256 is the one pinned in $2.
+keep_if_pinned() {
+    want=$(source_value "$2" sha256)
     got=$(sha256_of "$1.tmp")
     if [ "$got" != "$want" ]; then
         rm -f "$1.tmp"
@@ -90,6 +101,47 @@ EOF
         exit 1
     fi
     mv "$1.tmp" "$1"
+}
+
+# Downloads the PoC of a GitHub issue case into $1, from the manifest $2.
+fetch_github_issue() {
+    issue=$(source_value "$2" github_issue)
+    api=$(printf '%s\n' "$issue" | sed -n 's|^https://github.com/\([^/]*/[^/]*\)/issues/\([0-9]*\)$|https://api.github.com/repos/\1/issues/\2|p')
+    if [ -z "$api" ]; then
+        echo "fetch.sh: $2: not a GitHub issue URL: $issue" >&2
+        exit 1
+    fi
+    json=$(mktemp)
+    if [ -n "${GITHUB_TOKEN:-}" ]; then
+        curl -fsS -A probative-eval -H "Authorization: Bearer $GITHUB_TOKEN" -o "$json" "$api"
+    else
+        curl -fsS -A probative-eval -o "$json" "$api"
+    fi
+    mkdir -p "$(dirname "$1")"
+    python3 -I - "$json" "$(source_value "$2" code_block)" "$(source_value "$2" encoding)" "$(source_value "$2" prompt)" > "$1.tmp" <<'EOF'
+import base64, json, re, sys
+body = json.load(open(sys.argv[1]))["body"] or ""
+block, encoding, prompt = sys.argv[2], sys.argv[3], sys.argv[4]
+out = sys.stdout.buffer
+if block:
+    code = re.findall(r"```[^\n]*\n(.*?)```", body, re.S)[int(block)]
+    if encoding == "base64":
+        out.write(base64.b64decode("".join(code.split()), validate=True))
+    elif encoding:
+        sys.exit("fetch.sh: unknown encoding " + encoding)
+    else:
+        out.write(code.encode())
+elif prompt:
+    # The first line typed at the interpreter's prompt, ended by a newline.
+    lines = [l.rstrip("\r") for l in body.split("\n") if l.startswith(prompt)]
+    if not lines:
+        sys.exit("fetch.sh: no line of the issue starts with the prompt")
+    out.write((lines[0][len(prompt):] + "\n").encode())
+else:
+    sys.exit("fetch.sh: the manifest names no code_block or prompt")
+EOF
+    rm -f "$json"
+    keep_if_pinned "$1" "$2"
 }
 
 if [ "$#" -eq 0 ]; then
@@ -105,6 +157,13 @@ for case in "$@"; do
         if [ ! -s "$target" ]; then
             echo "fetch.sh: $(basename "$case"): PoC of HackerOne report $(source_value "$manifest" hackerone_report)"
             fetch_hackerone "$target" "$manifest"
+        fi
+        continue
+    fi
+    if grep -q '^github_issue = ' "$manifest"; then
+        if [ ! -s "$target" ]; then
+            echo "fetch.sh: $(basename "$case"): PoC of $(source_value "$manifest" github_issue)"
+            fetch_github_issue "$target" "$manifest"
         fi
         continue
     fi

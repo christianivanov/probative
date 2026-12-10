@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2022-34030, GitHub issue 540 (SEGV src/njs_djb_hash.c:21:16 in njs_djb_hash)"

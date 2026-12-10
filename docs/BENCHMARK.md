@@ -1,6 +1,6 @@
 # Benchmark
 
-Probative's central promise is that a `reproduced` verdict is never wrong. This document measures that promise in public, on 299 real memory-safety bugs from [ARVO](https://github.com/n132/arvo) and 33 plausible false reports, and on 19 real reports sent to curl's bug bounty ([real reports: curl](#real-reports-curl)), and explains how to reproduce every number.
+Probative's central promise is that a `reproduced` verdict is never wrong. This document measures that promise in public, on 299 real memory-safety bugs from [ARVO](https://github.com/n132/arvo) and 33 plausible false reports, on 19 real reports sent to curl's bug bounty ([real reports: curl](#real-reports-curl)), and on 40 CVEs of njs reported as GitHub issues ([real reports: njs](#real-reports-njs)), and explains how to reproduce every number.
 
 ## Summary
 
@@ -13,7 +13,7 @@ Probative's central promise is that a `reproduced` verdict is never wrong. This 
 | **The one miss** | libjxl 42512333 came out `inconclusive` (`flaky`), never a wrong verdict. The cause is in the test machine, not the case or Probative: [appendix A](#appendix-a-libjxl-42512333) |
 | **One binary, one machine** | Probative built from commit `43463f5`, every case on the same machine, from 2026-12-05 to 2026-12-06; 213 s per case on average, about 20 hours in total |
 
-Every ARVO case is a real OSS-Fuzz testcase run as a fuzzer input (`fuzz_input`). The other PoC types (`cli`, `harness`, `network`) are measured on real reports in a separate group, [real reports: curl](#real-reports-curl), which is reported apart because it measures something else; see also [what this run does not cover](#what-this-run-does-not-cover).
+Every ARVO case is a real OSS-Fuzz testcase run as a fuzzer input (`fuzz_input`). The other PoC types (`cli`, `harness`, `network`) are measured on real reports in separate groups, [real reports: curl](#real-reports-curl) and [real reports: njs](#real-reports-njs), which are reported apart because they measure something else; see also [what this run does not cover](#what-this-run-does-not-cover).
 
 ## The three negative figures
 
@@ -59,7 +59,7 @@ ARVO testcases are not committed, because their license is not stated: `eval/fet
 
 ### What this run does not cover
 
-- **Other PoC types.** Every ARVO case is a fuzzer input; `cli`, `harness` and `network` PoCs are measured only by the 19 cases of [real reports: curl](#real-reports-curl).
+- **Other PoC types.** Every ARVO case is a fuzzer input; `cli`, `harness` and `network` PoCs are measured only by the 19 cases of [real reports: curl](#real-reports-curl) and the 40 of [real reports: njs](#real-reports-njs).
 - **Reports as maintainers receive them.** ARVO cases are bugs that OSS-Fuzz found and reproduced, with a known fix. Real reports are messier: the [scope estimate](EVAL_PLAN.md#real-world-scope-estimate) of the evaluation plan looks at that, and [real reports: curl](#real-reports-curl) runs a first small group of them. Adversarial cases against the sandbox are the next group.
 - **Diverse false reports.** The 33 false reports all follow one recipe: a real claim with a harmless input.
 - **Other machines.** The run used one Intel Mac. [Where it runs](#where-it-runs) lists what had to be set for the results to match ARVO's.
@@ -877,6 +877,124 @@ PROBATIVE_CONFIG=eval/config.toml probative eval eval/ --filter curl-h1- --prune
 ```
 
 PoCs are not committed. `eval/fetch.sh` downloads each one from its public report (an attachment, a code block or a range of lines of the report text) and refuses it unless its SHA-256 matches the one the manifest pins.
+
+## Real reports: njs
+
+[njs](https://github.com/nginx/njs) is NGINX's JavaScript engine, and its vulnerabilities are reported as public GitHub issues, almost always with a short script as the PoC. This group takes every memory-safety CVE of njs that links to an issue, as the [evaluation plan](EVAL_PLAN.md#real-github-issues-njs-libredwg-and-gpac) declared before any case ran, and runs each PoC exactly as its reporter published it. It is reported apart from the ARVO and curl figures.
+
+| | |
+| --- | --- |
+| **CVEs** | 44 in the population, 40 with a PoC in the issue, all 40 run |
+| **Reproduced as published** | 32 of 40 (80 %; 95 % confidence interval 65.2 to 89.5 %) |
+| **Claim** | 27 of the 32 match the issue's sanitizer report; 4 crash where the issue says but are classified differently; 1 issue quotes no sanitizer report |
+| **Fix control** | 29 of the 32 run clean on their fix commit. One, CVE-2022-25139, still crashes after its fix, as the bypass reported later as CVE-2022-27007 shows it should; 2 have no fix result |
+| **Not reproduced** | 7 `not_reproduced` and 1 `inconclusive` (`flaky`), each explained below |
+| **Run** | Probative 0.1.0-alpha.2 at commit `f82ffd9` with the [`njs` recipe](../crates/probative-build/recipes/njs.toml), on 2026-12-08, on the machine of [where it runs](#where-it-runs); from 5 seconds to under 3 minutes per case, builds included |
+
+What counts as a hit was fixed before anything ran: every case is expected to be `reproduced` on the affected commit, with the claim matching, and not on the fix commit.
+
+### How the cases were chosen
+
+Each case builds the njs command-line interpreter from source with the reviewed [`njs` recipe](../crates/probative-build/recipes/njs.toml): clang 18 on Ubuntu 24.04 with AddressSanitizer, and njs's memory pool left on, as users build it. The fix commit is the one that closed the issue, or the one NVD links as the patch; the affected commit is its parent.
+
+| Step | CVEs | Left out, and why |
+| --- | --: | --- |
+| Memory-safety CVEs of njs that link to an issue (NVD, 2026-12-08) | 44 | |
+| With a PoC in the issue | 40 | CVE-2019-13617 ([#174](https://github.com/nginx/njs/issues/174)) and CVE-2023-27729 ([#619](https://github.com/nginx/njs/issues/619)) quote only the sanitizer output; CVE-2022-28049 ([#473](https://github.com/nginx/njs/issues/473)) quotes the output of an OSS-Fuzz harness for a crash file that is not attached; CVE-2022-29379 ([#491](https://github.com/nginx/njs/issues/491)) holds no report, only a request for a security contact |
+| Runnable in the sandbox | 40 | none: every PoC is one script for the interpreter |
+
+### Results
+
+| Case | CVE | Issue | Result | Claim | Fix |
+| --- | --- | --- | --- | --- | --- |
+| [njs-gh-152](../eval/njs-gh-152) | CVE-2019-11839 | [#152](https://github.com/nginx/njs/issues/152) | `not_reproduced` |  |  |
+| [njs-gh-153](../eval/njs-gh-153) | CVE-2019-11838 | [#153](https://github.com/nginx/njs/issues/153) | `not_reproduced` |  |  |
+| [njs-gh-155](../eval/njs-gh-155) | CVE-2019-11837 | [#155](https://github.com/nginx/njs/issues/155) | `not_reproduced` |  |  |
+| [njs-gh-162](../eval/njs-gh-162) | CVE-2019-12206 | [#162](https://github.com/nginx/njs/issues/162) | `reproduced` | matches | no result |
+| [njs-gh-163](../eval/njs-gh-163) | CVE-2019-12208 | [#163](https://github.com/nginx/njs/issues/163) | `not_reproduced` |  |  |
+| [njs-gh-168](../eval/njs-gh-168) | CVE-2019-12207 | [#168](https://github.com/nginx/njs/issues/168) | `reproduced` | matches | confirmed |
+| [njs-gh-183](../eval/njs-gh-183) | CVE-2019-13067 | [#183](https://github.com/nginx/njs/issues/183) | `inconclusive` (`flaky`) |  |  |
+| [njs-gh-187](../eval/njs-gh-187) | CVE-2020-19692 | [#187](https://github.com/nginx/njs/issues/187) | `not_reproduced` |  |  |
+| [njs-gh-188](../eval/njs-gh-188) | CVE-2020-19695 | [#188](https://github.com/nginx/njs/issues/188) | `reproduced` | different | confirmed |
+| [njs-gh-322](../eval/njs-gh-322) | CVE-2020-24348 | [#322](https://github.com/nginx/njs/issues/322) | `reproduced` | matches | confirmed |
+| [njs-gh-323](../eval/njs-gh-323) | CVE-2020-24347 | [#323](https://github.com/nginx/njs/issues/323) | `reproduced` | matches | confirmed |
+| [njs-gh-324](../eval/njs-gh-324) | CVE-2020-24349 | [#324](https://github.com/nginx/njs/issues/324) | `reproduced` | none in the issue | confirmed |
+| [njs-gh-325](../eval/njs-gh-325) | CVE-2020-24346 | [#325](https://github.com/nginx/njs/issues/325) | `reproduced` | matches | confirmed |
+| [njs-gh-447](../eval/njs-gh-447) | CVE-2021-46463 | [#447](https://github.com/nginx/njs/issues/447) | `not_reproduced` |  |  |
+| [njs-gh-449](../eval/njs-gh-449) | CVE-2021-46462 | [#449](https://github.com/nginx/njs/issues/449) | `reproduced` | matches | confirmed |
+| [njs-gh-450](../eval/njs-gh-450) | CVE-2021-46461 | [#450](https://github.com/nginx/njs/issues/450) | `reproduced` | different | confirmed |
+| [njs-gh-451](../eval/njs-gh-451) | CVE-2022-25139 | [#451](https://github.com/nginx/njs/issues/451) | `reproduced` | matches | **still crashes** |
+| [njs-gh-467](../eval/njs-gh-467) | CVE-2022-29369 | [#467](https://github.com/nginx/njs/issues/467) | `reproduced` | matches | confirmed |
+| [njs-gh-469](../eval/njs-gh-469) | CVE-2022-27007 | [#469](https://github.com/nginx/njs/issues/469) | `reproduced` | matches | no result |
+| [njs-gh-470](../eval/njs-gh-470) | CVE-2022-43284 | [#470](https://github.com/nginx/njs/issues/470) | `reproduced` | matches | confirmed |
+| [njs-gh-471](../eval/njs-gh-471) | CVE-2022-27008 | [#471](https://github.com/nginx/njs/issues/471) | `reproduced` | matches | confirmed |
+| [njs-gh-478](../eval/njs-gh-478) | CVE-2022-30503 | [#478](https://github.com/nginx/njs/issues/478) | `reproduced` | matches | confirmed |
+| [njs-gh-480](../eval/njs-gh-480) | CVE-2022-43286 | [#480](https://github.com/nginx/njs/issues/480) | `reproduced` | matches | confirmed |
+| [njs-gh-481](../eval/njs-gh-481) | CVE-2022-31306 | [#481](https://github.com/nginx/njs/issues/481) | `reproduced` | matches | confirmed |
+| [njs-gh-482](../eval/njs-gh-482) | CVE-2022-31307 | [#482](https://github.com/nginx/njs/issues/482) | `reproduced` | matches | confirmed |
+| [njs-gh-483](../eval/njs-gh-483) | CVE-2022-32414 | [#483](https://github.com/nginx/njs/issues/483) | `reproduced` | matches | confirmed |
+| [njs-gh-485](../eval/njs-gh-485) | CVE-2022-29779 | [#485](https://github.com/nginx/njs/issues/485) | `reproduced` | different | confirmed |
+| [njs-gh-486](../eval/njs-gh-486) | CVE-2022-29780 | [#486](https://github.com/nginx/njs/issues/486) | `reproduced` | matches | confirmed |
+| [njs-gh-504](../eval/njs-gh-504) | CVE-2022-34027 | [#504](https://github.com/nginx/njs/issues/504) | `reproduced` | matches | confirmed |
+| [njs-gh-506](../eval/njs-gh-506) | CVE-2022-34029 | [#506](https://github.com/nginx/njs/issues/506) | `reproduced` | matches | confirmed |
+| [njs-gh-522](../eval/njs-gh-522) | CVE-2022-34028 | [#522](https://github.com/nginx/njs/issues/522) | `reproduced` | matches | confirmed |
+| [njs-gh-523](../eval/njs-gh-523) | CVE-2022-34031 | [#523](https://github.com/nginx/njs/issues/523) | `reproduced` | matches | confirmed |
+| [njs-gh-524](../eval/njs-gh-524) | CVE-2022-34032 | [#524](https://github.com/nginx/njs/issues/524) | `reproduced` | matches | confirmed |
+| [njs-gh-533](../eval/njs-gh-533) | CVE-2022-43285 | [#533](https://github.com/nginx/njs/issues/533) | `reproduced` | matches | confirmed |
+| [njs-gh-540](../eval/njs-gh-540) | CVE-2022-34030 | [#540](https://github.com/nginx/njs/issues/540) | `reproduced` | matches | confirmed |
+| [njs-gh-553](../eval/njs-gh-553) | CVE-2022-35173 | [#553](https://github.com/nginx/njs/issues/553) | `not_reproduced` |  |  |
+| [njs-gh-569](../eval/njs-gh-569) | CVE-2022-38890 | [#569](https://github.com/nginx/njs/issues/569) | `reproduced` | matches | confirmed |
+| [njs-gh-615](../eval/njs-gh-615) | CVE-2023-27730 | [#615](https://github.com/nginx/njs/issues/615) | `reproduced` | matches | confirmed |
+| [njs-gh-617](../eval/njs-gh-617) | CVE-2023-27727 | [#617](https://github.com/nginx/njs/issues/617) | `reproduced` | matches | confirmed |
+| [njs-gh-618](../eval/njs-gh-618) | CVE-2023-27728 | [#618](https://github.com/nginx/njs/issues/618) | `reproduced` | different | confirmed |
+
+Every case, with its expected and actual result, is in [`eval/`](../eval) (`njs-gh-*`).
+
+### The fix that did not hold
+
+CVE-2022-25139 ([#451](https://github.com/nginx/njs/issues/451)) is a use after free. Its PoC crashed the affected commit and, three times out of three, the fix commit too. Two months later another reporter published a bypass of that fix ([#469](https://github.com/nginx/njs/issues/469), CVE-2022-27007), which njs fixed separately. The original PoC still crashing the fix commit shows that the first fix did not cover every path to the bug, which the fix control checks for every reproduced case.
+
+The two cases without a fix result are CVE-2019-12206 and CVE-2022-27007: the PoC did not finish within the time limit on the fix commit, so the fix control has no result. It is not counted either way.
+
+### The claims that did not match
+
+- **CVE-2020-19695 and CVE-2022-29779:** the crash is in the function the issue names, but the issue calls it a NULL pointer dereference and this build's AddressSanitizer reports a SEGV on an unknown address. The claim compares the kind too.
+- **CVE-2021-46461:** `njs_vmcode_typeof`, the function the issue names, is inlined into the interpreter loop in this build, so the innermost frame is another function.
+- **CVE-2023-27728:** a NULL pointer read as the issue says, but in another function than the one it names. It may well be the same bug; the claim match does not decide that.
+- **CVE-2020-24349:** the issue gives no sanitizer report, so there is nothing to compare.
+
+### The eight that did not reproduce
+
+A `not_reproduced` verdict says that this PoC, in this environment, did not show the bug; it never says the code is not vulnerable, or that the report was wrong. Every case below is a real CVE.
+
+- **The memory pool: CVE-2019-11839 and CVE-2019-11838.** Both are heap overflows inside objects that njs's memory pool packs together, where AddressSanitizer cannot see them. Both reproduce, with the fix confirmed, when the pool is turned off ([second run](#a-second-run-with-the-memory-pool-off)).
+- **The affected commit: CVE-2022-35173.** The parent of the fix commit already contains an earlier change that turns the crash into a JavaScript error (`InternalError: unset exit offset for FINALLY block`). At the commit the issue names, the PoC gives the reported crash in `njs_vsprintf`.
+- **The PoC as published: CVE-2020-19692, CVE-2019-12208 and CVE-2021-46463.** The first PoC loads `/` as a module, which fails here with an `InternalError` before the reported crash is reached. The second stops with a `SyntaxError` on its second line, at the affected commit and at the commit the reporter used. The third is the code block the issue labels as the PoC; it prints a corrupted number, in the issue as here, and the crash the issue shows comes from a later variant in the same issue.
+- **Memory layout: CVE-2019-11837 and CVE-2019-13067.** The first is a wild read: it crashed for the reporter and ran clean here, which depends on where the address lands. The second, a global buffer overflow, appeared in some runs and not in others, so it is `inconclusive` (`flaky`), never `reproduced`.
+
+### The affected commit
+
+The rule declared for njs takes the parent of the fix commit as the affected commit. In 32 of the 40 cases the issue names an older commit that the reporter used, usually a few commits earlier, sometimes about a hundred. CVE-2022-35173 is the one case where that choice is known to have changed the result; the other cases that did not reproduce were not rerun at the reporter's commit, except CVE-2019-12208. The evaluation plan was amended on 2026-12-09, before any LibreDWG or GPAC case was built, to take the commit the issue names when it is an ancestor of the fix, and to check the fix's parent as a separate case. The njs results keep the rule declared before they ran.
+
+### A second run with the memory pool off
+
+On 2026-12-09 all 40 cases ran again with njs's own switch that turns its memory pool off (`NXT_DEBUG_MEMORY` and `NJS_DEBUG_MEMORY`), and nothing else changed. 31 reproduced: CVE-2019-11839 and CVE-2019-11838 now did, with their fixes confirmed, but CVE-2019-12206 hit a resource limit (`inconclusive`, `resource_limit`), CVE-2019-12207 and CVE-2022-34030 no longer reproduced, and two SEGVs became heap use-after-free reports. Neither build reproduces every report, so the reviewed recipe keeps the pool on, as users build njs, and the results above are those of the first run, as declared.
+
+### Limits
+
+- **One project.** 40 CVEs of one JavaScript engine, most of them found by fuzzing; 80 % here says little about other projects.
+- **One build.** clang 18, AddressSanitizer, the memory pool on. The reporters used older compilers, other optimization levels and sometimes njs's memory debugging; the second run shows how much one switch changes.
+- **Old commits.** Cases from 2019 build the njs of 2019 with today's compiler; the recipe builds every commit, but code generation and memory layout differ from the reporter's.
+- **One run, one machine**, as for the ARVO run.
+
+### Reproducing it
+
+```sh
+eval/fetch.sh eval/njs-gh-*
+PROBATIVE_CONFIG=eval/config.toml probative eval eval/ --filter njs-gh- --prune-images
+```
+
+PoCs are not committed. `eval/fetch.sh` downloads each one from its public GitHub issue (a code block, decoded when the reporter published it in base64, or the line typed at the interpreter prompt) and refuses it unless its SHA-256 matches the one the manifest pins. Set `GITHUB_TOKEN` to avoid GitHub's limit of 60 anonymous requests per hour.
 
 ## Appendix A: libjxl 42512333
 

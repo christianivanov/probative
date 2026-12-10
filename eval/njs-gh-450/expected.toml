@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2021-46461, GitHub issue 450 (illegal memcpy during njs_vmcode_typeof in /njs/src/njs_vmcode.c:1521:)"

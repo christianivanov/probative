@@ -1,0 +1,30 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/nginx/njs"
+commit = "1f54b79cabd1d112624ebba4d0a5f07cb3f70e95"
+fix_commit = "484411868bf9351ae7513008f6efd28caa72574f"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "njs"
+
+[poc]
+type = "cli"
+file = "poc/poc.js"
+binary = "njs"
+argv = ["{poc}"]
+
+[claim]
+kind = "null-deref"
+access = "read"
+function = "njs_function_frame"
+file = "src/njs_function.h"
+
+[extensions.source]
+github_issue = "https://github.com/nginx/njs/issues/617"
+advisory = "CVE-2023-27727"
+poc = "code block 2"
+code_block = "1"
+sha256 = "ab7eaa6c6e5049164dcb8bc912a728efa49c68e65ac2fe8613c8675feb83de1d"

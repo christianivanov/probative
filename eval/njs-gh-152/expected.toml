@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2019-11839, GitHub issue 152 (heap-buffer-overflow in Array.prototype.push()  after resize.)"

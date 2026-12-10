@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2022-27008, GitHub issue 471 (SEGV njs_array.c:335:41 in njs_array_add)"

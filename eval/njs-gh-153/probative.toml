@@ -1,0 +1,30 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/nginx/njs"
+commit = "ee6e4ac588c577eb2b9021c302f9f12369ecf8fa"
+fix_commit = "b0f23dbc4d4713f65470272768ef79b7cb47db78"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "njs"
+
+[poc]
+type = "cli"
+file = "poc/poc.js"
+binary = "njs"
+argv = ["{poc}"]
+
+[claim]
+kind = "heap-buffer-overflow"
+access = "write"
+function = "njs_array_prototype_splice"
+file = "njs_array.c"
+
+[extensions.source]
+github_issue = "https://github.com/nginx/njs/issues/153"
+advisory = "CVE-2019-11838"
+poc = "code block 1"
+code_block = "0"
+sha256 = "6feb38f5828be013f0863ff8ce4611a13e01f878f271eadb1fb94eaa44b6a514"

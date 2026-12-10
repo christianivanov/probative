@@ -33,6 +33,7 @@ use crate::fuzz::{SYMBOLIZER, is_plain_name};
 const BUILTIN: &[(&str, &str)] = &[
     ("curl", include_str!("../recipes/curl.toml")),
     ("exiv2-cli", include_str!("../recipes/exiv2-cli.toml")),
+    ("njs", include_str!("../recipes/njs.toml")),
 ];
 /// Packages every manual build needs, installed before the recipe's own:
 /// git for the checkout and llvm for `llvm-symbolizer`.

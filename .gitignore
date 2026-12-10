@@ -28,5 +28,7 @@ rustc-ice-*.txt
 
 # PoCs of the curl report group, fetched from the public reports by eval/fetch.sh, never committed
 eval/curl-h1-*/poc/
+# PoCs of the njs issue group, fetched from the public GitHub issues by eval/fetch.sh, never committed
+eval/njs-gh-*/poc/
 # PoCs copied out of ARVO images by eval/fetch.sh for cases built from source
 eval/oss-fuzz-*/poc/

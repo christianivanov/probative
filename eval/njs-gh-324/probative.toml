@@ -1,0 +1,24 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/nginx/njs"
+commit = "fbab642a1ee6767c2fe9c1ea9e54073fae2272a2"
+fix_commit = "9ab425eac2b6c7eb3a932c8e6934e9992435e328"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "njs"
+
+[poc]
+type = "cli"
+file = "poc/poc.js"
+binary = "njs"
+argv = ["{poc}"]
+
+[extensions.source]
+github_issue = "https://github.com/nginx/njs/issues/324"
+advisory = "CVE-2020-24349"
+poc = "code block 1"
+code_block = "0"
+sha256 = "955a81af5b0afc92fb90af9c241281431fa8b534f61342aaad14fcde24a4ec43"

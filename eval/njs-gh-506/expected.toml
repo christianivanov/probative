@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2022-34029, GitHub issue 506 (SEGV njs_scope.h:74:12 Out-of-bounds Read in njs_scope_value)"

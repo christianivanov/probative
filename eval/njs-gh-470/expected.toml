@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2022-43284, GitHub issue 470 (SEGV njs_scope.h:85:10 in njs_scope_valid_value)"

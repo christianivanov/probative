@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2022-34027, GitHub issue 504 (SEGV njs_value.c:1083:19 in njs_value_property)"

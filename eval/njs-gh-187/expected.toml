@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = ""
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2020-19692, GitHub issue 187 (Heap based buffer overflow in njs_module.c)"

@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2022-32414, GitHub issue 483 (SEGV njs_vmcode.c:802:27 in njs_vmcode_interpreter)"

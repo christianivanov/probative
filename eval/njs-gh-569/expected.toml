@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2022-38890, GitHub issue 569 (Another way to trigger SEGV in njs_utf8_next cause oob read)"

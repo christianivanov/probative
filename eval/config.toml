@@ -118,6 +118,7 @@ repos = [
     "https://github.com/mruby/mruby",
     "https://github.com/mz-automation/libiec61850",
     "https://github.com/net-snmp/net-snmp",
+    "https://github.com/nginx/njs",
     "https://github.com/nginx/unit",
     "https://github.com/nothings/stb",
     "https://github.com/ntop/nDPI",

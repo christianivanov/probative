@@ -99,7 +99,9 @@ fn from_trace(text: &str) -> Option<ExtractedClaim> {
 }
 
 /// A source file of a sanitizer runtime, as GCC's or LLVM's build prints
-/// it without its directory (`asan_malloc_linux.cpp:51`).
+/// it without its directory (`asan_malloc_linux.cpp:51`), or of the C
+/// library: glibc's per-architecture sources (`sysdeps/`) and assembly,
+/// where a `memcpy` the interceptor forwards to runs.
 fn is_sanitizer_source(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     ["asan_", "ubsan_", "lsan_", "sanitizer_", "interception_"]
@@ -107,6 +109,8 @@ fn is_sanitizer_source(path: &str) -> bool {
         .any(|p| name.starts_with(p))
         || path.contains("libsanitizer")
         || path.contains("compiler-rt")
+        || path.contains("/sysdeps/")
+        || [".S", ".s", ".asm"].iter().any(|ext| name.ends_with(ext))
 }
 
 /// The file and function of an AddressSanitizer summary line.
@@ -218,5 +222,10 @@ mod tests {
         let c = extract("", gcc).unwrap();
         assert_eq!(c.claim.function.as_deref(), Some("Curl_auth_gsasl_cleanup"));
         assert_eq!(c.claim.file.as_deref(), Some("gsasl.c"));
+        // glibc's memcpy, reached through the interceptor, is not the claim.
+        let glibc = "==1==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000 (pc 0x1 bp 0x2 sp 0x3 T0)\n    #0 0x1 in memcpy /build/glibc-eX1tMB/glibc-2.31/string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:142\n    #1 0x2 in __asan_memcpy (/home/me/njs/build/njs+0x495737)\n    #2 0x3 in njs_vmcode_typeof /home/me/njs/src/njs_vmcode.c:1521:18\n";
+        let c = extract("", glibc).unwrap();
+        assert_eq!(c.claim.function.as_deref(), Some("njs_vmcode_typeof"));
+        assert_eq!(c.claim.file.as_deref(), Some("src/njs_vmcode.c"));
     }
 }

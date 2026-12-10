@@ -1,0 +1,49 @@
+# njs, NGINX's JavaScript engine, as its command-line interpreter, for `cli`
+# PoCs (`binary = "njs"`) that run a script.
+#
+# Probative installs git, ca-certificates and llvm itself, clones the
+# manifest's repository into repo_dir, checks that the commit is on a branch
+# or tag, and sets CFLAGS, CXXFLAGS and LDFLAGS to the sanitizer flags.
+#
+# njs has its own configure script, not autoconf. Since 0.3.7 (auto/options)
+# it takes the compiler flags as --cc-opt and --ld-opt. Before, it copies
+# CFLAGS from the environment into the Makefile when configuring and uses
+# them for both compiling and linking; NXT_CC_OPT, set below, only reaches
+# its feature tests. The interpreter is build/njs in every version, linked
+# against the static libnjs of the same build, so it keeps working once the
+# build tree is removed from the build image. PCRE (both APIs: the older
+# versions only know PCRE1) gives RegExp, and editline or readline the
+# interpreter itself; OpenSSL, libxml2 and zlib enable the modules that need
+# them, when the version has those modules.
+#
+# njs's memory pool is left on, as users build it. It packs small
+# allocations into larger chunks, where AddressSanitizer cannot see an
+# overflow from one object into the next; njs's own switch to turn it off
+# (NXT_DEBUG_MEMORY, later NJS_DEBUG_MEMORY or --debug-memory=YES) changes
+# which reports reproduce, both ways (docs/BENCHMARK.md).
+name = "njs"
+# ubuntu:24.04, as published on 2026-11-30.
+base_image = "ubuntu@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b"
+# libclang-rt-18-dev holds the sanitizer runtimes, which apt does not
+# install with clang when recommended packages are skipped.
+packages = [
+    "clang",
+    "libclang-rt-18-dev",
+    "make",
+    "libpcre3-dev",
+    "libpcre2-dev",
+    "libedit-dev",
+    "libreadline-dev",
+    "libssl-dev",
+    "libxml2-dev",
+    "zlib1g-dev",
+]
+repo_dir = "/src/njs"
+env = { CC = "clang" }
+steps = [
+    'if [ -f auto/options ]; then ./configure --cc="$CC" --cc-opt="$CFLAGS" --ld-opt="$LDFLAGS"; else NXT_CC_OPT="$CFLAGS" ./configure; fi',
+    'make -j"$(nproc)" build/njs',
+]
+
+[binaries]
+njs = "/src/njs/build/njs"

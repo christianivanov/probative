@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2022-31306, GitHub issue 481 (SEGV njs_array.c:151:13 in njs_array_convert_to_slow_array)"

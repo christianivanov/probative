@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2022-34028, GitHub issue 522 (SEGV src/njs_utf8.h:52:9 in njs_utf8_next)"

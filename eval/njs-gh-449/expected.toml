@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2021-46462, GitHub issue 449 (SEGV /njs/src/njs_object.c:2136:24 in njs_object_set_prototype)"

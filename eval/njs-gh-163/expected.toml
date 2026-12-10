@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = "matches"
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2019-12208, GitHub issue 163 (heap-buffer-overflow in njs_function_native_call njs/njs_function.c:62)"

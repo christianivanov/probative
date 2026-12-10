@@ -1,0 +1,29 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/nginx/njs"
+commit = "ee332a01a8a3e87e5787927318eecc214196376c"
+fix_commit = "3515292d7791e706795f0957ed270472715907f0"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "njs"
+
+[poc]
+type = "cli"
+file = "poc/poc.js"
+binary = "njs"
+argv = ["{poc}"]
+
+[claim]
+kind = "segv-unknown-address"
+function = "nxt_utf8_next"
+file = "nxt_utf8.h"
+
+[extensions.source]
+github_issue = "https://github.com/nginx/njs/issues/155"
+advisory = "CVE-2019-11837"
+poc = "the line typed at the interpreter prompt in the issue"
+prompt = ">> "
+sha256 = "35045b3a175e2fa969e8a89bcece43174c412b9d2db7cef29564312116e74ad5"

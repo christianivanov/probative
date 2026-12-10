@@ -245,6 +245,12 @@ In the issues read so far, the PoCs of njs are JavaScript in the issue's text, a
 
 **Reported as a funnel**, as for curl: CVEs, then those with a public PoC in the issue, then those that run as published in the sandbox (the recipe builds the program the report runs, no network, a single PoC file), then the results. No case is replaced or dropped after it runs.
 
+**Amendment of 2026-12-09, declared before any LibreDWG or GPAC case was built or run.** The parent of a fix commit can already contain an unrelated change that hides the bug, so a PoC that crashed for its reporter does not crash there. The njs group keeps the rule above, and its report notes the cases where the amended rule would have chosen another commit. For LibreDWG and GPAC:
+
+- **Affected commit:** the commit the issue's text names, when it is a commit of the repository and an ancestor of the fix commit; else the parent of the fix commit, as above.
+- **Fix control:** when the affected commit is not the fix's parent, the PoC also runs at that parent, as a second case named `<case>-parent`. The fix counts as confirmed only if the parent reproduces and the fix commit does not; if the parent does not reproduce, the fix control is reported as inconclusive.
+- **Recipe review:** before a recipe runs, check whether the project has its own allocator or memory pool, and a build switch meant for debugging memory with a sanitizer. If it has one, the recipe uses it: a pool that packs small objects together hides an overflow from one to the next.
+
 **njs**
 
 | CVE | Issue |

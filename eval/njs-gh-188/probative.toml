@@ -1,0 +1,29 @@
+schema_version = "0.1"
+
+[target]
+repo_url = "https://github.com/nginx/njs"
+commit = "84b89ea93d54beb9fba95b9bed3efe8f74760510"
+fix_commit = "e6263dd0086779138aa3ab5fbac9b6b012639b0c"
+
+[build]
+recipe = "manual"
+sanitizer = "address"
+manual = "njs"
+
+[poc]
+type = "cli"
+file = "poc/poc.js"
+binary = "njs"
+argv = ["{poc}"]
+
+[claim]
+kind = "null-deref"
+function = "nxt_lvlhsh_find"
+file = "nxt_lvlhsh.c"
+
+[extensions.source]
+github_issue = "https://github.com/nginx/njs/issues/188"
+advisory = "CVE-2020-19695"
+poc = "the line typed at the interpreter prompt in the issue"
+prompt = "> "
+sha256 = "217850a7e6e81bf52a3a6e2d61abc3392e069436f7caf2f90a91feadecb3fae1"

@@ -1,0 +1,6 @@
+outcome = "reproduced"
+claim_match = ""
+inconclusive_reason = ""
+fixed_by_commit = true
+group = "njs-cve"
+notes = "njs CVE-2020-24349, GitHub issue 324 (Control flow hijack in njs_value_property)"

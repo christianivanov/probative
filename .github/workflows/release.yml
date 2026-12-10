@@ -20,12 +20,13 @@ jobs:
     name: Build ${{ matrix.target }}
     strategy:
       fail-fast: true
+      # Only the static Linux binary: the GitHub Action and servers use it,
+      # and a macOS build can wait hours for a runner. Intel Macs build from
+      # source (docs/RELEASES.md).
       matrix:
         include:
           - target: x86_64-unknown-linux-musl
             os: ubuntu-latest
-          - target: x86_64-apple-darwin
-            os: macos-latest
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

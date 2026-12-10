@@ -24,7 +24,7 @@ jobs:
         uses: christianivanov/probative@<commit sha of a release tag>
         with:
           manifest: cases/report-123/probative.toml
-          version: v0.1.0-alpha.3
+          version: v0.1.0-alpha.4
           config: cases/config.toml          # allowlist and limits
           signing-key: ${{ secrets.PROBATIVE_SIGNING_KEY }}
       - run: echo "outcome: ${{ steps.probative.outputs.outcome }}"
@@ -43,4 +43,4 @@ Outputs: `outcome` (`reproduced`, `not_reproduced` or `inconclusive`) and `verdi
 
 The action warns when the runner's `vm.mmap_rnd_bits` is above 28: sanitizer runtimes of older LLVM versions, such as those in some ARVO images, can then crash at startup and make a case `inconclusive` ([BENCHMARK.md, appendix A](BENCHMARK.md#appendix-a-libjxl-42512333)). Add `sudo sysctl -w vm.mmap_rnd_bits=28` as a step before it if your cases need it. GitHub's hosted runners have about 14 GB of free disk: ARVO images fit, but some large OSS-Fuzz builds may not.
 
-Pin the action itself by commit SHA, like any other action; `v0.1.0-alpha.2` and older tags do not contain it yet. The repository's own [`action` workflow](../.github/workflows/action.yml) runs it on an evaluation case after each release.
+Pin the action itself by commit SHA, like any other action; `v0.1.0-alpha.2` and older tags do not contain it, and `v0.1.0-alpha.3` has no release. The repository's own [`action` workflow](../.github/workflows/action.yml) runs it on an evaluation case after each release.

@@ -6,12 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0-alpha.4] - 2026-12-10
+
+0.1.0-alpha.3 was tagged but never published: its macOS build waited for a runner that never came, so the tag has no release. This release holds everything listed under 0.1.0-alpha.3 as well.
+
 ### Added
 
 - A reviewed `njs` manual recipe: NGINX's JavaScript interpreter from source with clang and AddressSanitizer, for `cli` PoCs, with njs's memory pool left on as users build it. The same steps build commits from 2019 to today. Threat model C8.
 - An njs issue group in `eval/` (`njs-gh-*`): the 40 memory-safety CVEs of njs whose issue holds a PoC, with the PoCs used as the reporters published them. `eval/fetch.sh` downloads each PoC from its public GitHub issue (a code block, decoded when the reporter published it in base64, or the line typed at the interpreter prompt) and checks the SHA-256 the manifest pins; PoCs are never committed.
 - The benchmark has a third group, [real reports: njs](docs/BENCHMARK.md#real-reports-njs): 32 of 40 CVE PoCs reproduced as published, 29 fixes confirmed, one fix shown to be incomplete (CVE-2022-25139, later bypassed as CVE-2022-27007), each miss explained, and a second run with the memory pool off.
 - The evaluation plan amends the rule for the affected commit of the LibreDWG and GPAC groups before they run: the commit the issue names when it is an ancestor of the fix, with the fix's parent checked as a separate case, and a recipe review for allocators that hide overflows.
+
+### Changed
+
+- Releases ship only the static Linux binary, which the GitHub Action and servers use. There is no macOS binary any more: on an Intel Mac, build Probative from source ([docs/RELEASES.md](docs/RELEASES.md)).
 
 ### Fixed
 

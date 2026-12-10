@@ -90,7 +90,7 @@ Every case is a fuzzer input with a known build, which is the easy case for repr
 
 ## Quickstart
 
-You need Linux x86_64 or an Intel Mac, and Docker (on macOS, Colima or Docker Desktop). Apple Silicon is not supported yet: emulated x86_64 can change results. Download a signed binary from the [releases page](https://github.com/christianivanov/probative/releases) and verify it as [docs/RELEASES.md](docs/RELEASES.md) shows, or build it:
+You need Linux x86_64 or an Intel Mac, and Docker (on macOS, Colima or Docker Desktop). Apple Silicon is not supported yet: emulated x86_64 can change results. On Linux, download the signed binary from the [releases page](https://github.com/christianivanov/probative/releases) and verify it as [docs/RELEASES.md](docs/RELEASES.md) shows; on an Intel Mac, or if you prefer, build it:
 
 ```sh
 cargo install --locked --git https://github.com/christianivanov/probative probative

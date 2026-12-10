@@ -1260,7 +1260,7 @@ checksum = "4a6394b9e965e73d0a289ee54f589087e2c676aedf60885baf52c76b771e4958"
 
 [[package]]
 name = "probative"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 dependencies = [
  "anyhow",
  "bollard",
@@ -1285,7 +1285,7 @@ dependencies = [
 
 [[package]]
 name = "probative-build"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 dependencies = [
  "bollard",
  "futures-util",
@@ -1303,7 +1303,7 @@ dependencies = [
 
 [[package]]
 name = "probative-core"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 dependencies = [
  "directories",
  "jsonschema",
@@ -1317,7 +1317,7 @@ dependencies = [
 
 [[package]]
 name = "probative-extract"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 dependencies = [
  "probative-core",
  "probative-oracle",
@@ -1329,11 +1329,11 @@ dependencies = [
 
 [[package]]
 name = "probative-mcp"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 
 [[package]]
 name = "probative-oracle"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 dependencies = [
  "cpp_demangle",
  "insta",
@@ -1345,7 +1345,7 @@ dependencies = [
 
 [[package]]
 name = "probative-sandbox"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 dependencies = [
  "async-trait",
  "bollard",
@@ -1361,7 +1361,7 @@ dependencies = [
 
 [[package]]
 name = "probative-verdict"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 dependencies = [
  "base64 0.23.1",
  "ed25519-dalek",

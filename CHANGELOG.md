@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - The README summarises the real-report groups of the benchmark (curl and njs), links the public curl demo, and lists `--from-report` among what is done.
+- The README gives the measured run time of the curl demo on GitHub's runners: three to four minutes.
 
 ## [0.1.0-alpha.4] - 2026-12-10
 

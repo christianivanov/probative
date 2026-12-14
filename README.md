@@ -116,7 +116,7 @@ probative check ~/.local/share/probative/verdicts/<id>.json       # check a verd
 
 Repositories must be on the allowlist of your [configuration](docs/examples/config.toml) before Probative builds them; `verify` prints the line to add. `--from-report` reads a disclosed HackerOne report or a local report file and writes the manifest with fixed rules, no language model: the recipe always comes from your configuration, never from the report, and when the report does not say enough it stops and says what is missing ([docs/INTAKE.md](docs/INTAKE.md)). `probative check verdict.json --rerun --manifest probative.toml` reproduces a verdict from scratch.
 
-To try it without installing anything, fork [probative-curl-demo](https://github.com/christianivanov/probative-curl-demo) and run its workflow: GitHub builds curl, runs a real report's PoC and hands you the signed verdict in about four minutes. To verify your own cases in GitHub Actions, see the [GitHub Action](docs/ACTION.md).
+To try it without installing anything, fork [probative-curl-demo](https://github.com/christianivanov/probative-curl-demo) and run its workflow: GitHub builds curl, runs a real report's PoC and hands you the signed verdict in three to four minutes. To verify your own cases in GitHub Actions, see the [GitHub Action](docs/ACTION.md).
 
 Probative talks to Docker only through a local Unix socket (`/var/run/docker.sock`, or the `unix://` path in `DOCKER_HOST`; with Colima, `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock`). On Linux, [rootless Docker](https://docs.docker.com/engine/security/rootless/) is recommended. Builds download code and packages, so do not run Probative next to internal services or a cloud metadata endpoint.
 

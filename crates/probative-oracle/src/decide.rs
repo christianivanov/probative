@@ -834,4 +834,165 @@ pub(crate) mod tests {
         let d = decide(Runs::Completed(&runs), &ClaimedBug::default(), options);
         assert_eq!(d.detail(), None);
     }
+
+    /// Every kind of run the oracle distinguishes, with real signatures.
+    fn run_shapes() -> Vec<RunAnalysis> {
+        use FrameClass::{Dependency, Harness, Project, Runtime, Unknown};
+        let mut shapes = vec![
+            clean(),
+            RunAnalysis {
+                timed_out: true,
+                exit_code: None,
+                ..clean()
+            },
+            RunAnalysis {
+                event: Some(LibFuzzerEvent::Timeout),
+                exit_code: Some(70),
+                ..clean()
+            },
+            RunAnalysis {
+                oom_killed: true,
+                exit_code: Some(137),
+                ..clean()
+            },
+            RunAnalysis {
+                sanitizer_out_of_memory: true,
+                exit_code: Some(99),
+                ..clean()
+            },
+            RunAnalysis {
+                event: Some(LibFuzzerEvent::OutOfMemory),
+                exit_code: Some(71),
+                ..clean()
+            },
+            RunAnalysis {
+                event: Some(LibFuzzerEvent::DeadlySignal),
+                exit_code: Some(77),
+                ..clean()
+            },
+            RunAnalysis {
+                exit_code: Some(139),
+                ..clean()
+            },
+            RunAnalysis {
+                untrusted: Some(UntrustedReport::ExitCodeMismatch),
+                ..clean()
+            },
+            RunAnalysis {
+                untrusted: Some(UntrustedReport::SeveralReports),
+                ..clean()
+            },
+            RunAnalysis {
+                untrusted: Some(UntrustedReport::SanitizerExitWithoutReport),
+                ..clean()
+            },
+        ];
+        let stacks: [&[(&str, FrameClass)]; 9] = [
+            &[("a", Project)],
+            &[("b", Project)],
+            &[("c", Project)],
+            &[("__asan_memcpy", Runtime), ("a", Project)],
+            &[("dep", Dependency), ("a", Project)],
+            &[("dep", Dependency)],
+            &[("LLVMFuzzerTestOneInput", Harness)],
+            &[("??", Unknown), ("a", Project)],
+            &[("??", Unknown)],
+        ];
+        for kind in [BugKind::HeapBufferOverflow, BugKind::StackBufferOverflow] {
+            for stack in stacks {
+                let frames = stack.iter().map(|(f, c)| frame(f, *c)).collect();
+                shapes.push(found(finding(kind.clone(), frames)));
+            }
+        }
+        shapes
+    }
+
+    /// Whether a run may support `reproduced`, written without the helpers
+    /// that `decide` uses.
+    fn supports(run: &RunAnalysis, in_process: bool) -> bool {
+        let Some(finding) = &run.finding else {
+            return false;
+        };
+        let mut own = finding
+            .frames
+            .iter()
+            .filter(|f| f.class != FrameClass::Runtime);
+        let project = if in_process {
+            own.next().is_some_and(|f| f.class == FrameClass::Project)
+        } else {
+            own.any(|f| f.class == FrameClass::Project)
+        };
+        project && run.signature.is_some()
+    }
+
+    /// Checks every ordered combination of three runs over [`run_shapes`],
+    /// for in-process PoCs and for the others, against the rule written in
+    /// [`supports`]: `reproduced` exactly when two runs support the same
+    /// signature, `not_reproduced` exactly when all three are clean, and an
+    /// outcome, reason and signature that do not depend on the order of the
+    /// runs. The detail and the finding may: they come from the first run
+    /// that has them.
+    ///
+    /// The shapes are representative, not all possible reports, and this says
+    /// nothing about parsing, frame classification or the sandbox.
+    #[test]
+    fn the_rule_holds_for_every_combination_of_three_runs() {
+        let shapes = run_shapes();
+        let mut checked = 0_usize;
+        let mut reproduced = 0_usize;
+        for in_process_poc in [false, true] {
+            let options = DecideOptions {
+                in_process_poc,
+                poc_source_dir: in_process_poc.then_some("/probative-harness"),
+            };
+            let go = |runs: &[RunAnalysis]| {
+                decide(Runs::Completed(runs), &ClaimedBug::default(), options)
+            };
+            for a in &shapes {
+                for b in &shapes {
+                    for c in &shapes {
+                        let runs = [a.clone(), b.clone(), c.clone()];
+                        let d = go(&runs);
+                        let agreed = runs.iter().enumerate().find_map(|(i, x)| {
+                            runs[i + 1..]
+                                .iter()
+                                .any(|y| {
+                                    supports(x, in_process_poc)
+                                        && supports(y, in_process_poc)
+                                        && x.signature == y.signature
+                                })
+                                .then(|| x.signature.clone())
+                                .flatten()
+                        });
+                        assert_eq!(
+                            d.outcome() == Outcome::Reproduced,
+                            agreed.is_some(),
+                            "{runs:#?}"
+                        );
+                        assert_eq!(d.signature(), agreed.as_ref(), "{runs:#?}");
+                        assert_eq!(
+                            d.outcome() == Outcome::NotReproduced,
+                            runs.iter().all(RunAnalysis::is_clean),
+                            "{runs:#?}"
+                        );
+                        assert_eq!(d.outcome() == Outcome::Inconclusive, d.reason().is_some());
+                        for other in [
+                            go(&[a.clone(), c.clone(), b.clone()]),
+                            go(&[b.clone(), a.clone(), c.clone()]),
+                        ] {
+                            assert_eq!(
+                                (d.outcome(), d.reason(), d.signature()),
+                                (other.outcome(), other.reason(), other.signature()),
+                                "the order of the runs changed the result: {runs:#?}"
+                            );
+                        }
+                        checked += 1;
+                        reproduced += usize::from(agreed.is_some());
+                    }
+                }
+            }
+        }
+        assert_eq!(checked, 2 * shapes.len().pow(3));
+        assert!(reproduced > 0);
+    }
 }

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A test of the decision table over every ordered combination of three runs, drawn from 29 representative run shapes, with and without an in-process PoC: `reproduced` exactly when two runs with a project crash share a signature, `not_reproduced` exactly when all three are clean, and an outcome, reason and signature independent of the order of the runs.
+
 ### Changed
 
 - The README summarises the real-report groups of the benchmark (curl and njs), links the public curl demo, and lists `--from-report` among what is done.

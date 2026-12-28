@@ -8,10 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- A test of the decision table over every ordered combination of three runs, drawn from 29 representative run shapes, with and without an in-process PoC: `reproduced` exactly when two runs with a project crash share a signature, `not_reproduced` exactly when all three are clean, and an outcome, reason and signature independent of the order of the runs.
+- A test of the decision table over every ordered combination of three runs, drawn from 35 representative run shapes, with and without an in-process PoC: `reproduced` exactly when two runs with a project crash share a signature, `not_reproduced` exactly when all three are clean, and an outcome, reason and signature independent of the order of the runs.
 
 ### Changed
 
+- With a harness PoC, a crash inside a sanitizer interceptor without a source file (`strlen`, `memcpy`, `free`...) now belongs to the code that called it: `reproduced` when that is the project, where it was `inconclusive` before, and still `inconclusive` when it is the PoC. The interceptors are a closed list, and any other frame that cannot be placed still stops the search. This changes the decision table for harness PoCs only ([ADR-009](docs/adr/009-interceptors-belong-to-the-runtime.md)). Threat model C22.
 - The README summarises the real-report groups of the benchmark (curl and njs), links the public curl demo, and lists `--from-report` among what is done.
 - The README gives the measured run time of the curl demo on GitHub's runners: three to four minutes.
 

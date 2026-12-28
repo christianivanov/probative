@@ -65,6 +65,38 @@ const HARNESS_FUNCTIONS: [&str; 2] = ["LLVMFuzzerTestOneInput", "LLVMFuzzerIniti
 const QUALIFIERS: [&str; 5] = [" const", " volatile", " noexcept", " &&", " &"];
 /// Clone suffixes that take a number (`.isra.0`).
 const NUMBERED_SUFFIXES: [&str; 3] = ["isra", "constprop", "part"];
+/// C library functions that AddressSanitizer intercepts, and the helpers its
+/// interceptors call, under the names they have in a stack (ADR-009).
+///
+/// The runtime is linked into the target without debug information, so since
+/// clang names its interceptors plainly these frames have no source file and
+/// [`classify`] cannot tell them from other code without one. The list is
+/// closed: each name was seen in a report of clang 18, or is the name the same
+/// interceptor has with an older glibc (`strtol` for `__isoc23_strtol`).
+/// Functions that call back into the program (`qsort`) are left out.
+#[rustfmt::skip]
+const INTERCEPTORS: [&str; 61] = [
+    // Strings and memory.
+    "bcmp", "bzero", "memchr", "memcmp", "memcpy", "memmem", "memmove", "memrchr", "memset",
+    "strcasecmp", "strcasestr", "strcat", "strchr", "strcmp", "strcpy", "strcspn", "strdup",
+    "strlen", "strncasecmp", "strncat", "strncmp", "strncpy", "strndup", "strnlen", "strpbrk",
+    "strrchr", "strspn", "strstr", "strtok", "wcslen",
+    // Numbers.
+    "__isoc23_strtol", "__isoc23_strtoll", "strtol", "strtoll",
+    // Formatted input and output.
+    "__isoc23_sscanf", "__isoc99_sscanf", "asprintf", "fprintf", "printf", "snprintf", "sprintf",
+    "sscanf", "vasprintf", "vsnprintf", "vsprintf",
+    // Files and sockets.
+    "fputs", "fread", "fwrite", "puts", "read", "recv", "send", "write",
+    // The heap: a double or invalid free is reported here.
+    "free", "realloc", "reallocarray",
+    // Helpers of the runtime.
+    "MemcmpInterceptorCommon", "StrstrCheck", "StrtolFixAndCheck", "printf_common",
+    "scanf_common",
+];
+/// The object file that clang's symbolizer prints after a helper's name, in
+/// place of a source file.
+const INTERCEPTOR_OBJECT: &str = " asan_interceptors.cpp.o";
 /// Frames that go into a signature.
 const SIGNATURE_FRAMES: usize = 3;
 
@@ -253,6 +285,17 @@ pub fn classify(frame: &RawFrame, ctx: &ClassifyContext<'_>) -> FrameClass {
     } else {
         FrameClass::Project
     }
+}
+
+/// Whether a frame is one of the sanitizer's [`INTERCEPTORS`], linked in
+/// without a source file. A function with the same name and a source file is
+/// ordinary code.
+pub(crate) fn is_interceptor(frame: &Frame) -> bool {
+    let name = frame
+        .function
+        .strip_suffix(INTERCEPTOR_OBJECT)
+        .unwrap_or(&frame.function);
+    frame.class == FrameClass::Unknown && frame.file.is_none() && INTERCEPTORS.contains(&name)
 }
 
 fn is_runtime(frame: &RawFrame, function: Option<&str>) -> bool {

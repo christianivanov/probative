@@ -862,6 +862,8 @@ Probative requires the crash of a PoC that runs inside the process to be in the 
 
 The detail was added on 2026-12-08 with a prediction written down before the run: all four would get it. Two did. In the other two the PoC calls `strlen` on its own unterminated buffer, and the innermost frame is AddressSanitizer's `strlen` interceptor, linked into the PoC without a source file, so the rule stopped there. The rule now takes the innermost frame with a source file, and all four get the detail; the other 15 cases of the group give the same results as before. That fourfold result came after the fix, not before it.
 
+On 2026-12-28 the rule for harness PoCs changed: a crash in an interceptor belongs to the code that called it ([ADR-009](adr/009-interceptors-belong-to-the-runtime.md)). The 13 harness cases of the group ran again with it. Twelve gave the same result, these four among them. The other, CVE-2026-9080, came out `inconclusive` (`flaky`): its PoC does reach the use after free in some runs. That is the PoC and not the rule: in five more tries with each version, it was `flaky` four times with the old rule and three with the new one, and `not_reproduced` the rest. The table keeps the original run.
+
 ### Limits
 
 - **A small sample.** 4 of 6 has a 95 % Wilson interval of 30.0 % to 90.3 %, and 0 of 13 an upper bound of 22.8 % on the rate of false `reproduced`. These are examples, not rates.

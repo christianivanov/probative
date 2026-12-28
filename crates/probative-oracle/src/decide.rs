@@ -6,7 +6,6 @@ use serde::Serialize;
 
 use crate::analyze::{RunAnalysis, UntrustedReport};
 use crate::assess::{claim_match, severity};
-use crate::frames::is_interceptor;
 use crate::{
     ClaimMatch, FrameClass, InconclusiveReason, LibFuzzerEvent, Outcome, SanitizerFinding, Severity,
 };
@@ -34,7 +33,7 @@ pub struct DecideOptions {
     /// The PoC's own code runs inside the target process (a `harness` PoC),
     /// so it can read the secret exit code and print a convincing report. A
     /// finding then also needs its innermost frame outside the sanitizer
-    /// runtime and its interceptors to be project code (threat model C22).
+    /// runtime to be project code (threat model C22).
     pub in_process_poc: bool,
     /// Where an in-process PoC's source is compiled from, such as
     /// `/probative-harness`. A crash whose innermost frame is in a file
@@ -171,7 +170,7 @@ impl Decision {
 /// | Condition | Result |
 /// | --- | --- |
 /// | The build failed | `inconclusive`, `build_failed` |
-/// | At least 2 runs with a finding, the same signature and a project frame (with an in-process PoC, the innermost one outside the sanitizer runtime and its interceptors) | `reproduced` |
+/// | At least 2 runs with a finding, the same signature and a project frame | `reproduced` |
 /// | At least 2 with a finding of the same kind and no project frame, with symbols | `inconclusive`, `crash_in_dependency` (detail `innermost_frame_in_poc` when the innermost frame with a source file is in an in-process PoC's own code) |
 /// | At least 2 with a finding and frames without symbols | `inconclusive`, `unsymbolized` |
 /// | Findings with different signatures, or in a single run | `inconclusive`, `flaky` |
@@ -344,15 +343,11 @@ fn is_symbolized(finding: &SanitizerFinding) -> bool {
 
 /// Whether the innermost frame outside the sanitizer and C runtime is
 /// project code.
-///
-/// An interceptor without a source file, such as `strlen`, belongs to the
-/// runtime too, so whoever called it decides (ADR-009). Any other frame that
-/// cannot be placed still stops the search: it could be the PoC's code.
 fn innermost_is_project(finding: &SanitizerFinding) -> bool {
     finding
         .frames
         .iter()
-        .find(|f| f.class != FrameClass::Runtime && !is_interceptor(f))
+        .find(|f| f.class != FrameClass::Runtime)
         .is_some_and(|f| f.class == FrameClass::Project)
 }
 
@@ -821,24 +816,15 @@ pub(crate) mod tests {
         ];
         let d = decide(Runs::Completed(&runs), &ClaimedBug::default(), options);
         assert_eq!(d.detail(), Some("innermost_frame_in_poc"));
-        // Called by the project instead, it is the project's crash.
+        // Called by the project instead, it is not, but the PoC may have given
+        // the project the bad pointer: never reproduced (ADR-009).
         let mut in_project = frame("Curl_cookie_add", FrameClass::Project);
         in_project.file = Some("/src/curl/lib/cookie.c".to_owned());
         let from_project = finding(
             BugKind::StackBufferOverflow,
-            vec![interceptor, in_project.clone(), in_poc.clone()],
+            vec![interceptor, in_project, in_poc.clone()],
         );
         let runs = [found(from_project.clone()), found(from_project), clean()];
-        let d = decide(Runs::Completed(&runs), &ClaimedBug::default(), options);
-        assert_eq!(reason(&d), (Outcome::Reproduced, None, None));
-        // Another function without a source file could be the PoC's own.
-        let mut unplaced = frame("copy_string", FrameClass::Unknown);
-        unplaced.file = None;
-        let from_unplaced = finding(
-            BugKind::StackBufferOverflow,
-            vec![unplaced, in_project, in_poc.clone()],
-        );
-        let runs = [found(from_unplaced.clone()), found(from_unplaced), clean()];
         let d = decide(Runs::Completed(&runs), &ClaimedBug::default(), options);
         assert_eq!(
             reason(&d),
@@ -925,14 +911,6 @@ pub(crate) mod tests {
                 let frames = stack.iter().map(|(f, c)| frame(f, *c)).collect();
                 shapes.push(found(finding(kind.clone(), frames)));
             }
-            // Frames without a source file: an interceptor called by the
-            // project or by other code, and a function nobody knows.
-            for (name, caller) in [("strlen", Project), ("strlen", Dependency), ("f", Project)] {
-                let mut sourceless = frame(name, Unknown);
-                sourceless.file = None;
-                let frames = vec![sourceless, frame("d", caller), frame("a", Project)];
-                shapes.push(found(finding(kind.clone(), frames)));
-            }
         }
         shapes
     }
@@ -946,8 +924,7 @@ pub(crate) mod tests {
         let mut own = finding
             .frames
             .iter()
-            .filter(|f| f.class != FrameClass::Runtime)
-            .filter(|f| !(f.function == "strlen" && f.file.is_none()));
+            .filter(|f| f.class != FrameClass::Runtime);
         let project = if in_process {
             own.next().is_some_and(|f| f.class == FrameClass::Project)
         } else {

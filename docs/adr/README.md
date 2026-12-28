@@ -12,8 +12,8 @@ Each record captures one significant decision: its context, the decision, the al
 | [006](006-recipes-as-trusted-configuration.md) | Build recipes are trusted configuration | Proposed |
 | [007](007-poc-injection-derived-image.md) | Inject the PoC through a derived image | Proposed |
 | [008](008-extensibility.md) | Extensibility to other languages and oracles | Proposed |
-| [009](009-interceptors-belong-to-the-runtime.md) | Sanitizer interceptors belong to the runtime | Accepted |
+| [009](009-interceptors-belong-to-the-runtime.md) | Sanitizer interceptors belong to the runtime | Rejected |
 
-**Statuses:** Proposed (under review), Accepted, Superseded (replaced by a later record).
+**Statuses:** Proposed (under review), Accepted, Rejected (considered and not adopted), Superseded (replaced by a later record).
 
 **Template:** title, status and date, then the sections Context, Decision, Alternatives considered and Consequences. Security-relevant records link to the [threat model](../THREAT_MODEL.md).
